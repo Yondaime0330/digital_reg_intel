@@ -1,0 +1,7 @@
+.html-content a {
+    color: rgb(59 130 246);
+}
+
+.html-content a:hover {
+    text-decoration: underline;
+}

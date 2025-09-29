@@ -1,0 +1,130 @@
+'use client';
+import { useState } from 'react';
+
+import ProfileInformation from './ProfileInformation'
+import CompanyProfile from './CompanyProfile';
+import Security from "./Security"
+import Subscriptions from "./Subscriptions"
+import TeamMembers from "./TeamMembers"
+import Report from "./Reports"
+import Preferences from "./Preferences"
+
+export default function ProfileSettingsPage() {
+
+	const [activeTab, setActiveTab] = useState('Profile Information');
+	console.log(activeTab)
+	return (
+		<section className="w-full flex flex-col gap-4 justify-start items-start w-[78%] mr-[14px] mb-7 px-6 py-[70px] lg:py-[20px]">
+			{/* Page Title */}
+			<h1 className="text-xl font-semibold leading-[27px] text-left text-white">
+				Profile & Settings
+			</h1>
+
+			{/* Content Row */}
+			<div className="flex flex-col sm:flex-row justify-start items-start w-full gap-[10px]">
+				{/* Left Sidebar Menu */}
+				<div className="flex flex-col  justify-start items-center sm:w-[180px] flex-none gap-[4px] w-full ">
+					<div
+						className={`flex flex-row justify-start items-center w-full gap-[5px] px-[16px] py-[6px] hover:bg-secondary rounded-full cursor-pointer ${activeTab == 'Profile Information' ? 'bg-secondary' : ''}`}
+						onClick={() => setActiveTab("Profile Information")}
+					>
+						<img
+							src="/images/img_icon_outline_office_building.svg"
+							alt="Profile"
+							className="w-[16px] h-auto"
+						/>
+						<span className="text-xs font-semibold leading-xs text-left text-text-muted">
+							Profile
+						</span>
+					</div>
+
+					{/* Menu Items */}
+					<div
+						className={`flex flex-row justify-start items-center w-full gap-[5px] px-[16px] py-[6px] hover:bg-secondary rounded-full cursor-pointer ${activeTab == 'Company Profile' ? 'bg-secondary' : ''}`}
+						onClick={() => setActiveTab("Company Profile")}>
+						<img
+							src="/images/img_icon_outline_office_building.svg"
+							alt="Company Profile"
+							className="w-[16px] h-auto"
+						/>
+						<span className="text-xs font-semibold leading-xs text-left text-text-muted">
+							Company Profile
+						</span>
+					</div>
+
+					<div
+						className={`flex flex-row justify-start items-center w-full gap-[5px] px-[16px] py-[6px] hover:bg-secondary rounded-full cursor-pointer ${activeTab == 'Alert Preferences' ? 'bg-secondary' : ''}`}
+						onClick={() => setActiveTab("Alert Preferences")}>
+						<img
+							src="/images/img_icon_outline_bell_blue_gray_400.svg"
+							alt="Alert Preferences"
+							className="w-[16px] h-auto"
+						/>
+						<span className="text-xs font-semibold leading-xs text-left text-text-muted">
+							Alert Preferences
+						</span>
+					</div>
+
+					<div
+						className={`flex flex-row justify-start items-center w-full gap-[5px] px-[16px] py-[6px] hover:bg-secondary rounded-full cursor-pointer ${activeTab == 'Team Members' ? 'bg-secondary' : ''}`}
+						onClick={() => setActiveTab("Team Members")}>
+						<img
+							src="/images/img_icon_outline_user_group.svg"
+							alt="Team Members"
+							className="w-[16px] h-auto"
+						/>
+						<span className="text-xs font-semibold leading-xs text-left text-text-muted">
+							Team Members
+						</span>
+					</div>
+
+					<div
+						className={`flex flex-row justify-start items-center w-full gap-[5px] px-[16px] py-[6px] hover:bg-secondary rounded-full cursor-pointer ${activeTab == 'Subscription & Billing' ? 'bg-secondary' : ''}`}
+						onClick={() => setActiveTab("Subscription & Billing")}>
+						<img
+							src="/images/img_icon_outline_credit_card.svg"
+							alt="Subscriptions & Billing"
+							className="w-[16px] h-auto"
+						/>
+						<span className="text-xs font-semibold leading-xs text-left text-text-muted">
+							Subscriptions & Billing
+						</span>
+					</div>
+
+					<div
+						className={`flex flex-row justify-start items-center w-full gap-[5px] px-[16px] py-[6px] hover:bg-secondary rounded-full cursor-pointer ${activeTab == 'Reports & Exports' ? 'bg-secondary' : ''}`}
+						onClick={() => setActiveTab("Reports & Exports")}>
+						<img
+							src="/images/img_icon_outline_document_report.svg"
+							alt="Reports & Exports"
+							className="w-[16px] h-auto"
+						/>
+						<span className="text-xs font-semibold leading-xs text-left text-text-muted">
+							Reports & Exports
+						</span>
+					</div>
+
+					<div
+						className={`flex flex-row justify-start items-center w-full gap-[5px] px-[16px] py-[6px] hover:bg-secondary rounded-full cursor-pointer ${activeTab == 'Security' ? 'bg-secondary' : ''}`}
+						onClick={() => setActiveTab("Security")}>
+						<img
+							src="/images/img_icon_outline_sh.svg"
+							alt="Security"
+							className="w-[16px] h-auto"
+						/>
+						<span className="text-xs font-semibold leading-xs text-left text-text-muted">
+							Security
+						</span>
+					</div>
+				</div>
+				{activeTab === 'Profile Information' && <ProfileInformation />}
+				{activeTab === 'Company Profile' && <CompanyProfile />}
+				{activeTab === 'Security' && <Security userId={"userId"} />}
+				{activeTab === 'Subscription & Billing' && <Subscriptions />}
+				{activeTab === 'Team Members' && <TeamMembers />}
+				{activeTab === 'Reports & Exports' && <Report />}
+				{activeTab === 'Alert Preferences' && <Preferences />}
+			</div>
+		</section>
+	)
+}

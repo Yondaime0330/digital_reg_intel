@@ -1,0 +1,166 @@
+'use client';
+import { useState } from 'react';
+import Image from 'next/image';
+
+interface FAQItem {
+  id: string
+  question: string
+  answer?: string
+  isExpanded?: boolean
+}
+
+export default function FAQSection() {
+  const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set(['faq-1']))
+
+  const faqData: FAQItem[] = [
+    {
+      id: 'faq-1',
+      question: 'Can I track global regulations, or just the U.S.?',
+      answer: 'Both, we cover US Federal agencies such as SEC, CFTC, FinCen, OFAC, plus EU regulations in one platform. Most competitors force you to use separate tools for different jurisdictions - we built the multi-jurisdiction solution digital companies actually need.',
+      isExpanded: true
+    },
+    {
+      id: 'faq-2',
+      question: 'Will this helps with EU MICA compliance?',
+      answer: 'Both, we cover US Federal agencies such as SEC, CFTC, FinCen, OFAC, plus EU regulations in one platform. Most competitors force you to use separate tools for different jurisdictions - we built the multi-jurisdiction solution digital companies actually need.',
+    },
+    {
+      id: 'faq-3',
+      question: 'Who is this best for?',
+      answer: 'Both, we cover US Federal agencies such as SEC, CFTC, FinCen, OFAC, plus EU regulations in one platform. Most competitors force you to use separate tools for different jurisdictions - we built the multi-jurisdiction solution digital companies actually need.',
+    },
+    {
+      id: 'faq-4',
+      question: 'Do you provide legal advice?',
+      answer: 'Both, we cover US Federal agencies such as SEC, CFTC, FinCen, OFAC, plus EU regulations in one platform. Most competitors force you to use separate tools for different jurisdictions - we built the multi-jurisdiction solution digital companies actually need.',
+    },
+    {
+      id: 'faq-5',
+      question: 'How quickly do we get updates?',
+      answer: 'Both, we cover US Federal agencies such as SEC, CFTC, FinCen, OFAC, plus EU regulations in one platform. Most competitors force you to use separate tools for different jurisdictions - we built the multi-jurisdiction solution digital companies actually need.',
+    },
+    {
+      id: 'faq-6',
+      question: 'How difficult is setup and onboarding?',
+      answer: 'Both, we cover US Federal agencies such as SEC, CFTC, FinCen, OFAC, plus EU regulations in one platform. Most competitors force you to use separate tools for different jurisdictions - we built the multi-jurisdiction solution digital companies actually need.',
+    },
+    {
+      id: 'faq-7',
+      question: 'Is our data secure?',
+      answer: 'Both, we cover US Federal agencies such as SEC, CFTC, FinCen, OFAC, plus EU regulations in one platform. Most competitors force you to use separate tools for different jurisdictions - we built the multi-jurisdiction solution digital companies actually need.',
+    },
+    {
+      id: 'faq-8',
+      question: 'What if I need help or have questions during my trial?',
+      answer: 'Both, we cover US Federal agencies such as SEC, CFTC, FinCen, OFAC, plus EU regulations in one platform. Most competitors force you to use separate tools for different jurisdictions - we built the multi-jurisdiction solution digital companies actually need.',
+    },
+    {
+      id: 'faq-9',
+      question: 'How does the 30-day money-back guarantee work?',
+      answer: 'Both, we cover US Federal agencies such as SEC, CFTC, FinCen, OFAC, plus EU regulations in one platform. Most competitors force you to use separate tools for different jurisdictions - we built the multi-jurisdiction solution digital companies actually need.',
+    }
+  ]
+
+  const toggleExpanded = (id: string): void => {
+    const newExpanded = new Set(expandedItems)
+    if (newExpanded.has(id)) {
+      newExpanded.delete(id)
+    } else {
+      newExpanded.add(id)
+    }
+    setExpandedItems(newExpanded)
+  }
+
+  const leftColumnFAQs = faqData.slice(0, 5)
+  const rightColumnFAQs = faqData.slice(5)
+
+  return (
+    <section className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-[60px] sm:py-[80px] lg:py-[100px] ">
+      <div className="flex flex-col gap-[24px] sm:gap-[32px] lg:gap-[38px] items-start w-full max-w-[1080px] mx-auto">
+        {/* Section Title */}
+        <h2 className="text-[24px] sm:text-[32px] md:text-[40px] lg:text-[48px] xl:text-[56px] font-clash font-medium leading-[30px] sm:leading-[40px] md:leading-[50px] lg:leading-[60px] xl:leading-[69px] text-left text-white">
+          Frequently Asked Questions
+        </h2>
+
+        {/* FAQ Grid */}
+        <div className="flex flex-col lg:flex-row gap-[12px] sm:gap-[14px] lg:gap-[16px] items-start w-full">
+          {/* Left Column */}
+          <div className="flex flex-col gap-[12px] sm:gap-[14px] lg:gap-[16px] w-full lg:w-1/2">
+            {leftColumnFAQs.map((faq) => {
+              const isExpanded = expandedItems.has(faq.id)
+              return (
+                <div key={faq.id} className="w-full">
+                  {isExpanded && faq.answer ? (
+                    // Expanded state with answer
+                    <div className="flex flex-col gap-[8px] sm:gap-[10px] lg:gap-[12px] w-full border-[2px] border-solid border-[linear-gradient(90deg,#295fd8_0%,#3fb1ea_100%)] rounded-[16px] bg-[#f3f7fb] p-[8px] sm:p-[10px] lg:p-[12px]">
+                      <button
+                        onClick={() => toggleExpanded(faq.id)}
+                        className="flex gap-[12px] sm:gap-[15px] lg:gap-[18px] items-center w-auto"
+                      >
+                        <span className="text-[16px] sm:text-[18px] md:text-[20px] lg:text-[22px] xl:text-[24px] font-clash font-medium leading-[20px] sm:leading-[22px] md:leading-[24px] lg:leading-[26px] xl:leading-[30px] text-left text-white">
+                          {faq.question}
+                        </span>
+                        <Image
+                          src="/images/img_icon_outline_minus.svg"
+                          alt="Collapse"
+                          width={20}
+                          height={20}
+                          className="w-[16px] h-[16px] sm:w-[18px] sm:h-[18px] lg:w-[20px] lg:h-[20px]"
+                        />
+                      </button>
+                      <p className="text-[12px] sm:text-[13px] md:text-[14px] lg:text-[15px] xl:text-[16px] font-clash font-medium leading-[16px] sm:leading-[18px] md:leading-[20px] lg:leading-[22px] xl:leading-[24px] text-left text-muted-light">
+                        {faq.answer}
+                      </p>
+                    </div>
+                  ) : (
+                    // Collapsed state
+                    <button
+                      onClick={() => toggleExpanded(faq.id)}
+                      className="flex gap-[8px] sm:gap-[9px] lg:gap-[10px] items-center w-full border-[2px] border-solid border-[#e2eaf0] rounded-[16px] p-[8px] sm:p-[10px] lg:p-[12px] text-left hover:border-[#295fd8] transition-colors duration-200"
+                    >
+                      <span className="text-[16px] sm:text-[18px] md:text-[20px] lg:text-[22px] xl:text-[24px] font-clash font-medium leading-[20px] sm:leading-[24px] md:leading-[26px] lg:leading-[28px] xl:leading-[32px] text-left text-white flex-1">
+                        {faq.question}
+                      </span>
+                      <Image
+                        src="/images/img_icon_outline_plus.svg"
+                        alt="Expand"
+                        width={20}
+                        height={20}
+                        className="w-[16px] h-[16px] sm:w-[18px] sm:h-[18px] lg:w-[20px] lg:h-[20px] flex-shrink-0"
+                      />
+                    </button>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+
+          {/* Right Column */}
+          <div className="flex flex-col gap-[12px] sm:gap-[14px] lg:gap-[16px] w-full lg:w-1/2">
+            {rightColumnFAQs.map((faq) => {
+              const isExpanded = expandedItems.has(faq.id)
+              return (
+                <button
+                  key={faq.id}
+                  onClick={() => toggleExpanded(faq.id)}
+                  className="flex gap-[8px] sm:gap-[9px] lg:gap-[10px] items-center w-full border-[2px] border-solid border-[#e2eaf0] rounded-[16px] p-[8px] sm:p-[10px] lg:p-[12px] text-left hover:border-[#295fd8] transition-colors duration-200"
+                >
+                  <span className="text-[16px] sm:text-[18px] md:text-[20px] lg:text-[22px] xl:text-[24px] font-clash font-medium leading-[20px] sm:leading-[24px] md:leading-[26px] lg:leading-[28px] xl:leading-[32px] text-left text-[#181d2a] flex-1">
+                    {faq.question}
+                  </span>
+                  <Image
+                    src={faq.id === 'faq-8' ? "/images/img_icon.svg" : "/images/img_icon_outline_plus.svg"}
+                    alt="Expand"
+                    width={faq.id === 'faq-8' ? 12 : 20}
+                    height={faq.id === 'faq-8' ? 12 : 20}
+                    className={`${faq.id === 'faq-8' ? 'w-[10px] h-[10px] sm:w-[11px] sm:h-[11px] lg:w-[12px] lg:h-[12px]' : 'w-[16px] h-[16px] sm:w-[18px] sm:h-[18px] lg:w-[20px] lg:h-[20px]'} flex-shrink-0`}
+                  />
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}

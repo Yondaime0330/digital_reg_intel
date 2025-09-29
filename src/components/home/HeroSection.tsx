@@ -1,0 +1,293 @@
+'use client';
+import { useState } from 'react';
+import Link from "next/link"
+import Image from 'next/image';
+import Button from 'components/ui/Button';
+import { useAuth } from '@/lib/context/User.context';
+
+export default function HeroSection() {
+  const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false)
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState<boolean>(false)
+  const { isAuthenticated, userProfile, logout } = useAuth()
+
+  const handleStartTrial = (): void => {
+    // Navigate to trial signup
+  }
+
+  const toggleMenu = (): void => {
+    setIsMenuOpen(!isMenuOpen)
+  }
+
+  const toggleUserMenu = (): void => {
+    setIsUserMenuOpen(!isUserMenuOpen)
+  }
+
+  const toggleTheme = (): void => {
+    if (typeof document === 'undefined') return;
+    const root = document.documentElement;
+    const willBeDark = !root.classList.contains('dark');
+    root.classList.toggle('dark', willBeDark);
+    try {
+      localStorage.setItem('theme', willBeDark ? 'dark' : 'light');
+    } catch (e) { }
+  }
+
+  const handleLogout = async (): Promise<void> => {
+    await logout()
+    setIsUserMenuOpen(false)
+  }
+
+  // User Avatar Component
+  const UserAvatar = () => {
+    const initials = userProfile?.username
+      ? userProfile.username.slice(0, 2).toUpperCase()
+      : userProfile?.email?.slice(0, 2).toUpperCase() || 'U'
+
+    return (
+      <div className="relative">
+        <button
+          onClick={toggleUserMenu}
+          className="flex items-center gap-2 p-1 rounded-full hover:bg-[var(--bg-card)]/50 transition-colors"
+          aria-label="User menu"
+        >
+          <div className="w-8 h-8 lg:w-9 lg:h-9 rounded-full bg-[var(--primary-background)] flex items-center justify-center text-[var(--primary-foreground)] text-xs lg:text-sm font-semibold">
+            {initials}
+          </div>
+          <span className="hidden md:inline text-[var(--text-primary)] text-sm lg:text-base font-medium">
+            {userProfile?.username || userProfile?.email?.split('@')[0] || 'User'}
+          </span>
+        </button>
+
+        {/* User Dropdown Menu */}
+        {isUserMenuOpen && (
+          <div className="absolute right-0 top-full mt-2 w-48 bg-[var(--bg-main)] border border-[var(--border-primary)] rounded-lg shadow-lg py-2 z-50">
+            <Link
+              href="/dashboard"
+              className="block px-4 py-2 text-sm text-[var(--text-primary)] hover:bg-[var(--bg-card)] transition-colors"
+              onClick={() => setIsUserMenuOpen(false)}
+            >
+              Dashboard
+            </Link>
+            <Link
+              href="/profile-settings"
+              className="block px-4 py-2 text-sm text-[var(--text-primary)] hover:bg-[var(--bg-card)] transition-colors"
+              onClick={() => setIsUserMenuOpen(false)}
+            >
+              Profile Settings
+            </Link>
+            <div className="h-px bg-[var(--border-primary)] my-1"></div>
+            <button
+              onClick={handleLogout}
+              className="block w-full text-left px-4 py-2 text-sm text-[var(--text-primary)] hover:bg-[var(--bg-card)] transition-colors"
+            >
+              Logout
+            </button>
+          </div>
+        )}
+      </div>
+    )
+  }
+
+  return (
+    <section className="w- relative text-[var(--text-primary)] overflow-hidden pb-[2.8%]">
+      {/* Hero Background */}
+      <div className='w-full p-2 sm:p-3 md:p-4 lg:p-5'>
+        <div className="w-full relative rounded-2xl bg-third bg-[url(/images/home/home-back.png)] bg-cover bg-no-repeat bg-center sm:rounded-3xl md:rounded-[35px] min-h-[500px] sm:min-h-[600px] md:min-h-[700px] lg:min-h-[800px] xl:min-h-[900px]">
+          {/* Overlay - only in dark mode */}
+          <div className="absolute inset-0 bg-black/70 rounded-2xl sm:rounded-3xl md:rounded-[35px] dark:block hidden"></div>
+          {/* Navigation */}
+          <header className="w-full relative " style={{ zIndex: 999999 }}>
+            <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 pt-4 sm:pt-6 md:pt-8">
+              <div className="flex items-center justify-between">
+                {/* Left: Logo */}
+                <div className="flex items-center gap-2 sm:gap-3">
+                  <Image
+                    src="/images/sidebar-logo.png"
+                    alt="Digital Regintel"
+                    width={140}
+                    height={24}
+                    className="h-[35px] md:h-[50px] w-auto"
+                  />
+                </div>
+
+                {/* Center: Nav links (desktop) */}
+                <nav className="hidden lg:flex items-center gap-4 xl:gap-6">
+                  <Button className="text-xs xl:text-sm text-[var(--text-primary)] font-semibold bg-[var(--bg-card)] px-3 xl:px-4 py-2 rounded-full border border-[var(--border-primary)] hover:bg-[var(--bg-card)]/80 transition-colors">
+                    Features
+                  </Button>
+                  <a href="#why" className="text-[var(--text-primary)] text-sm xl:text-base hover:opacity-80 transition-opacity">
+                    Why RegintelX
+                  </a>
+                  <a href="#pricing" className="text-[var(--text-primary)] text-sm xl:text-base hover:opacity-80 transition-opacity">
+                    Pricing
+                  </a>
+                  <a href="#faq" className="text-[var(--text-primary)] text-sm xl:text-base hover:opacity-80 transition-opacity">
+                    FAQ
+                  </a>
+                </nav>
+
+                {/* Right: Actions */}
+                <div className="hidden lg:flex items-center gap-2 sm:gap-3">
+                  <button
+                    // onClick={toggleTheme}
+                    aria-label="Toggle theme"
+                    className="hidden md:inline-flex w-8 h-8 lg:w-9 lg:h-9 rounded-full bg-[var(--bg-main)] backdrop-blur shadow-sm border border-[var(--border-primary)] items-center justify-center hover:shadow-md transition-all duration-200"
+                  >
+                    <Image
+                      src="/images/moon.png"
+                      alt="Toggle theme"
+                      width={14}
+                      height={14}
+                      className='w-3.5 h-3.5 lg:w-4 lg:h-4'
+                    />
+                  </button>
+
+                  {/* Conditional rendering based on authentication */}
+                  {isAuthenticated ? (
+                    <UserAvatar />
+                  ) : (
+                    <>
+                      <Link
+                        href="/auth/sign-up"
+                        className="hidden md:inline-flex text-xs lg:text-sm px-3 lg:px-4 py-2 rounded-full bg-[var(--bg-main)] border border-[var(--border-primary)] text-[var(--text-primary)] hover:opacity-90 transition-opacity"
+                      >
+                        SIGN UP
+                      </Link>
+                      <Link
+                        href="/auth/login"
+                        className="hidden md:inline-flex text-xs lg:text-sm px-3 lg:px-4 py-2 rounded-full bg-[var(--button-primary-bg)] text-[var(--button-primary-text)] hover:opacity-90 transition-opacity"
+                      >
+                        LOGIN
+                      </Link>
+                    </>
+                  )}
+
+                </div>
+                {/* Mobile menu Button */}
+                <Button
+                  onClick={toggleMenu}
+                  className="flex lg:hidden inline-flex w-9 h-9 sm:w-10 sm:h-10 items-center justify-center rounded-md border border-[var(--border-primary)] hover:bg-[var(--bg-card)]/50 transition-colors"
+                  aria-label="Toggle menu"
+                >
+                  <span className="block w-4 h-0.5 bg-[var(--text-primary)] relative">
+                    <span className="absolute left-0 -top-1.5 w-full h-0.5 bg-[var(--text-primary)]"></span>
+                    <span className="absolute left-0 top-1.5 w-full h-0.5 bg-[var(--text-primary)]"></span>
+                  </span>
+                </Button>
+              </div>
+
+              {/* Mobile menu */}
+              {isMenuOpen && (
+                <div className="fixed w-[90%]  lg:hidden mt-3 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-main)] shadow-sm p-3 flex flex-col gap-2">
+                  <a href="#features" className="px-2 py-2 text-sm text-[var(--text-primary)] bg-[var(--bg-main)] rounded-md transition-colors">
+                    Features
+                  </a>
+                  <a href="#why" className="px-2 py-2 text-sm text-[var(--text-primary)] bg-[var(--bg-main)] rounded-md transition-colors">
+                    Why RegintelX
+                  </a>
+                  <a href="#pricing" className="px-2 py-2 text-sm text-[var(--text-primary)] bg-[var(--bg-main)] rounded-md transition-colors">
+                    Pricing
+                  </a>
+                  <a href="#faq" className="px-2 py-2 text-sm text-[var(--text-primary)] bg-[var(--bg-main)] rounded-md transition-colors">
+                    FAQ
+                  </a>
+                  <div className="h-px bg-[var(--border-primary)] my-2"></div>
+
+                  {/* Mobile authentication section */}
+                  {isAuthenticated ? (
+                    <div className="flex flex-col gap-2">
+                      <div className="flex items-center gap-2 px-2 py-2">
+                        <div className="w-8 h-8 rounded-full bg-[var(--primary-background)] flex items-center justify-center text-[var(--primary-foreground)] text-xs font-semibold">
+                          {userProfile?.username?.slice(0, 2).toUpperCase() ||
+                            userProfile?.email?.slice(0, 2).toUpperCase() || 'U'}
+                        </div>
+                        <span className="text-sm text-[var(--text-primary)] font-medium">
+                          {userProfile?.username || userProfile?.email?.split('@')[0] || 'User'}
+                        </span>
+                      </div>
+                      <Link
+                        href="/dashboard"
+                        className="px-2 py-2 text-sm text-[var(--text-primary)] bg-[var(--bg-main)] rounded-md transition-colors"
+                        onClick={() => setIsMenuOpen(false)}
+                      >
+                        Dashboard
+                      </Link>
+                      <Link
+                        href="/profile-settings"
+                        className="px-2 py-2 text-sm text-[var(--text-primary)] bg-[var(--bg-main)] rounded-md transition-colors"
+                        onClick={() => setIsMenuOpen(false)}
+                      >
+                        Profile Settings
+                      </Link>
+                      <button
+                        onClick={() => {
+                          handleLogout()
+                          setIsMenuOpen(false)
+                        }}
+                        className="px-2 py-2 text-sm text-[var(--text-primary)] bg-[var(--bg-main)] rounded-md transition-colors text-left"
+                      >
+                        Logout
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="flex gap-2">
+                      <Link
+                        href={"/auth/sign-up"}
+                        className="flex justify-center items-center  flex-1 text-sm h-9 rounded-full bg-[var(--bg-main)] border border-[var(--border-primary)] text-[var(--text-primary)] hover:bg-[var(--bg-card)]/50 transition-colors"
+                      >
+                        SIGN UP
+                      </Link>
+                      <Link
+                        href={"/auth/login"}
+                        className="flex justify-center items-center  flex-1 text-sm h-9 rounded-full bg-[var(--primary-background)] text-[var(--primary-foreground)] hover:opacity-90 transition-opacity">
+                        LOGIN
+                      </Link>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </header>
+
+          {/* Hero content */}
+          <div className="w-full flex flex-col max-w-7xl mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 mt-8 sm:mt-12 md:mt-16 lg:mt-20 xl:mt-24 gap-4 sm:gap-6 md:gap-8 relative z-10">
+            {/* Left: Headline & CTA */}
+            <div className='w-full flex flex-col lg:flex-row justify-between items-start lg:items-start gap-6 lg:gap-8'>
+              <div className="w-full lg:w-[70%]">
+                <h1 className="leading-[0.95] tracking-[-0.02em] text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl 2xl:text-8xl font-extrabold text-white">
+                  Make Regulatory
+                  <br className="hidden sm:block" />
+                  Insight Your Unfair
+                  <br className="hidden sm:block" />
+                  Advantage
+                </h1>
+              </div>
+              <div className="w-full lg:w-[30%]">
+                <p className="text-white text-sm sm:text-base lg:text-lg leading-relaxed">
+                  Manage your personal finances the easy way – See all your accounts in one place and get insights, so you can make informed choices about your money.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-col items-start gap-3 sm:gap-4">
+              <Button
+                onClick={handleStartTrial}
+                className="h-11 sm:h-12 md:h-13 lg:h-14 px-4 sm:px-5 md:px-6 lg:px-7 rounded-full bg-[linear-gradient(90deg,var(--primary-background)_0%,var(--primary-light)_100%)] text-[var(--primary-foreground)] text-sm sm:text-base lg:text-lg font-semibold shadow-[0_8px_20px_rgba(42,98,230,0.25)] hover:opacity-95 transition-all duration-200 hover:shadow-[0_12px_24px_rgba(42,98,230,0.35)]"
+              >
+                START 14-DAY TRIAL
+              </Button>
+              <span className="hidden sm:inline text-white text-xs sm:text-sm">
+                Credit Card Required · 30-day-money-back Guarantee
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+      {/* Background Computer Image with Responsive Masking */}
+      <div className='absolute w-full h-full bottom-0'>
+        <img src="/images/home/play.png" alt="Computer" className="absolute w-[50%] h-auto right-[10%] bottom-0 z-[99]" />
+        <img src="/images/home/computer.png" alt="Computer" className="absolute w-[50%] h-auto right-[10%] bottom-0" />
+      </div>
+    </section>
+  )
+}
