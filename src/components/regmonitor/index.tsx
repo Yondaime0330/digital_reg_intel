@@ -14,7 +14,9 @@ interface RegulationItem {
   summary: string | null;
   urgency_label: 'High' | 'Medium' | 'Low';
   jurisdiction: string;
-  agency: string;
+  jurisdictionFlag?: string; // New field for flag emoji
+  agency: string; // Keep for backward compatibility
+  agencies?: string[]; // New field for multiple agencies
   tags: string | string[] | null | undefined;
   why_this_matters: string | null;
   updated_at: string;
@@ -102,17 +104,31 @@ export default function Regmonitor() {
         if (token && user) {
           const parsedUser = JSON.parse(user);
 
-          // Fetch scorecard items
+          // Fetch scorecard items from external API
           try {
-            const scoreResponse = await fetch(`/api/user/scorecard-items?userId=${parsedUser.id}`, {
-              headers: { Authorization: `Bearer ${token}` },
-            });
+            const scoreResponse = await fetch(`/api/selected-scorecards?userId=${parsedUser.id}`);
             if (scoreResponse.ok) {
-              const scoreData = await scoreResponse.json();
-              setScorecardIds(scoreData.map((s: any) => s.regulation_id));
+              const selectedIds = await scoreResponse.json();
+              setScorecardIds(selectedIds);
+              console.log('Successfully fetched selected scorecards:', selectedIds);
             }
           } catch (error) {
-            console.error('Error fetching scorecard items:', error);
+            console.error('Error fetching selected scorecards:', error);
+            // Fallback to local API if external API fails
+            try {
+              const localResponse = await fetch(
+                `/api/user/scorecard-items?userId=${parsedUser.id}`,
+                {
+                  headers: { Authorization: `Bearer ${token}` },
+                }
+              );
+              if (localResponse.ok) {
+                const scoreData = await localResponse.json();
+                setScorecardIds(scoreData.map((s: any) => s.regulation_id));
+              }
+            } catch (fallbackError) {
+              console.error('Error fetching local scorecard items:', fallbackError);
+            }
           }
 
           // Fetch read statuses
@@ -186,17 +202,21 @@ export default function Regmonitor() {
       }
 
       const parsedUser = JSON.parse(user);
+      const isInScorecard = scorecardIds.includes(item.id);
       const updatedAtValue = item.updated_at || new Date().toISOString();
 
-      const response = await fetch('/api/scorecard/add-item', {
+      // Call the new select-doc API
+      const response = await fetch('/api/scorecard/select-doc', {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${token}`,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
+          document_id: item.id,
           user_id: parsedUser.id,
-          regulation_id: item.id,
+          selected: !isInScorecard, // Toggle selection
+          // Include additional data for local storage
           title: item.title,
           summary: item.summary,
           urgency_label: item.matter,
@@ -212,16 +232,24 @@ export default function Regmonitor() {
         }),
       });
 
-      if (!response.ok) throw new Error('Failed to add to scorecard');
+      if (!response.ok) throw new Error('Failed to update scorecard');
 
-      setScorecardIds((prev) => [...prev, item.id]);
-      setShowPopup(true);
-      setTimeout(() => {
-        setShowPopup(false);
-      }, 3000);
+      const result = await response.json();
+
+      // Update local state based on action
+      if (!isInScorecard) {
+        setScorecardIds((prev) => [...prev, item.id]);
+        setShowPopup(true);
+        setTimeout(() => {
+          setShowPopup(false);
+        }, 3000);
+      } else {
+        // Remove from scorecard
+        setScorecardIds((prev) => prev.filter((id) => id !== item.id));
+      }
     } catch (err) {
-      console.error('Error adding to scorecard:', err);
-      alert('Failed to add to Scorecard');
+      console.error('Error updating scorecard:', err);
+      alert('Failed to update Scorecard');
     } finally {
       setAddingToScorecard(null);
     }
@@ -659,18 +687,30 @@ export default function Regmonitor() {
                       <span className="text-[10px] text-muted">
                         Jurisdiction:{' '}
                         <span className="px-[6px] py-[2px] text-center rounded-full bg-[#FF9F431A] text-orange-600">
-                          {item.source == 'Federal Register'
-                            ? 'US 🇺🇸'
-                            : item.source == 'EUR-LEX'
-                              ? 'EU 🇪🇺'
-                              : 'Others'}
+                          {item.jurisdiction}{' '}
+                          {item.jurisdictionFlag && (
+                            <span style={{ fontFamily: 'system-ui, -apple-system, sans-serif' }}>
+                              {item.jurisdictionFlag}
+                            </span>
+                          )}
                         </span>
                       </span>
-                      <span className="text-[10px] text-muted">
+                      <span className="text-[10px] text-muted flex flex-wrap items-center gap-1">
                         Agency:{' '}
-                        <span className="px-[6px] py-[2px] text-center rounded-full bg-[#2A5BD71A] text-blue-600">
-                          {item.agency || 'N/A'}
-                        </span>
+                        {item.agencies && item.agencies.length > 0 ? (
+                          item.agencies.map((agency, idx) => (
+                            <span
+                              key={idx}
+                              className="px-[6px] py-[2px] text-center rounded-full bg-[#2A5BD71A] text-blue-600"
+                            >
+                              {agency}
+                            </span>
+                          ))
+                        ) : (
+                          <span className="px-[6px] py-[2px] text-center rounded-full bg-[#2A5BD71A] text-blue-600">
+                            {item.agency || 'N/A'}
+                          </span>
+                        )}
                       </span>
                     </div>
                     <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 w-full">
@@ -691,15 +731,17 @@ export default function Regmonitor() {
                         <Button
                           className={`w-full sm:w-auto rounded-lg text-sm ${
                             scorecardIds.includes(item.id)
-                              ? 'bg-gray-400 cursor-not-allowed'
-                              : 'bg-[#2A5BD7] cursor-pointer hover:bg-blue-700 text-[#ffffff]'
+                              ? 'bg-red-600 hover:bg-red-700 text-white'
+                              : 'bg-[#2A5BD7] hover:bg-blue-700 text-white'
                           }`}
-                          disabled={scorecardIds.includes(item.id) || addingToScorecard === item.id}
+                          disabled={addingToScorecard === item.id}
                           onClick={() => handleAddToScorecard(item)}
                         >
-                          {scorecardIds.includes(item.id)
-                            ? 'Added to Scorecard'
-                            : 'Add to Scorecard'}
+                          {addingToScorecard === item.id
+                            ? 'Processing...'
+                            : scorecardIds.includes(item.id)
+                              ? 'Remove from Scorecard'
+                              : 'Add to Scorecard'}
                         </Button>
                       </div>
                     </div>

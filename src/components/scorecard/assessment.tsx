@@ -98,24 +98,26 @@ export default function ComplianceAssessment() {
 
     const user = JSON.parse(storedUser);
 
-    // Fetch company profile from API
+    // Fetch company profile from API (optional)
     const token = localStorage.getItem('access_token');
-    const companyResponse = await fetch(`/api/company-profile?userId=${user.id}`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-
     let companyProfile = null;
-    if (companyResponse.ok) {
-      companyProfile = await companyResponse.json();
-    }
 
-    if (!companyProfile) {
-      throw new Error('Company profile not found');
+    try {
+      const companyResponse = await fetch(`/api/company-profile?userId=${user.id}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (companyResponse.ok) {
+        companyProfile = await companyResponse.json();
+      }
+    } catch (error) {
+      console.log('Company profile not found, using defaults');
     }
 
     return {
       userId: user.id,
-      companyId: companyProfile._id || companyProfile.company_id,
+      companyId: companyProfile?._id || companyProfile?.company_id || user.id,
+      companyName: companyProfile?.company_name || companyProfile?.name || null,
     };
   };
 
@@ -129,45 +131,52 @@ export default function ComplianceAssessment() {
     }
     setLoading(true);
     try {
-      const { userId, companyId } = await getUserData();
+      const { userId, companyId, companyName } = await getUserData();
 
-      const submission = {
-        userId,
-        company_id: companyId,
-        responses: questions.map((q) => ({
-          questionId: q.id,
-          subtitle: q.subtitle,
-          answer: Array.isArray(answers[q.id])
-            ? (answers[q.id] as string[]).join(', ')
-            : answers[q.id] || '',
-        })),
+      // Map answers to the new API format
+      const mappedAnswers = {
+        company: companyName || 'Company',
+        industry_focus: answers[1]
+          ? (Array.isArray(answers[1]) ? answers[1] : [answers[1]]).map((a: string) => {
+              // Map full names to abbreviations
+              if (a === 'Artificial Intelligence') return 'AI';
+              if (a === 'Decentralized Finance (DeFi)') return 'DeFi';
+              if (a === 'Cryptocurrency') return 'Crypto';
+              return a;
+            })
+          : [],
+        jurisdictions: answers[2]
+          ? (Array.isArray(answers[2]) ? answers[2] : [answers[2]]).map((a: string) => {
+              // Map full names to abbreviations
+              if (a === 'United States') return 'US';
+              if (a === 'United Kingdom') return 'UK';
+              if (a === 'European Union') return 'EU';
+              if (a === 'Asia') return 'Others';
+              return a;
+            })
+          : [],
+        digital_assets: answers[3] === 'Yes',
+        customer_financial_data: answers[4] === 'Yes',
+        institutional_investors: answers[5] === 'Yes',
+        trained_AI_models: answers[6] === 'Yes',
+        custodial_services_or_crypto_wallets: answers[7] === 'Yes',
+        decentralized_governance: answers[8] === 'Yes',
+        financial_regulator: answers[9] === 'Yes',
+        compliance_audits: answers[10] === 'Yes',
       };
 
-      const res = await fetch('/api/submit-assessment', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(submission),
-      });
+      // Log the data being sent
+      console.log('Mapped answers:', mappedAnswers);
 
-      const data = await res.json();
+      // Redirect to streaming report page with data
+      const queryData = encodeURIComponent(JSON.stringify(mappedAnswers));
+      const reportUrl = `/scorecard/report?data=${queryData}`;
+      console.log('Redirecting to:', reportUrl);
 
-      if (res.ok) {
-        localStorage.setItem(
-          'complianceReport',
-          JSON.stringify({
-            externalData: data.data,
-            lastAssessment: data.lastAssessment || null,
-          })
-        );
-
-        router.push('/scorecard');
-      } else {
-        console.error('Submission error:', data.error || 'Unknown error');
-        alert('Submission failed: ' + (data.error || 'Please try again.'));
-      }
+      router.push(reportUrl);
     } catch (error: any) {
-      console.error('Submission failed:', error.message);
-      alert('Submission failed: ' + error.message);
+      console.error('Submission failed:', error);
+      toast.error(`Failed to generate compliance report: ${error.message}`);
     } finally {
       setLoading(false);
     }

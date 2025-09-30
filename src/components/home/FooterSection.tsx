@@ -24,16 +24,76 @@ export default function FooterSection() {
               {/* Left Content */}
               <div className="flex-1">
                 <h2 className="text-2xl md:text-3xl lg:text-4xl xl:text-4xl font-bold text-white mb-4 leading-tight tracking-tight">
-                  Get The DigitalRegIntel Brief.
+                  Get The DigitalRegIntel Brief
                 </h2>
-                <p className="text-white text-xs md:text-sm lg:text-base leading-relaxed mb-4 max-w-xl">
-                  Join digital executives and VC & PE investors getting weekly regulatory intelligence like 'The $180 Billion Regulatory Sprint: Three Agency Moves That Matter More Than Congress.' See what regulatory changes are coming before they hit the headlines.
+                <p className="text-white text-sm md:text-base lg:text-lg leading-relaxed mb-2 max-w-xl">
+                  Weekly regulatory intelligence for AI, Crypto, Blockchain & DeFi executives and
+                  investors.
                 </p>
+                <div className="space-y-3 max-w-xl">
+                  <div className="flex items-start gap-3">
+                    <svg
+                      className="w-5 h-5 text-blue-400 mt-0.5 flex-shrink-0"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                      />
+                    </svg>
+                    <p className="text-white text-xs md:text-sm lg:text-base leading-relaxed">
+                      6-minute read, delivered every Monday
+                    </p>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <svg
+                      className="w-5 h-5 text-blue-400 mt-0.5 flex-shrink-0"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                      />
+                    </svg>
+                    <p className="text-white text-xs md:text-sm lg:text-base leading-relaxed">
+                      Plain-English updates with deadlines, risks, and business impact
+                    </p>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <svg
+                      className="w-5 h-5 text-blue-400 mt-0.5 flex-shrink-0"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                      />
+                    </svg>
+                    <p className="text-white text-xs md:text-sm lg:text-base leading-relaxed">
+                      Trusted by digital leaders to spot what's coming before it hits the headlines
+                    </p>
+                  </div>
+                </div>
               </div>
 
               {/* Right Content - Email Form */}
               <div className="flex-1">
-                <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3 lg:px-[50px]">
+                <form
+                  onSubmit={handleSubmit}
+                  className="flex flex-col sm:flex-row gap-3 lg:px-[50px]"
+                >
                   <input
                     type="email"
                     value={email}
@@ -61,13 +121,14 @@ export default function FooterSection() {
               <div className="mb-8">
                 <div className="flex items-center mb-4">
                   <img
-                    src='/images/sidebar-logo.png'
+                    src="/images/sidebar-logo.png"
                     alt="DigitalRegIntel Logo"
                     className="h-[60px] w-auto"
                   />
                 </div>
                 <p className="text-white text-sm leading-relaxed max-w-md">
-                  The regulatory intelligence platform that helps digital executives see what's coming before competitors do.
+                  The regulatory intelligence platform that helps digital executives see what's
+                  coming before competitors do.
                 </p>
               </div>
             </div>
@@ -79,15 +140,40 @@ export default function FooterSection() {
                 <h3 className="text-base font-bold text-white mb-4">Contact</h3>
                 <div className="space-y-3">
                   <div className="flex items-center">
-                    <svg className="w-4 h-4 text-gray-400 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                    <svg
+                      className="w-4 h-4 text-gray-400 mr-3 flex-shrink-0"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                      />
                     </svg>
                     <span className="text-white text-sm">info@digitalregintel.com</span>
                   </div>
                   <div className="flex items-center">
-                    <svg className="w-4 h-4 text-gray-400 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <svg
+                      className="w-4 h-4 text-gray-400 mr-3 flex-shrink-0"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+                      />
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+                      />
                     </svg>
                     <span className="text-white text-sm">Seattle, WA</span>
                   </div>
@@ -98,7 +184,13 @@ export default function FooterSection() {
               <div>
                 <h3 className="text-base font-bold text-white mb-4">Quick Links</h3>
                 <div className="space-y-2">
-                  {['Features', 'Why Regintelx?', 'Pricing', 'Terms of Services', 'Privacy Policy'].map((link) => (
+                  {[
+                    'Features',
+                    'Why Regintelx?',
+                    'Pricing',
+                    'Terms of Services',
+                    'Privacy Policy',
+                  ].map((link) => (
                     <a
                       key={link}
                       href="#"
@@ -121,25 +213,37 @@ export default function FooterSection() {
             {/* Social Media Icons */}
             <div className="flex justify-center sm:justify-end space-x-4">
               {/* TikTok */}
-              <a href="#" className="text-gray-400 hover:text-blue-600 transition-colors duration-200 p-2">
+              <a
+                href="#"
+                className="text-gray-400 hover:text-blue-600 transition-colors duration-200 p-2"
+              >
                 <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-5.2 1.74 2.89 2.89 0 012.31-4.64 2.93 2.93 0 01.88.13V9.4a6.84 6.84 0 00-.88-.05A6.33 6.33 0 005 20.1a6.34 6.34 0 0010.86-4.43v-7a8.16 8.16 0 004.77 1.52v-3.4a4.85 4.85 0 01-1-.1z" />
                 </svg>
               </a>
               {/* YouTube */}
-              <a href="#" className="text-gray-400 hover:text-blue-600 transition-colors duration-200 p-2">
+              <a
+                href="#"
+                className="text-gray-400 hover:text-blue-600 transition-colors duration-200 p-2"
+              >
                 <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
                 </svg>
               </a>
               {/* Instagram */}
-              <a href="#" className="text-gray-400 hover:text-blue-600 transition-colors duration-200 p-2">
+              <a
+                href="#"
+                className="text-gray-400 hover:text-blue-600 transition-colors duration-200 p-2"
+              >
                 <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 6.62 5.367 11.987 11.988 11.987s11.987-5.367 11.987-11.987C24.014 5.367 18.647.001 12.017.001zM8.449 16.988c-1.297 0-2.448-.49-3.323-1.297C4.198 14.895 3.708 13.744 3.708 12.447s.49-2.448 1.418-3.323c.875-.807 2.026-1.297 3.323-1.297s2.448.49 3.323 1.297c.928.875 1.418 2.026 1.418 3.323s-.49 2.448-1.418 3.244c-.875.807-2.026 1.297-3.323 1.297zm7.83-9.281H7.83c-.49 0-.928.438-.928.928v7.83c0 .49.438.928.928.928h8.449c.49 0 .928-.438.928-.928v-7.83c0-.49-.438-.928-.928-.928z" />
                 </svg>
               </a>
               {/* Facebook */}
-              <a href="#" className="text-gray-400 hover:text-blue-600 transition-colors duration-200 p-2">
+              <a
+                href="#"
+                className="text-gray-400 hover:text-blue-600 transition-colors duration-200 p-2"
+              >
                 <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
                 </svg>

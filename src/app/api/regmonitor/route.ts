@@ -17,7 +17,17 @@ export async function GET(request: NextRequest) {
       summary: reg.summary || null,
       urgency_label: reg.matter || 'Medium',
       jurisdiction:
-        reg.source === 'Federal Register' ? 'US 🇺🇸' : reg.source === 'EUR-LEX' ? 'EU 🇪🇺' : 'Others',
+        reg.source === 'Federal Register' ? 'US' : reg.source === 'EUR-LEX' ? 'EU' : 'Others',
+      jurisdictionFlag:
+        reg.source === 'Federal Register' ? '🇺🇸' : reg.source === 'EUR-LEX' ? '🇪🇺' : '',
+      // Return all agencies as an array
+      agencies:
+        Array.isArray(reg.agencies) && reg.agencies.length > 0
+          ? reg.agencies
+          : Array.isArray(reg.authors) && reg.authors.length > 0
+            ? reg.authors
+            : ['N/A'],
+      // Keep agency for backward compatibility (first agency only)
       agency:
         Array.isArray(reg.agencies) && reg.agencies.length > 0
           ? reg.agencies[0]

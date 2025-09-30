@@ -198,8 +198,8 @@ export default function Login() {
   return (
     <div className="min-h-screen flex flex-col md:flex-row">
       {/* Hero Section - Left */}
-      <div className="w-full md:w-1/2 bg-[url(/images/auth/background.jpg)] bg-cover bg-center">
-        <div className="h-full w-full backdrop-brightness-50 md:backdrop-brightness-50">
+      <div className="w-full md:w-1/2 bg-[url(/images/auth/background.png)] bg-cover bg-center">
+        <div className="h-full w-full backdrop-brightness-[0.7] md:backdrop-brightness-[0.7]">
           <div className="p-6 sm:p-8 md:p-10 lg:p-14 xl:p-16 h-full flex flex-col gap-[50px]">
             <div className="flex items-center gap-2">
               <Link href="/">

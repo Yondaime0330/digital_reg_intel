@@ -14,8 +14,10 @@ type CardData = {
   summary: string;
   urgency_label: string;
   jurisdiction: string;
-  tags: string;
+  jurisdictionFlag?: string; // New field for flag emoji
+  tags: string[]; // Changed from string to string[]
   agency: string;
+  agencies?: string[]; // New field for multiple agencies
   why_this_matters: string;
   matter?: string; // Optional for backward compatibility
   keywords?: string[]; // Optional for backward compatibility
@@ -75,20 +77,57 @@ export default function Details() {
 
       const token = localStorage.getItem('access_token');
       const user = localStorage.getItem('user');
-      if (!token || !user) return;
+
+      if (!token || !user) {
+        console.log('No user logged in, skipping scorecard check');
+        return;
+      }
 
       try {
         const parsedUser = JSON.parse(user);
-        const response = await fetch(`/api/user/scorecard-items?userId=${parsedUser.id}`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        // First try to fetch from external API with user ID
+        const response = await fetch(`/api/selected-scorecards?userId=${parsedUser.id}`);
 
         if (response.ok) {
-          const scorecardRows = await response.json();
-          setIsInScorecard(scorecardRows.some((item: any) => item.regulation_id === id));
+          const selectedIds = await response.json();
+          setIsInScorecard(selectedIds.includes(id));
+          console.log('Document', id, 'in scorecard:', selectedIds.includes(id));
+        } else {
+          // Fallback to local API if external API fails
+          try {
+            const localResponse = await fetch(`/api/user/scorecard-items?userId=${parsedUser.id}`, {
+              headers: { Authorization: `Bearer ${token}` },
+            });
+
+            if (localResponse.ok) {
+              const scorecardRows = await localResponse.json();
+              setIsInScorecard(scorecardRows.some((item: any) => item.regulation_id === id));
+            }
+          } catch (fallbackError) {
+            console.error('Error fetching local scorecard:', fallbackError);
+          }
         }
       } catch (error) {
         console.error('Error checking scorecard:', error);
+
+        // Try fallback to local API
+        const token = localStorage.getItem('access_token');
+        const user = localStorage.getItem('user');
+        if (token && user) {
+          try {
+            const parsedUser = JSON.parse(user);
+            const localResponse = await fetch(`/api/user/scorecard-items?userId=${parsedUser.id}`, {
+              headers: { Authorization: `Bearer ${token}` },
+            });
+
+            if (localResponse.ok) {
+              const scorecardRows = await localResponse.json();
+              setIsInScorecard(scorecardRows.some((item: any) => item.regulation_id === id));
+            }
+          } catch (fallbackError) {
+            console.error('Error fetching local scorecard:', fallbackError);
+          }
+        }
       } finally {
         setLoadingData(false);
       }
@@ -151,7 +190,7 @@ export default function Details() {
     const token = localStorage.getItem('access_token');
     const user = localStorage.getItem('user');
     if (!token || !user) {
-      alert('Please login to add to scorecard');
+      alert('Please login to manage scorecard');
       return;
     }
 
@@ -159,15 +198,18 @@ export default function Details() {
       const parsedUser = JSON.parse(user);
       const updatedAtValue = data.updated_at || new Date().toISOString();
 
-      const response = await fetch('/api/scorecard/add-item', {
+      // Call the new select-doc API
+      const response = await fetch('/api/scorecard/select-doc', {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${token}`,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
+          document_id: data.id,
           user_id: parsedUser.id,
-          regulation_id: data.id,
+          selected: !isInScorecard, // Toggle selection
+          // Include additional data for local storage
           title: data.title,
           summary: data.summary,
           urgency_label: data.urgency_label,
@@ -180,17 +222,22 @@ export default function Details() {
       });
 
       if (response.ok) {
-        setIsInScorecard(true);
-        setShowPopup(true);
-        setTimeout(() => {
-          setShowPopup(false);
-        }, 3000);
+        setIsInScorecard(!isInScorecard); // Toggle the state
+        if (!isInScorecard) {
+          // Only show popup when adding
+          setShowPopup(true);
+          setTimeout(() => {
+            setShowPopup(false);
+          }, 3000);
+        }
       } else {
         const errorData = await response.json();
-        console.error('Error adding to scorecard:', errorData);
+        console.error('Error updating scorecard:', errorData);
+        alert('Failed to update scorecard');
       }
     } catch (error) {
-      console.error('Error adding to scorecard:', error);
+      console.error('Error updating scorecard:', error);
+      alert('Failed to update scorecard');
     }
   };
 
@@ -303,13 +350,13 @@ export default function Details() {
                   <div className="space-y-2">
                     <span className="text-sm font-medium text-gray-600">Domain</span>
                     <div className="flex flex-wrap gap-1.5">
-                      {data?.tags ? (
-                        data.tags.split(',').map((tag: string, index: number) => (
+                      {data?.tags && data.tags.length > 0 ? (
+                        data.tags.map((tag: string, index: number) => (
                           <span
                             key={index}
                             className="inline-flex items-center px-2.5 py-1 text-xs font-medium bg-green-50 text-green-700 border border-green-200 rounded-full"
                           >
-                            {tag.trim()}
+                            {tag}
                           </span>
                         ))
                       ) : (
@@ -325,7 +372,7 @@ export default function Details() {
                     <span className="text-sm font-medium text-gray-600">Jurisdiction</span>
                     <div>
                       <span className="inline-flex items-center px-2.5 py-1 text-xs font-medium bg-orange-50 text-orange-700 border border-orange-200 rounded-full">
-                        {data?.jurisdiction || 'N/A'}
+                        {data?.jurisdiction || 'N/A'} {data?.jurisdictionFlag || ''}
                       </span>
                     </div>
                   </div>
@@ -333,10 +380,21 @@ export default function Details() {
                   {/* Agency */}
                   <div className="space-y-2">
                     <span className="text-sm font-medium text-gray-600">Agency</span>
-                    <div>
-                      <span className="inline-flex items-center px-2.5 py-1 text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200 rounded-full">
-                        {data?.agency || 'N/A'}
-                      </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {data?.agencies && data.agencies.length > 0 ? (
+                        data.agencies.map((agency: string, index: number) => (
+                          <span
+                            key={index}
+                            className="inline-flex items-center px-2.5 py-1 text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200 rounded-full"
+                          >
+                            {agency}
+                          </span>
+                        ))
+                      ) : (
+                        <span className="inline-flex items-center px-2.5 py-1 text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200 rounded-full">
+                          {data?.agency || 'N/A'}
+                        </span>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -351,18 +409,16 @@ export default function Details() {
 
                 {/* Action Buttons - Responsive Layout */}
                 <div className="flex flex-col justify-between sm:flex-row gap-3 pt-6 border-t border-gray-100">
-                  {isInScorecard ? (
-                    <Button
-                      disabled
-                      className="flex-1 sm:flex-none bg-gray-100 text-muted cursor-not-allowed"
-                    >
-                      Already in Scorecard
-                    </Button>
-                  ) : (
-                    <Button className="flex-1 sm:flex-none" onClick={handleAddToScorecard}>
-                      Add to Scorecard
-                    </Button>
-                  )}
+                  <Button
+                    className={`flex-1 sm:flex-none ${
+                      isInScorecard
+                        ? 'bg-red-600 hover:bg-red-700 text-white'
+                        : 'bg-blue-600 hover:bg-blue-700 text-white'
+                    }`}
+                    onClick={handleAddToScorecard}
+                  >
+                    {isInScorecard ? 'Remove from Scorecard' : 'Add to Scorecard'}
+                  </Button>
 
                   <Button
                     onClick={() => router.push('/regmonitor')}

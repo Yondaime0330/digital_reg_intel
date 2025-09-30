@@ -1,47 +1,48 @@
 'use client';
 import { useState } from 'react';
-import Link from "next/link"
+import Link from 'next/link';
 import Image from 'next/image';
 import Button from 'components/ui/Button';
 import { useAuth } from '@/lib/context/User.context';
 
 export default function HeroSection() {
-  const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false)
-  const [isUserMenuOpen, setIsUserMenuOpen] = useState<boolean>(false)
-  const { isAuthenticated, userProfile, logout } = useAuth()
+  const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState<boolean>(false);
+  const { isAuthenticated, userProfile, logout } = useAuth();
 
   const handleStartTrial = (): void => {
     // Navigate to trial signup
-  }
+  };
 
   const toggleMenu = (): void => {
-    setIsMenuOpen(!isMenuOpen)
-  }
+    setIsMenuOpen(!isMenuOpen);
+  };
 
   const toggleUserMenu = (): void => {
-    setIsUserMenuOpen(!isUserMenuOpen)
-  }
+    setIsUserMenuOpen(!isUserMenuOpen);
+  };
 
-  const toggleTheme = (): void => {
-    if (typeof document === 'undefined') return;
-    const root = document.documentElement;
-    const willBeDark = !root.classList.contains('dark');
-    root.classList.toggle('dark', willBeDark);
-    try {
-      localStorage.setItem('theme', willBeDark ? 'dark' : 'light');
-    } catch (e) { }
-  }
+  // Theme toggle removed - forcing light mode
+  // const toggleTheme = (): void => {
+  //   if (typeof document === 'undefined') return;
+  //   const root = document.documentElement;
+  //   const willBeDark = !root.classList.contains('dark');
+  //   root.classList.toggle('dark', willBeDark);
+  //   try {
+  //     localStorage.setItem('theme', willBeDark ? 'dark' : 'light');
+  //   } catch (e) {}
+  // };
 
   const handleLogout = async (): Promise<void> => {
-    await logout()
-    setIsUserMenuOpen(false)
-  }
+    await logout();
+    setIsUserMenuOpen(false);
+  };
 
   // User Avatar Component
   const UserAvatar = () => {
     const initials = userProfile?.username
       ? userProfile.username.slice(0, 2).toUpperCase()
-      : userProfile?.email?.slice(0, 2).toUpperCase() || 'U'
+      : userProfile?.email?.slice(0, 2).toUpperCase() || 'U';
 
     return (
       <div className="relative">
@@ -85,13 +86,13 @@ export default function HeroSection() {
           </div>
         )}
       </div>
-    )
-  }
+    );
+  };
 
   return (
     <section className="w- relative text-[var(--text-primary)] overflow-hidden pb-[2.8%]">
       {/* Hero Background */}
-      <div className='w-full p-2 sm:p-3 md:p-4 lg:p-5'>
+      <div className="w-full p-2 sm:p-3 md:p-4 lg:p-5">
         <div className="w-full relative rounded-2xl bg-third bg-[url(/images/home/home-back.png)] bg-cover bg-no-repeat bg-center sm:rounded-3xl md:rounded-[35px] min-h-[500px] sm:min-h-[600px] md:min-h-[700px] lg:min-h-[800px] xl:min-h-[900px]">
           {/* Overlay - only in dark mode */}
           <div className="absolute inset-0 bg-black/70 rounded-2xl sm:rounded-3xl md:rounded-[35px] dark:block hidden"></div>
@@ -115,21 +116,31 @@ export default function HeroSection() {
                   <Button className="text-xs xl:text-sm text-[var(--text-primary)] font-semibold bg-[var(--bg-card)] px-3 xl:px-4 py-2 rounded-full border border-[var(--border-primary)] hover:bg-[var(--bg-card)]/80 transition-colors">
                     Features
                   </Button>
-                  <a href="#why" className="text-[var(--text-primary)] text-sm xl:text-base hover:opacity-80 transition-opacity">
+                  <a
+                    href="#why"
+                    className="text-[var(--text-primary)] text-sm xl:text-base hover:opacity-80 transition-opacity"
+                  >
                     Why RegintelX
                   </a>
-                  <a href="#pricing" className="text-[var(--text-primary)] text-sm xl:text-base hover:opacity-80 transition-opacity">
+                  <a
+                    href="#pricing"
+                    className="text-[var(--text-primary)] text-sm xl:text-base hover:opacity-80 transition-opacity"
+                  >
                     Pricing
                   </a>
-                  <a href="#faq" className="text-[var(--text-primary)] text-sm xl:text-base hover:opacity-80 transition-opacity">
+                  <a
+                    href="#faq"
+                    className="text-[var(--text-primary)] text-sm xl:text-base hover:opacity-80 transition-opacity"
+                  >
                     FAQ
                   </a>
                 </nav>
 
                 {/* Right: Actions */}
                 <div className="hidden lg:flex items-center gap-2 sm:gap-3">
-                  <button
-                    // onClick={toggleTheme}
+                  {/* Theme toggle hidden - will add dark mode later */}
+                  {/* <button
+                    onClick={toggleTheme}
                     aria-label="Toggle theme"
                     className="hidden md:inline-flex w-8 h-8 lg:w-9 lg:h-9 rounded-full bg-[var(--bg-main)] backdrop-blur shadow-sm border border-[var(--border-primary)] items-center justify-center hover:shadow-md transition-all duration-200"
                   >
@@ -138,9 +149,9 @@ export default function HeroSection() {
                       alt="Toggle theme"
                       width={14}
                       height={14}
-                      className='w-3.5 h-3.5 lg:w-4 lg:h-4'
+                      className="w-3.5 h-3.5 lg:w-4 lg:h-4"
                     />
-                  </button>
+                  </button> */}
 
                   {/* Conditional rendering based on authentication */}
                   {isAuthenticated ? (
@@ -161,7 +172,6 @@ export default function HeroSection() {
                       </Link>
                     </>
                   )}
-
                 </div>
                 {/* Mobile menu Button */}
                 <Button
@@ -179,16 +189,28 @@ export default function HeroSection() {
               {/* Mobile menu */}
               {isMenuOpen && (
                 <div className="fixed w-[90%]  lg:hidden mt-3 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-main)] shadow-sm p-3 flex flex-col gap-2">
-                  <a href="#features" className="px-2 py-2 text-sm text-[var(--text-primary)] bg-[var(--bg-main)] rounded-md transition-colors">
+                  <a
+                    href="#features"
+                    className="px-2 py-2 text-sm text-[var(--text-primary)] bg-[var(--bg-main)] rounded-md transition-colors"
+                  >
                     Features
                   </a>
-                  <a href="#why" className="px-2 py-2 text-sm text-[var(--text-primary)] bg-[var(--bg-main)] rounded-md transition-colors">
+                  <a
+                    href="#why"
+                    className="px-2 py-2 text-sm text-[var(--text-primary)] bg-[var(--bg-main)] rounded-md transition-colors"
+                  >
                     Why RegintelX
                   </a>
-                  <a href="#pricing" className="px-2 py-2 text-sm text-[var(--text-primary)] bg-[var(--bg-main)] rounded-md transition-colors">
+                  <a
+                    href="#pricing"
+                    className="px-2 py-2 text-sm text-[var(--text-primary)] bg-[var(--bg-main)] rounded-md transition-colors"
+                  >
                     Pricing
                   </a>
-                  <a href="#faq" className="px-2 py-2 text-sm text-[var(--text-primary)] bg-[var(--bg-main)] rounded-md transition-colors">
+                  <a
+                    href="#faq"
+                    className="px-2 py-2 text-sm text-[var(--text-primary)] bg-[var(--bg-main)] rounded-md transition-colors"
+                  >
                     FAQ
                   </a>
                   <div className="h-px bg-[var(--border-primary)] my-2"></div>
@@ -199,7 +221,8 @@ export default function HeroSection() {
                       <div className="flex items-center gap-2 px-2 py-2">
                         <div className="w-8 h-8 rounded-full bg-[var(--primary-background)] flex items-center justify-center text-[var(--primary-foreground)] text-xs font-semibold">
                           {userProfile?.username?.slice(0, 2).toUpperCase() ||
-                            userProfile?.email?.slice(0, 2).toUpperCase() || 'U'}
+                            userProfile?.email?.slice(0, 2).toUpperCase() ||
+                            'U'}
                         </div>
                         <span className="text-sm text-[var(--text-primary)] font-medium">
                           {userProfile?.username || userProfile?.email?.split('@')[0] || 'User'}
@@ -221,8 +244,8 @@ export default function HeroSection() {
                       </Link>
                       <button
                         onClick={() => {
-                          handleLogout()
-                          setIsMenuOpen(false)
+                          handleLogout();
+                          setIsMenuOpen(false);
                         }}
                         className="px-2 py-2 text-sm text-[var(--text-primary)] bg-[var(--bg-main)] rounded-md transition-colors text-left"
                       >
@@ -232,14 +255,15 @@ export default function HeroSection() {
                   ) : (
                     <div className="flex gap-2">
                       <Link
-                        href={"/auth/sign-up"}
+                        href={'/auth/sign-up'}
                         className="flex justify-center items-center  flex-1 text-sm h-9 rounded-full bg-[var(--bg-main)] border border-[var(--border-primary)] text-[var(--text-primary)] hover:bg-[var(--bg-card)]/50 transition-colors"
                       >
                         SIGN UP
                       </Link>
                       <Link
-                        href={"/auth/login"}
-                        className="flex justify-center items-center  flex-1 text-sm h-9 rounded-full bg-[var(--primary-background)] text-[var(--primary-foreground)] hover:opacity-90 transition-opacity">
+                        href={'/auth/login'}
+                        className="flex justify-center items-center  flex-1 text-sm h-9 rounded-full bg-[var(--primary-background)] text-[var(--primary-foreground)] hover:opacity-90 transition-opacity"
+                      >
                         LOGIN
                       </Link>
                     </div>
@@ -252,7 +276,7 @@ export default function HeroSection() {
           {/* Hero content */}
           <div className="w-full flex flex-col max-w-7xl mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 mt-8 sm:mt-12 md:mt-16 lg:mt-20 xl:mt-24 gap-4 sm:gap-6 md:gap-8 relative z-10">
             {/* Left: Headline & CTA */}
-            <div className='w-full flex flex-col lg:flex-row justify-between items-start lg:items-start gap-6 lg:gap-8'>
+            <div className="w-full flex flex-col lg:flex-row justify-between items-start lg:items-start gap-6 lg:gap-8">
               <div className="w-full lg:w-[70%]">
                 <h1 className="leading-[0.95] tracking-[-0.02em] text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl 2xl:text-8xl font-extrabold text-white">
                   Make Regulatory
@@ -262,11 +286,12 @@ export default function HeroSection() {
                   Advantage
                 </h1>
               </div>
-              <div className="w-full lg:w-[30%]">
+              {/* <div className="w-full lg:w-[30%]">
                 <p className="text-white text-sm sm:text-base lg:text-lg leading-relaxed">
-                  Manage your personal finances the easy way – See all your accounts in one place and get insights, so you can make informed choices about your money.
+                  Manage your personal finances the easy way – See all your accounts in one place
+                  and get insights, so you can make informed choices about your money.
                 </p>
-              </div>
+              </div> */}
             </div>
 
             <div className="flex flex-col items-start gap-3 sm:gap-4">
@@ -284,10 +309,18 @@ export default function HeroSection() {
         </div>
       </div>
       {/* Background Computer Image with Responsive Masking */}
-      <div className='absolute w-full h-full bottom-0'>
-        <img src="/images/home/play.png" alt="Computer" className="absolute w-[50%] h-auto right-[10%] bottom-0 z-[99]" />
-        <img src="/images/home/computer.png" alt="Computer" className="absolute w-[50%] h-auto right-[10%] bottom-0" />
+      <div className="absolute w-full h-full bottom-0">
+        <img
+          src="/images/home/play.png"
+          alt="Computer"
+          className="absolute w-[50%] h-auto right-[10%] bottom-0 z-[99]"
+        />
+        <img
+          src="/images/home/computer.png"
+          alt="Computer"
+          className="absolute w-[50%] h-auto right-[10%] bottom-0"
+        />
       </div>
     </section>
-  )
+  );
 }

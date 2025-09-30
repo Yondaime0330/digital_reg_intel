@@ -54,6 +54,7 @@
     "@radix-ui/react-label": "^2.1.7",
     "@radix-ui/react-slot": "^1.2.3",
     "@tailwindcss/typography": "^0.5.16",
+    "ai": "^5.0.59",
     "base32-decode": "^1.0.0",
     "bcryptjs": "^3.0.2",
     "bowser": "^2.12.1",

@@ -33,7 +33,8 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const themeInitScript = `(() => {try {const ls = localStorage.getItem('theme');const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;const isDark = ls ? ls === 'dark' : prefersDark;const root = document.documentElement;isDark ? root.classList.add('dark') : root.classList.remove('dark');} catch (_) {}})();`;
+  // Force light mode always - dark mode will be added later
+  const themeInitScript = `(() => {try {const root = document.documentElement;root.classList.remove('dark');localStorage.setItem('theme', 'light');} catch (_) {}})();`;
   return (
     <html lang="en" suppressHydrationWarning>
       <body>
