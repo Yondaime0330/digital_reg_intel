@@ -3,6 +3,7 @@ import Button from 'components/ui/Button';
 import toast from 'react-hot-toast';
 import { ChevronDown } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import UserAvatar from '../common/UserAvatar';
 
 const countryCodes = [
   { name: 'India', dial_code: '+91', minLength: 10, maxLength: 10 },
@@ -233,11 +234,7 @@ export default function ProfileInformation() {
         {/* Profile Picture */}
         <div className="flex justify-start px-4 sm:px-6 lg:px-8 py-6 space-y-8">
           <div className="relative">
-            <img
-              src="/images/img_ellipse_6_80x80.png"
-              alt="Profile"
-              className="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover"
-            />
+            <UserAvatar name={fullName || username} email={email} size="xl" />
             <button
               className="absolute -bottom-2 -right-2 bg-primary-foreground border border-secondary-light rounded-full p-2 hover:bg-secondary-background transition-colors"
               aria-label="Edit profile picture"
