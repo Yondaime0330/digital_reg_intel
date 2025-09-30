@@ -6,6 +6,7 @@ import { Input } from '../ui/input';
 import { useChat } from '@ai-sdk/react';
 // import nomark from 'nomark';
 import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import { v4 as uuidv4 } from 'uuid';
 import Image from 'next/image';
 import './index.css';
@@ -560,9 +561,9 @@ export default function RegIntelXPage() {
   const renderMessage = (message: any) => {
     if (message.role === 'user') {
       return (
-        <div key={message.id} className="flex justify-end mb-4">
-          <div className="bg-blue-500 text-[#ffffff] rounded-2xl rounded-tr-md px-4 py-2 max-w-[80%] text-sm html-content">
-            <ReactMarkdown>{message.content}</ReactMarkdown>
+        <div key={message.id} className="flex justify-end mb-6">
+          <div className="bg-blue-500 text-white rounded-2xl rounded-tr-md px-5 py-3 max-w-[85%] text-[15px] leading-relaxed html-content">
+            <ReactMarkdown remarkPlugins={[remarkGfm]}>{message.content}</ReactMarkdown>
           </div>
         </div>
       );
@@ -570,15 +571,15 @@ export default function RegIntelXPage() {
 
     // Assistant message with streaming support
     return (
-      <div key={message.id} className="flex items-start gap-3 mb-4">
+      <div key={message.id} className="flex items-start gap-3 mb-6">
         <div className="flex-shrink-0">
-          <div className="w-8 h-8 bg-white rounded-full flex items-center justify-center">
-            <span className="text-white text-xs font-semibold">AI</span>
+          <div className="w-9 h-9 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center shadow-sm">
+            <span className="text-white text-sm font-semibold">AI</span>
           </div>
         </div>
-        <div className="bg-white rounded-2xl rounded-tl-md px-4 py-3 max-w-[80%] shadow-sm border">
-          <div className="text-sm text-gray-800 whitespace-pre-line html-content">
-            <ReactMarkdown>{message.content}</ReactMarkdown>
+        <div className="bg-white rounded-2xl rounded-tl-md px-5 py-4 max-w-[85%] shadow-sm border border-gray-100">
+          <div className="text-[15px] leading-relaxed text-gray-800 html-content overflow-x-auto">
+            <ReactMarkdown remarkPlugins={[remarkGfm]}>{message.content}</ReactMarkdown>
             {/* Show typing indicator for streaming */}
             {isLoading && message.id === messages[messages.length - 1]?.id && (
               <span className="inline-block w-2 h-4 bg-gray-400 animate-pulse ml-1"></span>
@@ -628,7 +629,7 @@ export default function RegIntelXPage() {
               }
               disabled={isLoading}
               name="message" // Add name attribute for form submission
-              className={`w-full  rounded-xl pt-3 pr-[14px] pb-3 pl-[34px] text-xs font-medium leading-xs text-left text-text-muted border-0 focus:outline-none focus:ring-2 focus:ring-primary-background shadow-[14px_27px_45px_#7090b033] ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
+              className={`w-full rounded-xl pt-3 pr-[14px] pb-3 pl-[34px] text-sm font-medium text-left text-text-muted border-0 focus:outline-none focus:ring-2 focus:ring-primary-background shadow-[14px_27px_45px_#7090b033] ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
               leftElement={<img src="/images/brain.png" alt="Input icon" className="w-3 h-4" />}
             />
           </div>
@@ -655,7 +656,7 @@ export default function RegIntelXPage() {
             />
           </div>
         </section>
-        <p className="text-[8px] font-medium leading-[11px] text-left text-text-muted">
+        <p className="text-[10px] font-medium leading-[14px] text-left text-text-muted">
           Note: Each question is processed separately. For best results, include full context.
         </p>
       </>
@@ -696,7 +697,7 @@ export default function RegIntelXPage() {
 
   return (
     <main
-      className={`bg-third w-full flex flex-col justify-between mx-auto px-4 sm:px-6 lg:px-8  bg-cover bg-center bg-no-repeat pt-[70px] lg:pt-[50px] ${!showHero ? 'h-screen' : 'min-h-screen py-[20px] max-w-[650px]'}`}
+      className="bg-third w-full h-screen flex flex-col mx-auto px-4 sm:px-6 lg:px-8 bg-cover bg-center bg-no-repeat pt-[70px] lg:pt-[50px]"
       style={
         {
           // backgroundImage: "url('/images/img_group_628010_832x1280.png')",
@@ -726,92 +727,91 @@ export default function RegIntelXPage() {
         </div>
       </div>
 
-      {/* Content Area - Conditional layout */}
-      {showHero ? (
-        // Original layout for initial state
-        <>
-          {/* Hero Section */}
-          <section className="flex flex-col gap-[16px] justify-center items-center w-full mb-8">
-            {/* Avatar */}
-            <div className="flex flex-col items-center">
-              <img
-                src="/images/img_ellipse_6_80x80.png"
-                alt="AI Agent Avatar"
-                className="w-[48px] h-auto object-contain border-[3px] border-blue-500 rounded-[50px]"
-              />
-              <div className="w-[4px] h-[40px] bg-blue-500"></div>
-            </div>
+      {/* Content Area - Scrollable */}
+      <div
+        className="flex-1 overflow-y-auto custom-scrollbar"
+        style={{
+          scrollbarWidth: 'thin', // Firefox - show thin scrollbar
+          scrollbarColor: '#cbd5e1 transparent', // Firefox scrollbar colors
+        }}
+      >
+        <div className="max-w-[900px] mx-auto px-4 py-6">
+          {showHero ? (
+            // Hero content
+            <>
+              {/* Hero Section */}
+              <section className="flex flex-col gap-[16px] justify-center items-center w-full mb-8 mt-8">
+                {/* Avatar */}
+                <div className="flex flex-col items-center">
+                  <img
+                    src="/images/img_ellipse_6_80x80.png"
+                    alt="AI Agent Avatar"
+                    className="w-[48px] h-auto object-contain border-[3px] border-blue-500 rounded-[50px]"
+                  />
+                  <div className="w-[4px] h-[40px] bg-blue-500"></div>
+                </div>
 
-            <div className="gap-[4px] flex flex-col">
-              <h1 className="text-lg sm:text-xl md:text-2xl font-semibold font-[24px] text-center text-white max-w-[562px]">
-                RegIntelX — Your AI-powered regulatory intelligence agent
-              </h1>
+                <div className="gap-[4px] flex flex-col">
+                  <h1 className="text-lg sm:text-xl md:text-2xl font-semibold font-[24px] text-center text-white max-w-[562px]">
+                    RegIntelX — Your AI-powered regulatory intelligence agent
+                  </h1>
 
-              <p className="text-sm sm:text-base font-[16px] text-center text-muted-light">
-                Not a chatbot. Your front line for regulatory clarity.
-              </p>
-            </div>
+                  <p className="text-sm sm:text-base font-[16px] text-center text-muted-light">
+                    Not a chatbot. Your front line for regulatory clarity.
+                  </p>
+                </div>
 
-            {/* Info Card */}
-            <div className="flex flex-row gap-1 justify-start items-start w-full max-w-[562px] bg-background-main rounded-lg p-2 shadow-sm">
-              <img src="/images/sparkles.png" alt="Sparkles" className="w-[14px] h-[14px]" />
-              <p className="text-xs font-medium leading-[15px] text-left flex-1 text-[#3fb1ea] bg-secondary">
-                Trained on real filings — not scraped blog content — RegIntelX translates evolving
-                rules into structured, actionable insights for founders, executives, and investors
-                navigating global compliance.
-              </p>
-            </div>
-          </section>
+                {/* Info Card */}
+                <div className="flex flex-row gap-1 justify-start items-start w-full max-w-[562px] bg-background-main rounded-lg p-2 shadow-sm">
+                  <img src="/images/sparkles.png" alt="Sparkles" className="w-[14px] h-[14px]" />
+                  <p className="text-xs font-medium leading-[15px] text-left flex-1 text-[#3fb1ea] bg-secondary">
+                    Trained on real filings — not scraped blog content — RegIntelX translates
+                    evolving rules into structured, actionable insights for founders, executives,
+                    and investors navigating global compliance.
+                  </p>
+                </div>
+              </section>
 
-          <div className="flex flex-col">
-            {/* Suggested Questions Section */}
-            <section className="flex flex-col gap-2 justify-start items-start w-full mb-8 mt-8">
-              <h2 className="text-sm font-semibold leading-base text-left text-muted-light">
-                💡 Try asking:
-              </h2>
+              {/* Suggested Questions Section */}
+              <section className="flex flex-col gap-2 justify-start items-start w-full mb-8 mt-8">
+                <h2 className="text-sm font-semibold leading-base text-left text-muted-light">
+                  💡 Try asking:
+                </h2>
 
-              <div className="flex flex-col gap-2 justify-start items-start w-full">
-                {suggestedQuestions.map((question) => (
-                  <button
-                    key={question.id}
-                    onClick={() => handleQuestionClick(question.text)}
-                    className="flex flex-row gap-2 justify-center items-center w-auto bg-background-main rounded-[14px] pt-[6px] pr-[10px] pb-[6px] pl-3 hover:bg-gray-50 transition-colors"
-                  >
-                    <span className="text-xs font-medium leading-xs text-left text-muted-light">
-                      {question.text}
-                    </span>
-                    <img src="/images/arrow_right.svg" alt="Arrow" className="w-[10px] h-[10px]" />
-                  </button>
-                ))}
-              </div>
-            </section>
-
-            {/* Input Section - Original layout */}
-            {renderFooter()}
-          </div>
-        </>
-      ) : (
-        // Fixed layout for chat mode
-        <>
-          {/* Content Area - Scrollable */}
-          <div
-            className="flex-1 overflow-y-auto pb-4"
-            style={{
-              scrollbarWidth: 'none', // Firefox
-              msOverflowStyle: 'none', // IE/Edge
-            }}
-          >
-            {/* Chat Messages */}
-            <div className="space-y-4 py-[20px]">
+                <div className="flex flex-col gap-2 justify-start items-start w-full">
+                  {suggestedQuestions.map((question) => (
+                    <button
+                      key={question.id}
+                      onClick={() => handleQuestionClick(question.text)}
+                      className="flex flex-row gap-2 justify-center items-center w-auto bg-background-main rounded-[14px] pt-[6px] pr-[10px] pb-[6px] pl-3 hover:bg-gray-50 transition-colors"
+                    >
+                      <span className="text-xs font-medium leading-xs text-left text-muted-light">
+                        {question.text}
+                      </span>
+                      <img
+                        src="/images/arrow_right.svg"
+                        alt="Arrow"
+                        className="w-[10px] h-[10px]"
+                      />
+                    </button>
+                  ))}
+                </div>
+              </section>
+            </>
+          ) : (
+            // Chat Messages
+            <div className="fade-transition">
               {messages.map(renderMessage)}
               <div ref={messagesEndRef} />
             </div>
-          </div>
+          )}
+        </div>
+      </div>
 
-          {/* Input Section - Fixed at bottom */}
-          <div className="flex-shrink-0 pt-4 pb-[20px]">{renderFooter()}</div>
-        </>
-      )}
+      {/* Input Section - Always fixed at bottom */}
+      <div className="flex-shrink-0 pt-4 pb-[20px] max-w-[900px] mx-auto w-full px-4">
+        {renderFooter()}
+      </div>
 
       {/* History Modal */}
       {showHistory && (

@@ -78,6 +78,7 @@
     "react-hot-toast": "^2.6.0",
     "react-markdown": "^10.1.0",
     "recharts": "^2.15.2",
+    "remark-gfm": "^4.0.1",
     "speakeasy": "^2.0.0",
     "stripe": "^18.5.0",
     "tailwind-merge": "^3.3.1",
