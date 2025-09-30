@@ -1,5 +1,6 @@
 // utils/regintelx-utils.ts
-import { supabase } from '../lib/supabaseClient'; // adjust path as needed
+import { connectToMongoDB } from './mongodb';
+import { Regulation } from '@/models';
 
 export async function getDocsForUser({
   domains = [],
@@ -10,59 +11,89 @@ export async function getDocsForUser({
   jurisdictions: string[];
   agencies?: string[];
 }) {
-  const lastMonday = getLastMonday().toISOString();
+  await connectToMongoDB();
 
-  const { data, error } = await supabase
-    .from('regintel_docs')
-    .select('*')
-    .gte('date_published', lastMonday)
-    .or(
-      [
-        `domain.in.(${domains.join(',')})`,
-        `jurisdiction.in.(${jurisdictions.join(',')})`,
-        ...(agencies?.length ? [`agency.in.(${agencies.join(',')})`] : [])
-      ].join(',')
-    )
-    .order('date_published', { ascending: false })
-    .limit(5);
+  const lastMonday = getLastMonday();
 
-  if (error) {
-    console.error('[getDocsForUser] Supabase error:', error);
-    return [];
+  // Build query
+  const query: any = {
+    sortDate: { $gte: lastMonday },
+  };
+
+  // Add filters
+  const orConditions: any[] = [];
+
+  if (domains.length > 0) {
+    orConditions.push({ search_domain: { $in: domains } });
+    orConditions.push({ domains: { $in: domains } });
   }
 
-  return data;
+  if (jurisdictions.length > 0) {
+    const mappedJurisdictions = jurisdictions.map((j) => {
+      if (j === 'US') return 'Federal Register';
+      if (j === 'EU') return 'EUR-LEX';
+      return j;
+    });
+    orConditions.push({ source: { $in: mappedJurisdictions } });
+  }
+
+  if (agencies && agencies.length > 0) {
+    orConditions.push({ agencies: { $in: agencies } });
+    orConditions.push({ authors: { $in: agencies } });
+  }
+
+  if (orConditions.length > 0) {
+    query.$or = orConditions;
+  }
+
+  try {
+    const data = await Regulation.find(query).sort({ sortDate: -1 }).limit(5).lean().exec();
+
+    return data;
+  } catch (error) {
+    console.error('[getDocsForUser] MongoDB error:', error);
+    return [];
+  }
 }
 
 export async function getRegIntelXHighlight(userId: string, excludeDocIds: string[] = []) {
-  const lastMonday = getLastMonday().toISOString();
+  await connectToMongoDB();
 
-  const { data, error } = await supabase
-    .from('regintel_docs')
-    .select('*')
-    .gte('date_published', lastMonday)
-    .not('doc_id', 'in', `(${excludeDocIds.join(',') || 'none'})`)
-    .in('domain', ['AI', 'Blockchain', 'Crypto', 'DeFi'])
-    .order('strategic_value', { ascending: false })
-    .limit(1);
+  const lastMonday = getLastMonday();
 
-  if (error || !data || data.length === 0) {
-    console.warn('[getRegIntelXHighlight] No highlight found or Supabase error:', error);
-    return null;
+  const query: any = {
+    sortDate: { $gte: lastMonday },
+    search_domain: { $in: ['AI', 'Blockchain', 'Crypto', 'DeFi'] },
+  };
+
+  if (excludeDocIds.length > 0) {
+    query._id = { $nin: excludeDocIds };
   }
 
-  const doc = data[0];
+  try {
+    const data = await Regulation.find(query).sort({ matter: -1 }).limit(1).lean().exec();
 
-  return {
-    title: `📌 RegIntelX Highlights: ${doc.title}`,
-    summary: `
-**What happened:** ${doc.summary_a}
+    if (!data || data.length === 0) {
+      console.warn('[getRegIntelXHighlight] No highlight found or MongoDB error');
+      return null;
+    }
 
-**Why it matters:** ${doc.relevance_tags?.join(', ') || 'Key industry shift'}
+    const doc: any = data[0];
 
-**Operator takeaway:** ${doc.operator_takeaway || 'Monitor evolving compliance demands across jurisdictions.'}
+    return {
+      title: `📌 RegIntelX Highlights: ${doc.title}`,
+      summary: `
+**What happened:** ${doc.summary}
+
+**Why it matters:** ${doc.keywords?.join(', ') || 'Key industry shift'}
+
+**Operator takeaway:** ${doc.why_this_matters || 'Monitor evolving compliance demands across jurisdictions.'}
     `,
-  };
+    };
+  } catch (error) {
+    console.warn('[getRegIntelXHighlight] Error:', error);
+    return null;
+  }
 }
 
 function getLastMonday(): Date {

@@ -1,78 +1,41 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { connectToMongoDB } from '@/lib/mongodb';
+import { Regulation } from '@/models';
 
-import { supabase } from '@/lib/supabaseClient';
+export async function GET(request: NextRequest) {
+  try {
+    // Connect to MongoDB
+    await connectToMongoDB();
 
-const CACHE_EXPIRY_MINUTES = 10;
-async function fetchFromSource() {
-    const res = await fetch('https://digitalregintel.com/chat/myregmonitorfeed/');
+    // Fetch all regulations
+    const regulations = await Regulation.find({}).sort({ sortDate: -1 }).lean().exec();
 
-    if (!res.ok) {
-        console.error(`Source API error: ${res.status} ${res.statusText}`);
-        throw new Error('Source API failed');
-    }
+    // Transform data for frontend
+    const transformed = regulations.map((reg: any) => ({
+      id: reg._id.toString(),
+      title: reg.title,
+      summary: reg.summary || null,
+      urgency_label: reg.matter || 'Medium',
+      jurisdiction:
+        reg.source === 'Federal Register' ? 'US 🇺🇸' : reg.source === 'EUR-LEX' ? 'EU 🇪🇺' : 'Others',
+      agency:
+        Array.isArray(reg.agencies) && reg.agencies.length > 0
+          ? reg.agencies[0]
+          : Array.isArray(reg.authors) && reg.authors.length > 0
+            ? reg.authors[0]
+            : 'N/A',
+      tags: reg.keywords || [],
+      why_this_matters: reg.why_this_matters || null,
+      updated_at: reg.sortDate || reg.createdAt || new Date().toISOString(),
+      urgency_score: reg.matter === 'HIGH' ? 3 : reg.matter === 'MEDIUM' ? 2 : 1,
+      matter: reg.matter || 'MEDIUM',
+      source: reg.source,
+      keywords: reg.keywords || [],
+    }));
 
-    return res.json();
+    return NextResponse.json(transformed, { status: 200 });
+  } catch (error) {
+    console.error('Error fetching regulations:', error);
+    return NextResponse.json({ error: 'Failed to fetch regulations' }, { status: 500 });
+  }
 }
-
-async function refreshInBackground(id: string) {
-    fetchFromSource()
-        .then(async (freshData) => {
-            await supabase.from('regulation_feed_cache').upsert({
-                id,
-                data: freshData,
-                updated_at: new Date().toISOString(),
-            });
-            console.log('Cache updated in background');
-        })
-        .catch((err) => console.error('Background refresh failed:', err));
-}
-
-
-export async function GET() {
-    const now = new Date();
-
-    // 1. Get cached data
-    const { data: cached, error } = await supabase
-        .from('regulation_feed_cache')
-        .select('*')
-        .limit(100); // better than .single() for no-row cases
-    if (error) {
-        console.error('Supabase error:', error);
-        return NextResponse.json({ error: 'DB error' }, { status: 500 });
-    }
-
-    // 2. If cache exists & not expired
-    return NextResponse.json(cached);
-    // 3. No cache — fetch and store
-    // 3. No cache — fetch and store
-    try {
-        const freshData = await fetchFromSource();
-
-        const { error: upsertError } = await supabase
-            .from('regulation_feed_cache')
-            .upsert({ id, data: freshData, updated_at: now.toISOString() }, { onConflict: 'id' });
-
-        if (upsertError) {
-            console.error('Supabase upsert error:', upsertError);
-        }
-
-        return NextResponse.json(freshData);
-
-    } catch (err) {
-        console.error('Fresh fetch failed:', err);
-
-        // Try serving stale cache if it exists
-        const { data: staleCache } = await supabase
-            .from('regulation_feed_cache')
-            .select('*')
-            .eq('id', id)
-            .maybeSingle();
-
-        if (staleCache) {
-            console.warn('Serving stale cache due to source failure');
-            return NextResponse.json(staleCache.data);
-        }
-
-        return NextResponse.json({ error: 'Failed to fetch feed' }, { status: 500 });
-    }
-} 

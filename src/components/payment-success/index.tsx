@@ -2,125 +2,149 @@
 import { useEffect } from 'react';
 import { toast } from 'react-hot-toast';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { supabase } from '@/lib/supabaseClient';
 
 export default function Upgradepaymentsuccess() {
-    const router = useRouter();
-    const searchParams = useSearchParams();
-    const sessionId = searchParams?.get('session_id');
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const sessionId = searchParams?.get('session_id');
 
-    useEffect(() => {
-        const completeUpgrade = async () => {
-            if (!sessionId) {
-                toast.error("No session ID found.");
-                return;
-            }
+  useEffect(() => {
+    const completeUpgrade = async () => {
+      if (!sessionId) {
+        toast.error('No session ID found.');
+        return;
+      }
 
-            // Check if the user is already authenticated
-            const { data: { user }, error: userError } = await supabase.auth.getUser();
+      // Check if the user is already authenticated
+      const storedUser = localStorage.getItem('user');
+      if (!storedUser) {
+        toast.error('User not found');
+        return;
+      }
+      const user = JSON.parse(storedUser);
 
-            if (userError) {
-                toast.error("Error fetching authenticated user.");
-                return;
-            }
+      if (user) {
+        const res = await fetch(`/api/get-upgradecustomerid?session_id=${sessionId}`);
+        if (!res.ok) {
+          toast.error('Failed to fetch customer data from Stripe');
+          return;
+        }
 
-            if (user) {
+        const responseData = await res.json();
+        const { customerId, subscriptionId } = responseData;
 
-                const res = await fetch(`/api/get-upgradecustomerid?session_id=${sessionId}`);
-                if (!res.ok) {
-                    toast.error("Failed to fetch customer data from Stripe");
-                    return;
-                }
+        if (!customerId) {
+          toast.error('No customer ID found');
+          return;
+        }
 
-                const responseData = await res.json();
-                const { customerId, subscriptionId } = responseData;
+        // Update the profile with the new subscription details
+        const token = localStorage.getItem('access_token');
+        const profileResponse = await fetch('/api/user/profile', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            userId: user.id,
+            stripe_customer_id: customerId,
+            stripe_subscription_id: subscriptionId,
+            has_paid: true,
+          }),
+        });
 
-                if (!customerId) {
-                    toast.error("No customer ID found");
-                    return;
-                }
+        if (!profileResponse.ok) {
+          toast.error('Profile update failed');
+          return;
+        }
 
-                // Update the profile with the new subscription details
-                const { error: profileError } = await supabase.from("profiles").upsert([{
-                    id: user.id,  // Accessing the 'id' correctly now
-                    stripe_customer_id: customerId,
-                    stripe_subscription_id: subscriptionId,
-                    stripe_payment_method: customerId,
-                }]);
+        toast.success('Subscription upgrade successful!');
+        router.push('/dashboard');
+      } else {
+        const stored = localStorage.getItem('pendingUser');
 
-                if (profileError) {
-                    toast.error("Profile update failed");
-                    return;
-                }
+        if (!stored) {
+          toast.error('No user data found');
+          router.push('/auth/login');
+          return;
+        }
 
-                toast.success("Subscription upgrade successful!");
-                router.push("/dashboard");
-            } else {
-                const stored = localStorage.getItem("pendingUser");
+        const values = JSON.parse(stored);
 
-                if (!stored) {
-                    toast.error("No user data found");
-                    router.push('/auth/login');
-                    return;
-                }
+        try {
+          const signupResponse = await fetch('/api/auth/signup', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              username: values.username,
+              email: values.email,
+              password: values.password,
+            }),
+          });
 
-                const values = JSON.parse(stored);
+          if (!signupResponse.ok) {
+            toast.error('Signup failed');
+            return;
+          }
 
-                try {
-                    const { data, error } = await supabase.auth.signUp({
-                        email: values.email,
-                        password: values.password,
-                    });
+          const signupData = await signupResponse.json();
+          const user = signupData.user;
+          if (!user) return;
 
-                    if (error) {
-                        toast.error(error.message);
-                        return;
-                    }
+          // Store tokens
+          localStorage.setItem('access_token', signupData.session.access_token);
+          localStorage.setItem('refresh_token', signupData.session.refresh_token);
+          localStorage.setItem('user', JSON.stringify(user));
 
-                    const user = data.user;
-                    if (!user) return;
+          // Fetch customer ID from Stripe using session_id
+          const res = await fetch(`/api/get-upgradecustomerid?session_id=${sessionId}`);
+          if (!res.ok) {
+            toast.error('Failed to fetch customer data from Stripe');
+            return;
+          }
 
-                    // Fetch customer ID from Stripe using session_id
-                    const res = await fetch(`/api/get-upgradecustomerid?session_id=${sessionId}`);
-                    if (!res.ok) {
-                        toast.error("Failed to fetch customer data from Stripe");
-                        return;
-                    }
+          const responseData = await res.json();
+          const { customerId, subscriptionId } = responseData;
 
-                    const responseData = await res.json();
-                    const { customerId, subscriptionId } = responseData;
+          if (!customerId) {
+            toast.error('No customer ID found');
+            return;
+          }
 
-                    if (!customerId) {
-                        toast.error("No customer ID found");
-                        return;
-                    }
+          // Update profile with Stripe info
+          const token = signupData.session.access_token;
+          const profileResponse = await fetch('/api/user/profile', {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              userId: user.id,
+              stripe_customer_id: customerId,
+              stripe_subscription_id: subscriptionId,
+              has_paid: true,
+            }),
+          });
 
-                    const { error: profileError } = await supabase.from("profiles").insert([{
-                        id: user.id,
-                        username: values.username,
-                        email: values.email,
-                        stripe_customer_id: customerId,
-                        stripe_subscription_id: subscriptionId,
-                        stripe_payment_method: customerId,
-                    }]);
+          if (!profileResponse.ok) {
+            toast.error('Profile insert failed');
+            return;
+          }
 
-                    if (profileError) {
-                        toast.error("Profile insert failed");
-                        return;
-                    }
+          toast.success('Registration complete!');
+          localStorage.removeItem('pendingUser');
+          router.push('/dashboard');
+        } catch (err) {
+          console.error(err);
+          toast.error('Unexpected error');
+        }
+      }
+    };
 
-                    toast.success("Registration complete!");
-                    localStorage.removeItem("pendingUser");
-                    router.push("/dashboard");
-                } catch (err) {
-                    console.error(err);
-                    toast.error("Unexpected error");
-                }
-            }
-        };
+    completeUpgrade();
+  }, [router, sessionId]);
 
-        completeUpgrade();
-    }, [router, sessionId]);
-
-    return <p className="text-center mt-10">Finalizing your registration...</p>;
+  return <p className="text-center mt-10">Finalizing your registration...</p>;
 }

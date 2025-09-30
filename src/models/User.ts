@@ -1,0 +1,34 @@
+import mongoose, { Schema, Document, Model } from 'mongoose';
+
+export interface IUser extends Document {
+  email: string;
+  username?: string;
+  password?: string; // For custom auth, if needed
+  has_paid: boolean;
+  twofa_enabled: boolean;
+  twofa_secret?: string;
+  stripe_customer_id?: string;
+  stripe_subscription_id?: string;
+  stripe_payment_method?: string;
+  created_at: Date;
+  updated_at?: Date;
+}
+
+const UserSchema = new Schema<IUser>(
+  {
+    email: { type: String, required: true, unique: true, lowercase: true },
+    username: { type: String, index: true },
+    password: String,
+    has_paid: { type: Boolean, default: false },
+    twofa_enabled: { type: Boolean, default: false },
+    twofa_secret: String,
+    stripe_customer_id: String,
+    stripe_subscription_id: String,
+    stripe_payment_method: String,
+    created_at: { type: Date, default: Date.now },
+    updated_at: Date,
+  },
+  { timestamps: true, collection: 'profiles' }
+);
+
+export const User: Model<IUser> = mongoose.models.User || mongoose.model<IUser>('User', UserSchema);

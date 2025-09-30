@@ -10,9 +10,9 @@ interface ProtectedRouteProps {
   redirectTo?: string;
 }
 
-export default function ProtectedRoute({ 
-  children, 
-  redirectTo = '/auth/login' 
+export default function ProtectedRoute({
+  children,
+  redirectTo = '/auth/login',
 }: ProtectedRouteProps) {
   const { isAuthenticated, loading, checkAuth } = useAuth();
   const router = useRouter();
@@ -20,18 +20,33 @@ export default function ProtectedRoute({
 
   useEffect(() => {
     const verifyAuth = async () => {
-      if (!loading) {
+      // Skip if still loading initial auth state
+      if (loading) {
+        return;
+      }
+
+      // If already authenticated, just mark checking as done
+      if (isAuthenticated) {
+        setIsChecking(false);
+        return;
+      }
+
+      // Otherwise, verify auth status
+      try {
         const isValid = await checkAuth();
         if (!isValid) {
           router.push(redirectTo);
-        } else {
-          setIsChecking(false);
         }
+      } catch (error) {
+        console.error('Auth check failed:', error);
+        router.push(redirectTo);
+      } finally {
+        setIsChecking(false);
       }
     };
 
     verifyAuth();
-  }, [loading, checkAuth, router, redirectTo]);
+  }, [loading, isAuthenticated, checkAuth, router, redirectTo]);
 
   // Show loading while checking authentication
   if (loading || isChecking) {
