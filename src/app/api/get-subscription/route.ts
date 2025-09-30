@@ -3,6 +3,9 @@ import Stripe from 'stripe';
 import { connectToMongoDB } from '@/lib/mongodb';
 import { User } from '@/models';
 
+// Force dynamic rendering to prevent static generation errors
+export const dynamic = 'force-dynamic';
+
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
 
 export async function GET(request: NextRequest) {
