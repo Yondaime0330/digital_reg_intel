@@ -1,26 +1,24 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabaseClient';
+import { connectToMongoDB } from '@/lib/mongodb';
+import { User } from '@/models';
 
 export async function POST(request: NextRequest) {
+  try {
+    await connectToMongoDB();
+
     const { email } = await request.json();
 
-    if (!email) return NextResponse.json({ error: 'Email is required' }, { status: 400 });
-
-    try {
-        const { data, error } = await supabase
-            .from('profiles')
-            .select('id')
-            .eq('email', email)
-            .single();
-
-        if (error && error.code !== 'PGRST116') {
-            console.error("Supabase error:", error);
-            return NextResponse.json({ error: 'Database error' }, { status: 500 });
-        }
-
-        return NextResponse.json({ exists: !!data });
-    } catch (err) {
-        console.error("Unexpected error:", err);
-        return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+    if (!email) {
+      return NextResponse.json({ error: 'Email is required' }, { status: 400 });
     }
+
+    const user = await User.findOne({ email: email.toLowerCase() }).select('email').lean().exec();
+
+    return NextResponse.json({
+      exists: !!user,
+    });
+  } catch (error) {
+    console.error('Check user error:', error);
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+  }
 }

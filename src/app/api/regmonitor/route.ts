@@ -1,78 +1,195 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { connectToMongoDB } from '@/lib/mongodb';
+import { Regulation, Selection } from '@/models';
 
-import { supabase } from '@/lib/supabaseClient';
+export async function GET(request: NextRequest) {
+  try {
+    // Connect to MongoDB
+    await connectToMongoDB();
 
-const CACHE_EXPIRY_MINUTES = 10;
-async function fetchFromSource() {
-    const res = await fetch('https://digitalregintel.com/chat/myregmonitorfeed/');
+    // Get query params
+    const searchParams = request.nextUrl.searchParams;
+    const userId = searchParams.get('userId');
+    const page = parseInt(searchParams.get('page') || '1', 10);
+    const limit = parseInt(searchParams.get('limit') || '10', 10);
 
-    if (!res.ok) {
-        console.error(`Source API error: ${res.status} ${res.statusText}`);
-        throw new Error('Source API failed');
+    // Get filter params
+    const domain = searchParams.getAll('domain');
+    const jurisdiction = searchParams.getAll('jurisdiction');
+    const agency = searchParams.getAll('agency');
+    const urgency = searchParams.getAll('urgency');
+    const status = searchParams.get('status');
+    const sortBy = searchParams.get('sortBy') || 'urgency';
+
+    // Build filter query
+    const filterQuery: any = {};
+
+    // Domain filter (keywords)
+    if (domain.length > 0) {
+      filterQuery.keywords = {
+        $in: domain.map((d) => new RegExp(d, 'i')),
+      };
     }
 
-    return res.json();
-}
+    // Jurisdiction filter based on source
+    if (jurisdiction.length > 0) {
+      const sourceFilters: string[] = [];
+      if (jurisdiction.includes('US 🇺🇸')) {
+        sourceFilters.push('Federal Register');
+      }
+      if (jurisdiction.includes('EU 🇪🇺')) {
+        sourceFilters.push('EUR-LEX');
+      }
+      if (jurisdiction.includes('Others')) {
+        sourceFilters.push({ $nin: ['Federal Register', 'EUR-LEX'] } as any);
+      }
 
-async function refreshInBackground(id: string) {
-    fetchFromSource()
-        .then(async (freshData) => {
-            await supabase.from('regulation_feed_cache').upsert({
-                id,
-                data: freshData,
-                updated_at: new Date().toISOString(),
-            });
-            console.log('Cache updated in background');
-        })
-        .catch((err) => console.error('Background refresh failed:', err));
-}
-
-
-export async function GET() {
-    const now = new Date();
-
-    // 1. Get cached data
-    const { data: cached, error } = await supabase
-        .from('regulation_feed_cache')
-        .select('*')
-        .limit(100); // better than .single() for no-row cases
-    if (error) {
-        console.error('Supabase error:', error);
-        return NextResponse.json({ error: 'DB error' }, { status: 500 });
-    }
-
-    // 2. If cache exists & not expired
-    return NextResponse.json(cached);
-    // 3. No cache — fetch and store
-    // 3. No cache — fetch and store
-    try {
-        const freshData = await fetchFromSource();
-
-        const { error: upsertError } = await supabase
-            .from('regulation_feed_cache')
-            .upsert({ id, data: freshData, updated_at: now.toISOString() }, { onConflict: 'id' });
-
-        if (upsertError) {
-            console.error('Supabase upsert error:', upsertError);
+      if (sourceFilters.length > 0) {
+        if (sourceFilters.some((f) => typeof f === 'object')) {
+          // Handle "Others" case
+          filterQuery.$or = sourceFilters.map((f) =>
+            typeof f === 'object' ? { source: f } : { source: f }
+          );
+        } else {
+          filterQuery.source = { $in: sourceFilters };
         }
-
-        return NextResponse.json(freshData);
-
-    } catch (err) {
-        console.error('Fresh fetch failed:', err);
-
-        // Try serving stale cache if it exists
-        const { data: staleCache } = await supabase
-            .from('regulation_feed_cache')
-            .select('*')
-            .eq('id', id)
-            .maybeSingle();
-
-        if (staleCache) {
-            console.warn('Serving stale cache due to source failure');
-            return NextResponse.json(staleCache.data);
-        }
-
-        return NextResponse.json({ error: 'Failed to fetch feed' }, { status: 500 });
+      }
     }
-} 
+
+    // Agency filter
+    if (agency.length > 0) {
+      const agencyFilter = agency.filter((a) => a !== 'Others');
+      if (agency.includes('Others')) {
+        // Include documents where agencies/authors don't match the specified ones
+        filterQuery.$and = [
+          {
+            $or: [{ agencies: { $nin: agencyFilter } }, { authors: { $nin: agencyFilter } }],
+          },
+        ];
+      } else {
+        filterQuery.$or = [{ agencies: { $in: agencyFilter } }, { authors: { $in: agencyFilter } }];
+      }
+    }
+
+    // Urgency filter - handle both MEDIUM and MODERATE
+    if (urgency.length > 0) {
+      const urgencyFilters = urgency.flatMap((u) => {
+        const upper = u.toUpperCase();
+        // Map "Medium" to both "MEDIUM" and "MODERATE" in the database
+        if (upper === 'MEDIUM') {
+          return ['MEDIUM', 'MODERATE'];
+        }
+        return [upper];
+      });
+      filterQuery.matter = {
+        $in: urgencyFilters,
+      };
+    }
+
+    // Get total count for pagination
+    const totalCount = await Regulation.countDocuments(filterQuery);
+
+    // Sort configuration
+    let sortConfig: any = {};
+    if (sortBy === 'date') {
+      sortConfig = { sortDate: -1 };
+    } else {
+      // Default to urgency sort (will be handled after fetching)
+      sortConfig = { sortDate: -1 };
+    }
+
+    // Calculate skip for pagination
+    const skip = (page - 1) * limit;
+
+    // Fetch paginated regulations
+    const regulations = await Regulation.find(filterQuery)
+      .sort(sortConfig)
+      .skip(skip)
+      .limit(limit)
+      .lean()
+      .exec();
+
+    // Fetch user's selections if userId is provided
+    let selectedDocIds = new Set<string>();
+    let readDocIds = new Set<string>();
+
+    if (userId) {
+      const selections = await Selection.find({
+        user: userId,
+        selected: true,
+      })
+        .lean()
+        .exec();
+
+      selectedDocIds = new Set(selections.map((s) => s.document));
+
+      // Note: We'll need to implement read status tracking separately
+      // For now, using selections as a proxy
+    }
+
+    // Transform data for frontend
+    let transformed = regulations.map((reg: any) => ({
+      id: reg._id.toString(),
+      title: reg.title,
+      summary: reg.summary || null,
+      urgency_label: reg.matter || 'Medium',
+      jurisdiction:
+        reg.source === 'Federal Register' ? 'US 🇺🇸' : reg.source === 'EUR-LEX' ? 'EU 🇪🇺' : 'Others',
+      jurisdictionFlag:
+        reg.source === 'Federal Register' ? '🇺🇸' : reg.source === 'EUR-LEX' ? '🇪🇺' : '',
+      // Return all agencies as an array
+      agencies:
+        Array.isArray(reg.agencies) && reg.agencies.length > 0
+          ? reg.agencies
+          : Array.isArray(reg.authors) && reg.authors.length > 0
+            ? reg.authors
+            : ['N/A'],
+      // Keep agency for backward compatibility (first agency only)
+      agency:
+        Array.isArray(reg.agencies) && reg.agencies.length > 0
+          ? reg.agencies[0]
+          : Array.isArray(reg.authors) && reg.authors.length > 0
+            ? reg.authors[0]
+            : 'N/A',
+      tags: reg.keywords || [],
+      why_this_matters: reg.why_this_matters || null,
+      updated_at: reg.sortDate || reg.createdAt || new Date().toISOString(),
+      urgency_score: reg.matter === 'HIGH' ? 3 : reg.matter === 'MEDIUM' ? 2 : 1,
+      matter: reg.matter || 'MEDIUM',
+      source: reg.source,
+      keywords: reg.keywords || [],
+      // Add selected field based on user's selections
+      selected: selectedDocIds.has(reg._id.toString()),
+      read: false, // Will be handled by separate API
+    }));
+
+    // Apply urgency sort if needed (post-transformation)
+    if (sortBy === 'urgency') {
+      const urgencyOrder: Record<string, number> = { HIGH: 3, MEDIUM: 2, LOW: 1 };
+      transformed.sort((a, b) => {
+        const aOrder = urgencyOrder[a.matter] || 0;
+        const bOrder = urgencyOrder[b.matter] || 0;
+        return bOrder - aOrder;
+      });
+    }
+
+    // Apply status filter (after fetching, for read/unread status)
+    // Note: This is handled client-side for now since we fetch read status separately
+
+    return NextResponse.json(
+      {
+        data: transformed,
+        pagination: {
+          page,
+          limit,
+          totalCount,
+          totalPages: Math.ceil(totalCount / limit),
+        },
+      },
+      { status: 200 }
+    );
+  } catch (error) {
+    console.error('Error fetching regulations:', error);
+    return NextResponse.json({ error: 'Failed to fetch regulations' }, { status: 500 });
+  }
+}

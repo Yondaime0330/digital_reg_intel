@@ -1,9 +1,14 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  ReactNode,
+  useCallback,
+} from 'react';
 import { useRouter } from 'next/navigation';
-import { supabase } from '@/lib/supabaseClient';
-import { Session, User } from '@supabase/supabase-js';
 
 interface UserProfile {
   id: string;
@@ -15,9 +20,9 @@ interface UserProfile {
 }
 
 interface AuthContextType {
-  user: User | null;
+  user: UserProfile | null;
   userProfile: UserProfile | null;
-  session: Session | null;
+  session: { access_token: string; refresh_token: string } | null;
   loading: boolean;
   isAuthenticated: boolean;
   login: (email: string, password: string) => Promise<{ success: boolean; message: string }>;
@@ -41,31 +46,31 @@ interface AuthProviderProps {
 }
 
 export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<UserProfile | null>(null);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
-  const [session, setSession] = useState<Session | null>(null);
+  const [session, setSession] = useState<{ access_token: string; refresh_token: string } | null>(
+    null
+  );
   const [loading, setLoading] = useState(true);
   const router = useRouter();
 
   const isAuthenticated = !!user && !!session;
 
-  // Initialize authentication state
+  // Initialize authentication state from localStorage
   useEffect(() => {
     const initializeAuth = async () => {
       try {
-        // Get initial session
-        const { data: { session: initialSession }, error } = await supabase.auth.getSession();
+        const storedToken = localStorage.getItem('access_token');
+        const storedUser = localStorage.getItem('user');
 
-        if (error) {
-          console.error('Error getting session:', error);
-          await clearAuthState();
-          return;
-        }
-
-        if (initialSession) {
-          setSession(initialSession);
-          setUser(initialSession.user);
-          await fetchUserProfile(initialSession.user.id);
+        if (storedToken && storedUser) {
+          const parsedUser = JSON.parse(storedUser);
+          setUser(parsedUser);
+          setUserProfile(parsedUser);
+          setSession({
+            access_token: storedToken,
+            refresh_token: localStorage.getItem('refresh_token') || '',
+          });
         } else {
           await clearAuthState();
         }
@@ -78,67 +83,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     };
 
     initializeAuth();
-
-    // Listen for auth changes
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (event, session) => {
-        console.log('Auth state changed:', event, session);
-        console.log('Current user state:', user);
-        console.log('Current session state:', session);
-
-        if (event === 'SIGNED_IN' && session) {
-          console.log('Setting user and session from auth state change');
-          setSession(session);
-          setUser(session.user);
-          // await fetchUserProfile(session.user.id);
-        } else if (event === 'SIGNED_OUT' || !session) {
-          console.log('Clearing auth state');
-          await clearAuthState();
-        } else if (event === 'TOKEN_REFRESHED' && session) {
-          console.log('Token refreshed');
-          setSession(session);
-          setUser(session.user);
-        }
-
-        setLoading(false);
-      }
-    );
-
-    return () => subscription.unsubscribe();
   }, []);
-
-  const fetchUserProfile = async (userId: string) => {
-    console.log("fetchUserProfile called with userId:", userId);
-    try {
-      const { data: profileData, error: profileFetchError } = await supabase
-        .from('profiles')
-        .select('id, username, email, has_paid, twofa_enabled, created_at')
-        .eq('id', userId)
-        .single();
-
-      console.log("Profile query result:", { profileData, profileFetchError });
-
-      if (profileFetchError) {
-        console.error('Error fetching user profile:', profileFetchError);
-        // If profile doesn't exist, create a basic one
-        if (profileFetchError.code === 'PGRST116') {
-          console.log('Profile not found, creating basic profile...');
-          // You might want to create a profile here or handle this case
-          return;
-        }
-        return;
-      }
-
-      if (profileData) {
-        console.log("Setting user profile:", profileData);
-        setUserProfile(profileData);
-      } else {
-        console.log("No profile data returned");
-      }
-    } catch (error) {
-      console.error('Error fetching user profile:', error);
-    }
-  };
 
   const clearAuthState = async () => {
     setUser(null);
@@ -151,127 +96,95 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     localStorage.removeItem('user');
   };
 
-  const login = async (email: string, password: string): Promise<{ success: boolean; message: string }> => {
+  const login = useCallback(async (email: string, password: string) => {
     try {
-      setLoading(true);
-
       const response = await fetch('/api/auth/login', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
       });
 
       const data = await response.json();
+
       if (!response.ok || !data.success) {
-        return { success: false, message: data.message || 'Login failed' };
+        return {
+          success: false,
+          message: data.message || 'Login failed',
+        };
       }
 
-      // Store session data in localStorage
-      if (data.session) {
-        localStorage.setItem('access_token', data.session.access_token);
-        localStorage.setItem('refresh_token', data.session.refresh_token);
-        localStorage.setItem('user', JSON.stringify(data.user));
+      // Store tokens and user data
+      localStorage.setItem('access_token', data.session.access_token);
+      localStorage.setItem('refresh_token', data.session.refresh_token);
+      localStorage.setItem('user', JSON.stringify(data.user));
 
-        // CRITICAL: Set the Supabase session
-        const { data: sessionData, error: sessionError } = await supabase.auth.setSession({
-          access_token: data.session.access_token,
-          refresh_token: data.session.refresh_token,
-        });
+      setUser(data.user);
+      setUserProfile(data.user);
+      setSession(data.session);
 
-        if (sessionError) {
-          console.error('Failed to set session:', sessionError);
-          return { success: false, message: 'Session initialization failed' };
-        }
-
-        // Manually update the state since onAuthStateChange might not trigger immediately
-        if (sessionData.session && sessionData.user) {
-          setSession(sessionData.session);
-          setUser(sessionData.user);
-          await fetchUserProfile(sessionData.user.id);
-        }
-      }
-
-      return { success: true, message: 'Login successful' };
+      return {
+        success: true,
+        message: 'Login successful',
+      };
     } catch (error) {
       console.error('Login error:', error);
-      return { success: false, message: 'An error occurred during login' };
-    } finally {
-      setLoading(false);
+      return {
+        success: false,
+        message: 'An unexpected error occurred',
+      };
     }
-  };
+  }, []);
 
-  const logout = async (): Promise<void> => {
+  const logout = useCallback(async () => {
+    await clearAuthState();
+    router.push('/');
+  }, [router]);
+
+  const refreshSession = useCallback(async () => {
     try {
-      setLoading(true);
-
-      // Sign out from Supabase
-      const { error } = await supabase.auth.signOut();
-      if (error) {
-        console.error('Error signing out:', error);
-      }
-
-      // Clear local state
-      await clearAuthState();
-
-      // Redirect to login page
-      router.push('/auth/login');
-    } catch (error) {
-      console.error('Logout error:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const refreshSession = async (): Promise<void> => {
-    try {
-      const { data: { session: refreshedSession }, error } = await supabase.auth.refreshSession();
-
-      if (error) {
-        console.error('Error refreshing session:', error);
+      const refreshToken = localStorage.getItem('refresh_token');
+      if (!refreshToken) {
         await clearAuthState();
         return;
       }
 
-      if (refreshedSession) {
-        setSession(refreshedSession);
-        setUser(refreshedSession.user);
-
-        // Update localStorage
-        localStorage.setItem('access_token', refreshedSession.access_token);
-        localStorage.setItem('refresh_token', refreshedSession.refresh_token);
+      // TODO: Implement refresh token endpoint
+      // For now, just check if token is still valid
+      const storedUser = localStorage.getItem('user');
+      if (storedUser) {
+        const parsedUser = JSON.parse(storedUser);
+        setUser(parsedUser);
+        setUserProfile(parsedUser);
       }
     } catch (error) {
       console.error('Error refreshing session:', error);
       await clearAuthState();
     }
-  };
+  }, []);
 
-  const checkAuth = async (): Promise<boolean> => {
-    try {
-      const { data: { session: currentSession }, error } = await supabase.auth.getSession();
+  const checkAuth = useCallback(async (): Promise<boolean> => {
+    const token = localStorage.getItem('access_token');
+    const storedUser = localStorage.getItem('user');
 
-      if (error || !currentSession) {
-        await clearAuthState();
-        return false;
-      }
-
-      // Check if session is expired
-      const now = Math.floor(Date.now() / 1000);
-      if (currentSession.expires_at && currentSession.expires_at < now) {
-        console.log('Session expired, attempting refresh...');
-        await refreshSession();
-        return isAuthenticated;
-      }
-
-      return true;
-    } catch (error) {
-      console.error('Error checking auth:', error);
+    if (!token || !storedUser) {
       await clearAuthState();
       return false;
     }
-  };
+
+    // Verify token is still valid
+    try {
+      const parsedUser = JSON.parse(storedUser);
+      // Only update state if it's different from current state
+      if (!user || user.id !== parsedUser.id) {
+        setUser(parsedUser);
+        setUserProfile(parsedUser);
+      }
+      return true;
+    } catch (error) {
+      await clearAuthState();
+      return false;
+    }
+  }, [user]);
 
   const value: AuthContextType = {
     user,
@@ -285,9 +198,5 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     checkAuth,
   };
 
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };

@@ -4,15 +4,15 @@ import Image from 'next/image';
 import Button from 'components/ui/Button';
 
 export default function PricingSection() {
-  const [selectedPlan, setSelectedPlan] = useState<'yearly' | 'monthly'>('yearly')
+  const [selectedPlan, setSelectedPlan] = useState<'yearly' | 'monthly'>('yearly');
 
   const handleSelectYearly = (): void => {
-    setSelectedPlan('yearly')
-  }
+    setSelectedPlan('yearly');
+  };
 
   const handleSelectMonthly = (): void => {
-    setSelectedPlan('monthly')
-  }
+    setSelectedPlan('monthly');
+  };
 
   const perks = [
     'Instant Compliance Scorecard (worth $10K+)',
@@ -23,8 +23,8 @@ export default function PricingSection() {
     'US Federal + EU Multi-Jurisdictional Coverage',
     '14-Day Free Trial',
     '30-Day Money Back Guarantee',
-    'Email Support'
-  ]
+    'Email Support',
+  ];
 
   return (
     <section className="w-full mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 md:py-24 lg:py-[100px]  overflow-x-hidden">
@@ -43,7 +43,11 @@ export default function PricingSection() {
               <div className="relative w-full max-w-[560px]">
                 {/* Save Badge - Starburst */}
                 <div className="absolute -top-[20%] -right-[5%] z-10">
-                  <img src={"/images/home/brand-new.png"} alt="Save 25%" className="w-20 sm:w-24 md:w-28 lg:w-[120px] h-20 sm:h-24 md:h-28 lg:h-[120px]" />
+                  <img
+                    src={'/images/home/brand-new.png'}
+                    alt="Save 25%"
+                    className="w-20 sm:w-24 md:w-28 lg:w-[120px] h-20 sm:h-24 md:h-28 lg:h-[120px]"
+                  />
                 </div>
 
                 {/* Yearly Plan Card */}
@@ -82,7 +86,7 @@ export default function PricingSection() {
             </div>
 
             {/* Monthly Plan */}
-            <div className='flex flex-col items-center justify-center'>
+            <div className="flex flex-col items-center justify-center">
               <div className="relative w-full max-w-[560px]">
                 <div className="w-full bg-main border-2 sm:border-3 md:border-4 border-[#295fd8] rounded-2xl sm:rounded-3xl lg:rounded-[16px] p-6 sm:p-7 md:p-8 lg:p-[32px] shadow-sm">
                   <div className="flex flex-col gap-4 sm:gap-5 md:gap-6 lg:gap-[24px]">
@@ -110,9 +114,9 @@ export default function PricingSection() {
                     </div>
                   </div>
                 </div>
-                  <p className="mt-[10px] text-sm sm:text-base lg:text-[16px] font-dm font-medium text-[#8493a3] mt-2 lg:mt-[8px]">
-                    *Credit Card Required · 30-day-money-back Guarantee
-                  </p>
+                <p className="mt-[10px] text-sm sm:text-base lg:text-[16px] font-dm font-medium text-[#8493a3] mt-2 lg:mt-[8px]">
+                  *14-day free trial · 30-day money-back guarantee
+                </p>
               </div>
             </div>
 
@@ -148,5 +152,5 @@ export default function PricingSection() {
         </div>
       </div>
     </section>
-  )
+  );
 }

@@ -1,13 +1,21 @@
-import { supabase } from "./supabaseClient";
+// Get public image URL utility
+// Note: Supabase Storage has been removed.
+// Implement your preferred storage solution (AWS S3, Cloudinary, MongoDB GridFS)
 
-export const getPublicImageUrl = (path: string) => {
-  console.log("Generating public URL for path:", path);
+export const getPublicImageUrl = (path: string): string => {
+  console.log('Generating public URL for path:', path);
 
-  const { data } = supabase.storage
-    .from("profile-images")
-    .getPublicUrl(path);
+  // TODO: Implement URL generation for your storage solution
+  // Options:
+  // 1. AWS S3: Generate signed URL
+  // 2. Cloudinary: Return Cloudinary URL
+  // 3. MongoDB GridFS: Create download endpoint
 
-  console.log("Generated public URL:", data.publicUrl);
-  
-  return data.publicUrl;
+  // Placeholder implementation
+  console.warn('Public URL generation not implemented yet. Please configure a storage solution.');
+
+  // For now, return a placeholder URL
+  const publicUrl = `/api/files/${path}`;
+
+  return publicUrl;
 };

@@ -1,96 +1,70 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { sendEmailViaSMTP } from '@/lib/emailService';
-import { otpStore } from '@/lib/otp-store';
-import { ChevronsLeftRightEllipsis } from 'lucide-react';
-import { supabase } from '@/lib/supabaseClient';
+import { connectToMongoDB } from '@/lib/mongodb';
+import { User, OTPCode } from '@/models';
 
 const sendOtpSchema = z.object({
-    email: z.string().email('Invalid email address'),
+  email: z.string().email('Invalid email address'),
 });
 
- 
 // Generate 6-digit OTP
 function generateOtp(): string {
-    return Math.floor(100000 + Math.random() * 900000).toString();
+  return Math.floor(100000 + Math.random() * 900000).toString();
 }
 
 export async function POST(request: NextRequest) {
-    try {
-        const body = await request.json();
-        
-        // Validate input
-        // const validationResult = sendOtpSchema.safeParse(body);
-        // if (!validationResult.success) {
-        //     return NextResponse.json(
-        //         {
-        //             success: false,
-        //             message: validationResult.error.issues[0].message
-        //         },
-        //         { status: 400 }
-        //     );
-        // }
-        const { email } = body;
-        const normalizedEmail = email.toLowerCase();
+  try {
+    await connectToMongoDB();
 
-        // ✅ Step 1: Check if email already exists in profiles
-        const { data: profile, error: profileError } = await supabase
-            .from('profiles')
-            .select('id')
-            .eq('email', normalizedEmail)
-            .single();
+    const body = await request.json();
+    const { email } = body;
+    const normalizedEmail = email.toLowerCase();
 
-        if (profile && !profileError) {
-            return NextResponse.json(
-                { success: false, message: 'This email is already in use.' },
-                { status: 400 }
-            );
-        }
+    // Step 1: Check if email already exists in profiles
+    const profile = await User.findOne({ email: normalizedEmail }).select('_id').lean().exec();
 
-        // ✅ Step 2: OTP resend cooldown
-        const { data: existingOtpData } = await supabase
-            .from('otp_codes')
-            .select('*')
-            .eq('email', normalizedEmail)
-            .single();
+    if (profile) {
+      return NextResponse.json(
+        { success: false, message: 'This email is already in use.' },
+        { status: 400 }
+      );
+    }
 
-        const now = new Date();
-        const resendCooldown = 60 * 1000; // 1 minute
+    // Step 2: OTP resend cooldown
+    const existingOtp = await OTPCode.findOne({ email: normalizedEmail }).lean().exec();
 
-        if (
-            existingOtpData &&
-            new Date(existingOtpData.expires_at) > now &&
-            new Date(existingOtpData.last_sent_at).getTime() + resendCooldown > now.getTime()
-        ) {
-            return NextResponse.json(
-                { success: false, message: 'OTP already sent. Please wait.' },
-                { status: 400 }
-            );
-        }
+    const now = new Date();
+    const resendCooldown = 60 * 1000; // 1 minute
 
-        // ✅ Step 3: Generate and upsert OTP
-        const generatedOtp = generateOtp();
-        const expirationTime = new Date(Date.now() + 5 * 60 * 1000); // 5 minutes
-        const { error: otpError } = await supabase
-            .from('otp_codes')
-            .upsert({
-                email: normalizedEmail,
-                otp: generatedOtp,
-                expires_at: expirationTime.toISOString(),
-                last_sent_at: new Date().toISOString(),
-            })
-            .eq('email', normalizedEmail);
+    if (existingOtp && new Date(existingOtp.expires_at) > now) {
+      // Check if we're within the cooldown period
+      const lastSentAt = existingOtp.created_at;
+      if (new Date(lastSentAt).getTime() + resendCooldown > now.getTime()) {
+        return NextResponse.json(
+          { success: false, message: 'OTP already sent. Please wait.' },
+          { status: 400 }
+        );
+      }
+    }
 
-        if (otpError) {
-            console.error('Error saving OTP:', otpError.message);
-            return NextResponse.json(
-                { success: false, message: 'Failed to save OTP.' },
-                { status: 500 }
-            );
-        }
+    // Step 3: Generate and upsert OTP
+    const generatedOtp = generateOtp();
+    const expirationTime = new Date(Date.now() + 5 * 60 * 1000); // 5 minutes
 
-        // ✅ Step 4: Send OTP email
-        const html = `
+    // Delete old OTPs for this email
+    await OTPCode.deleteMany({ email: normalizedEmail });
+
+    // Create new OTP
+    await OTPCode.create({
+      email: normalizedEmail,
+      otp: generatedOtp,
+      expires_at: expirationTime,
+      created_at: new Date(),
+    });
+
+    // Step 4: Send OTP email
+    const html = `
             <div style="font-family: Arial, sans-serif; background-color: #f9f9f9; ">
               <div style="max-width: 600px; margin: 0 auto; background: white; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); padding: 30px;">
                 <div style="text-align: center; margin-bottom: 20px;">
@@ -125,26 +99,22 @@ export async function POST(request: NextRequest) {
               </div>
             </div>
         `;
-        await sendEmailViaSMTP({
-            to: normalizedEmail,
-            subject: 'Your One-Time Password (OTP) - DigitalRegIntel',
-            html,
-        });
-        
 
-        return NextResponse.json(
-            { success: true, message: 'OTP sent successfully' },
-            { status: 200 }
-        );
+    await sendEmailViaSMTP({
+      to: normalizedEmail,
+      subject: 'Your One-Time Password (OTP) - DigitalRegIntel',
+      html,
+    });
 
-    } catch (error) {
-        console.error('Send OTP API error:', error);
-        return NextResponse.json(
-            {
-                success: false,
-                message: 'Failed to send OTP'
-            },
-            { status: 500 }
-        );
-    }
+    return NextResponse.json({ success: true, message: 'OTP sent successfully' }, { status: 200 });
+  } catch (error) {
+    console.error('Send OTP API error:', error);
+    return NextResponse.json(
+      {
+        success: false,
+        message: 'Failed to send OTP',
+      },
+      { status: 500 }
+    );
+  }
 }
