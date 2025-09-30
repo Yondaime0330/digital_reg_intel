@@ -3,6 +3,9 @@ import { connectToMongoDB } from '@/lib/mongodb';
 import { Scorecard } from '@/models';
 import mongoose from 'mongoose';
 
+// Force dynamic rendering to prevent static generation errors
+export const dynamic = 'force-dynamic';
+
 export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
   try {
     // Ensure MongoDB connection is established
