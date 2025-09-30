@@ -1,14 +1,31 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { connectToMongoDB } from '@/lib/mongodb';
-import { Regulation } from '@/models';
+import { Regulation, Selection } from '@/models';
 
 export async function GET(request: NextRequest) {
   try {
     // Connect to MongoDB
     await connectToMongoDB();
 
+    // Get userId from query params
+    const searchParams = request.nextUrl.searchParams;
+    const userId = searchParams.get('userId');
+
     // Fetch all regulations
     const regulations = await Regulation.find({}).sort({ sortDate: -1 }).lean().exec();
+
+    // Fetch user's selections if userId is provided
+    let selectedDocIds = new Set<string>();
+    if (userId) {
+      const selections = await Selection.find({
+        user: userId,
+        selected: true,
+      })
+        .lean()
+        .exec();
+
+      selectedDocIds = new Set(selections.map((s) => s.document));
+    }
 
     // Transform data for frontend
     const transformed = regulations.map((reg: any) => ({
@@ -41,6 +58,8 @@ export async function GET(request: NextRequest) {
       matter: reg.matter || 'MEDIUM',
       source: reg.source,
       keywords: reg.keywords || [],
+      // Add selected field based on user's selections
+      selected: selectedDocIds.has(reg._id.toString()),
     }));
 
     return NextResponse.json(transformed, { status: 200 });

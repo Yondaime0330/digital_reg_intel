@@ -22,13 +22,13 @@ type CardData = {
   matter?: string; // Optional for backward compatibility
   keywords?: string[]; // Optional for backward compatibility
   source?: string; // Optional for backward compatibility
+  selected?: boolean; // Whether this regulation is selected in scorecard
 };
 
 export default function Details() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const id = searchParams?.get('id');
-  const [isInScorecard, setIsInScorecard] = useState(false);
   const [data, setData] = useState<CardData | null>(null);
   const [loadingData, setLoadingData] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -46,7 +46,19 @@ export default function Details() {
         setLoadingData(true);
         setError(null);
 
-        const response = await fetch(`/api/regmonitor/${id}`);
+        // Get user ID if logged in
+        const token = localStorage.getItem('access_token');
+        const user = localStorage.getItem('user');
+
+        let url = `/api/regmonitor/${id}`;
+
+        // Add userId to the request if user is logged in
+        if (token && user) {
+          const parsedUser = JSON.parse(user);
+          url = `/api/regmonitor/${id}?userId=${parsedUser.id}`;
+        }
+
+        const response = await fetch(url);
 
         if (!response.ok) {
           if (response.status === 404) {
@@ -69,71 +81,6 @@ export default function Details() {
     };
 
     fetchRegulationData();
-  }, [id]);
-
-  useEffect(() => {
-    const checkScorecard = async () => {
-      if (!id) return;
-
-      const token = localStorage.getItem('access_token');
-      const user = localStorage.getItem('user');
-
-      if (!token || !user) {
-        console.log('No user logged in, skipping scorecard check');
-        return;
-      }
-
-      try {
-        const parsedUser = JSON.parse(user);
-        // First try to fetch from external API with user ID
-        const response = await fetch(`/api/selected-scorecards?userId=${parsedUser.id}`);
-
-        if (response.ok) {
-          const selectedIds = await response.json();
-          setIsInScorecard(selectedIds.includes(id));
-          console.log('Document', id, 'in scorecard:', selectedIds.includes(id));
-        } else {
-          // Fallback to local API if external API fails
-          try {
-            const localResponse = await fetch(`/api/user/scorecard-items?userId=${parsedUser.id}`, {
-              headers: { Authorization: `Bearer ${token}` },
-            });
-
-            if (localResponse.ok) {
-              const scorecardRows = await localResponse.json();
-              setIsInScorecard(scorecardRows.some((item: any) => item.regulation_id === id));
-            }
-          } catch (fallbackError) {
-            console.error('Error fetching local scorecard:', fallbackError);
-          }
-        }
-      } catch (error) {
-        console.error('Error checking scorecard:', error);
-
-        // Try fallback to local API
-        const token = localStorage.getItem('access_token');
-        const user = localStorage.getItem('user');
-        if (token && user) {
-          try {
-            const parsedUser = JSON.parse(user);
-            const localResponse = await fetch(`/api/user/scorecard-items?userId=${parsedUser.id}`, {
-              headers: { Authorization: `Bearer ${token}` },
-            });
-
-            if (localResponse.ok) {
-              const scorecardRows = await localResponse.json();
-              setIsInScorecard(scorecardRows.some((item: any) => item.regulation_id === id));
-            }
-          } catch (fallbackError) {
-            console.error('Error fetching local scorecard:', fallbackError);
-          }
-        }
-      } finally {
-        setLoadingData(false);
-      }
-    };
-
-    checkScorecard();
   }, [id]);
 
   const formatDate = (dateString: string) => {
@@ -196,6 +143,7 @@ export default function Details() {
 
     try {
       const parsedUser = JSON.parse(user);
+      const isInScorecard = data.selected || false;
       const updatedAtValue = data.updated_at || new Date().toISOString();
 
       // Call the new select-doc API
@@ -222,7 +170,8 @@ export default function Details() {
       });
 
       if (response.ok) {
-        setIsInScorecard(!isInScorecard); // Toggle the state
+        // Update local state
+        setData((prevData) => (prevData ? { ...prevData, selected: !isInScorecard } : null));
         if (!isInScorecard) {
           // Only show popup when adding
           setShowPopup(true);
@@ -411,13 +360,13 @@ export default function Details() {
                 <div className="flex flex-col justify-between sm:flex-row gap-3 pt-6 border-t border-gray-100">
                   <Button
                     className={`flex-1 sm:flex-none ${
-                      isInScorecard
+                      data?.selected
                         ? 'bg-red-600 hover:bg-red-700 text-white'
                         : 'bg-blue-600 hover:bg-blue-700 text-white'
                     }`}
                     onClick={handleAddToScorecard}
                   >
-                    {isInScorecard ? 'Remove from Scorecard' : 'Add to Scorecard'}
+                    {data?.selected ? 'Remove from Scorecard' : 'Add to Scorecard'}
                   </Button>
 
                   <Button

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { connectToMongoDB } from '@/lib/mongodb';
-import { Regulation } from '@/models';
+import { Regulation, Selection } from '@/models';
 
 export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
   try {
@@ -8,10 +8,28 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
 
     const { id } = params;
 
+    // Get userId from query params
+    const searchParams = request.nextUrl.searchParams;
+    const userId = searchParams.get('userId');
+
     const regulation = await Regulation.findById(id).lean().exec();
 
     if (!regulation) {
       return NextResponse.json({ error: 'Regulation not found' }, { status: 404 });
+    }
+
+    // Check if this document is selected by the user
+    let selected = false;
+    if (userId) {
+      const selection = await Selection.findOne({
+        user: userId,
+        document: id,
+        selected: true,
+      })
+        .lean()
+        .exec();
+
+      selected = !!selection;
     }
 
     // Transform data for frontend
@@ -45,6 +63,8 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
       urgency_score: reg.matter === 'HIGH' ? 3 : reg.matter === 'MEDIUM' ? 2 : 1,
       matter: reg.matter || 'MEDIUM',
       keywords: reg.keywords || [],
+      // Add selected field based on user's selection
+      selected: selected,
     };
 
     return NextResponse.json(transformed, { status: 200 });

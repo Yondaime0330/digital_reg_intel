@@ -1,7 +1,9 @@
 import mongoose, { Schema, Document, Model } from 'mongoose';
 
 export interface IScorecard extends Document {
+  user?: string;
   input: {
+    company?: string;
     industry_focus?: string[];
     jurisdictions?: string[];
     digital_assets?: boolean;
@@ -38,13 +40,17 @@ export interface IScorecard extends Document {
       urgency_level?: string;
     };
     compliance_score?: number;
+    risk_level?: string;
+    urgency_level?: string;
   };
   created_at: Date;
 }
 
 const ScorecardSchema = new Schema<IScorecard>(
   {
+    user: String,
     input: {
+      company: String,
       industry_focus: [String],
       jurisdictions: [String],
       digital_assets: Boolean,
@@ -85,6 +91,8 @@ const ScorecardSchema = new Schema<IScorecard>(
         urgency_level: String,
       },
       compliance_score: Number,
+      risk_level: String,
+      urgency_level: String,
     },
     created_at: { type: Date, default: Date.now },
   },
@@ -93,6 +101,7 @@ const ScorecardSchema = new Schema<IScorecard>(
 
 // Indexes
 ScorecardSchema.index({ created_at: -1 });
+ScorecardSchema.index({ user: 1 });
 ScorecardSchema.index({ 'input.industry_focus': 1 });
 ScorecardSchema.index({ 'input.jurisdictions': 1 });
 ScorecardSchema.index({ 'result.compliance_score': 1 });

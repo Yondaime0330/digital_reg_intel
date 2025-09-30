@@ -25,6 +25,7 @@ interface RegulationItem {
   matter?: string;
   source?: string;
   keywords?: string | string[];
+  selected?: boolean; // Whether this regulation is selected in scorecard
 }
 
 const filterOptions: Record<string, string[]> = {
@@ -76,7 +77,6 @@ export default function Regmonitor() {
   const [selectedFilters, setSelectedFilters] = useState<Record<string, string[]>>({});
   const [data, setData] = useState<RegulationItem[]>([]);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
-  const [scorecardIds, setScorecardIds] = useState<string[]>([]);
   const [addingToScorecard, setAddingToScorecard] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [showPopup, setShowPopup] = useState(false);
@@ -87,8 +87,19 @@ export default function Regmonitor() {
     const fetchData = async () => {
       setLoading(true);
       try {
-        // Fetch regulations for RegMonitor
-        const res = await fetch('/api/regmonitor');
+        const token = localStorage.getItem('access_token');
+        const user = localStorage.getItem('user');
+
+        let url = '/api/regmonitor';
+
+        // Add userId to the request if user is logged in
+        if (token && user) {
+          const parsedUser = JSON.parse(user);
+          url = `/api/regmonitor?userId=${parsedUser.id}`;
+        }
+
+        // Fetch regulations with selected field included
+        const res = await fetch(url);
         const json = await res.json();
         let items = json as RegulationItem[];
 
@@ -97,41 +108,10 @@ export default function Regmonitor() {
           new Map(items.map((item: RegulationItem) => [item.id, item])).values()
         ) as RegulationItem[];
 
-        // Fetch existing scorecard items and read statuses for this user
-        const token = localStorage.getItem('access_token');
-        const user = localStorage.getItem('user');
-
+        // Fetch read statuses for this user
         if (token && user) {
           const parsedUser = JSON.parse(user);
 
-          // Fetch scorecard items from external API
-          try {
-            const scoreResponse = await fetch(`/api/selected-scorecards?userId=${parsedUser.id}`);
-            if (scoreResponse.ok) {
-              const selectedIds = await scoreResponse.json();
-              setScorecardIds(selectedIds);
-              console.log('Successfully fetched selected scorecards:', selectedIds);
-            }
-          } catch (error) {
-            console.error('Error fetching selected scorecards:', error);
-            // Fallback to local API if external API fails
-            try {
-              const localResponse = await fetch(
-                `/api/user/scorecard-items?userId=${parsedUser.id}`,
-                {
-                  headers: { Authorization: `Bearer ${token}` },
-                }
-              );
-              if (localResponse.ok) {
-                const scoreData = await localResponse.json();
-                setScorecardIds(scoreData.map((s: any) => s.regulation_id));
-              }
-            } catch (fallbackError) {
-              console.error('Error fetching local scorecard items:', fallbackError);
-            }
-          }
-
-          // Fetch read statuses
           try {
             const readResponse = await fetch(`/api/user/regulation-reads?userId=${parsedUser.id}`, {
               headers: { Authorization: `Bearer ${token}` },
@@ -150,10 +130,10 @@ export default function Regmonitor() {
             }
           } catch (error) {
             console.error('Error fetching read statuses:', error);
-            setData(uniqueItems.map((item) => ({ ...item, read: false })));
+            setData(uniqueItems);
           }
         } else {
-          setData(uniqueItems.map((item) => ({ ...item, read: false })));
+          setData(uniqueItems.map((item) => ({ ...item, read: false, selected: false })));
         }
       } catch (err) {
         console.error('Fetch error:', err);
@@ -202,7 +182,7 @@ export default function Regmonitor() {
       }
 
       const parsedUser = JSON.parse(user);
-      const isInScorecard = scorecardIds.includes(item.id);
+      const isInScorecard = item.selected || false;
       const updatedAtValue = item.updated_at || new Date().toISOString();
 
       // Call the new select-doc API
@@ -228,6 +208,7 @@ export default function Regmonitor() {
                 : 'Others',
           agency: item.agency,
           why_this_matters: item.why_this_matters,
+          keywords: item.keywords,
           updated_at: updatedAtValue,
         }),
       });
@@ -237,15 +218,15 @@ export default function Regmonitor() {
       const result = await response.json();
 
       // Update local state based on action
+      setData((prevData) =>
+        prevData.map((reg) => (reg.id === item.id ? { ...reg, selected: !isInScorecard } : reg))
+      );
+
       if (!isInScorecard) {
-        setScorecardIds((prev) => [...prev, item.id]);
         setShowPopup(true);
         setTimeout(() => {
           setShowPopup(false);
         }, 3000);
-      } else {
-        // Remove from scorecard
-        setScorecardIds((prev) => prev.filter((id) => id !== item.id));
       }
     } catch (err) {
       console.error('Error updating scorecard:', err);
@@ -730,7 +711,7 @@ export default function Regmonitor() {
                         </Button>
                         <Button
                           className={`w-full sm:w-auto rounded-lg text-sm ${
-                            scorecardIds.includes(item.id)
+                            item.selected
                               ? 'bg-red-600 hover:bg-red-700 text-white'
                               : 'bg-[#2A5BD7] hover:bg-blue-700 text-white'
                           }`}
@@ -739,7 +720,7 @@ export default function Regmonitor() {
                         >
                           {addingToScorecard === item.id
                             ? 'Processing...'
-                            : scorecardIds.includes(item.id)
+                            : item.selected
                               ? 'Remove from Scorecard'
                               : 'Add to Scorecard'}
                         </Button>

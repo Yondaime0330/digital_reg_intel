@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { connectToMongoDB } from '@/lib/mongodb';
-import { ComplianceReport } from '@/models';
+import { Scorecard } from '@/models';
 import mongoose from 'mongoose';
 
 export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
@@ -8,29 +8,54 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
     // Ensure MongoDB connection is established
     await connectToMongoDB();
 
-    // Double-check the connection is ready
-    if (mongoose.connection.readyState !== 1) {
-      console.error('MongoDB connection not ready, state:', mongoose.connection.readyState);
-      // Try to reconnect
-      await connectToMongoDB();
-    }
-
     const { id } = params;
+
+    // Get userId from query params for authorization
+    const searchParams = request.nextUrl.searchParams;
+    const userId = searchParams.get('userId');
+
+    if (!userId) {
+      return NextResponse.json({ error: 'User ID is required for authorization' }, { status: 401 });
+    }
 
     // Validate the ID format
     if (!mongoose.Types.ObjectId.isValid(id)) {
-      return NextResponse.json({ error: 'Invalid report ID format' }, { status: 400 });
+      return NextResponse.json({ error: 'Invalid scorecard ID format' }, { status: 400 });
     }
 
-    const report = await ComplianceReport.findById(id).lean().exec();
+    // Fetch the scorecard with only required fields and verify ownership
+    const scorecard = await Scorecard.findOne({
+      _id: id,
+      user: userId, // Ensure the scorecard belongs to the requesting user
+    })
+      .select({
+        _id: 1,
+        'input.company': 1,
+        result: 1,
+        created_at: 1,
+      })
+      .lean()
+      .exec();
 
-    if (!report) {
-      return NextResponse.json({ error: 'Report not found' }, { status: 404 });
+    if (!scorecard) {
+      return NextResponse.json(
+        {
+          error: 'Scorecard not found or access denied',
+        },
+        { status: 404 }
+      );
     }
 
-    return NextResponse.json(report);
+    // Return the scorecard data with minimal transformation
+    return NextResponse.json({
+      _id: scorecard._id.toString(),
+      id: scorecard._id.toString(),
+      company_name: scorecard.input?.company || 'N/A',
+      result: scorecard.result || {},
+      created_at: scorecard.created_at,
+    });
   } catch (error) {
-    console.error('Error fetching report:', error);
+    console.error('Error fetching scorecard:', error);
 
     // More specific error messages for debugging
     if (error instanceof Error) {
@@ -42,6 +67,6 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
       }
     }
 
-    return NextResponse.json({ error: 'Failed to fetch report' }, { status: 500 });
+    return NextResponse.json({ error: 'Failed to fetch scorecard' }, { status: 500 });
   }
 }

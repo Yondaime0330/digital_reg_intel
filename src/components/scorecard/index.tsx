@@ -17,7 +17,8 @@ interface ReportItem {
   id: string;
   title: string;
   urgency_label: string;
-  domain: string;
+  domain?: string; // Keep for backward compatibility
+  keywords?: string | string[];
   jurisdiction: string;
   agency: string;
   updated_at: string;
@@ -31,7 +32,29 @@ interface ReportItem {
 
 const filterOptions: Record<string, string[] | 'date-range'> = {
   Urgency: ['High', 'Medium', 'Low'],
-  Domain: ['AI', 'Blockchain', 'Crypto', 'DeFi'],
+  Domain: [
+    'crypto currency',
+    'risk classification',
+    'ai system',
+    'artificial intelligence',
+    'cryptocurrency',
+    'digital asset',
+    'token',
+    'amm',
+    'crypto',
+    'crypto exchange',
+    'dao',
+    'decentralized finance',
+    'defi',
+    'dex',
+    'liquidity pool',
+    'non-custodial',
+    'qualified custodian',
+    'stablecoin',
+    'staking',
+    'wallet',
+    'yield farming',
+  ],
   Jurisdiction: ['US', 'EU', 'Others'],
   Agency: ['SEC', 'EUR-lux', 'CFTC', 'Others'],
   Date: 'date-range',
@@ -40,7 +63,7 @@ const filterOptions: Record<string, string[] | 'date-range'> = {
 // Mapping filter labels to actual data field names
 const filterFieldMapping: Record<string, string> = {
   Urgency: 'urgency_label',
-  Domain: 'domain',
+  Domain: 'keywords', // Changed to use keywords field
   Jurisdiction: 'jurisdiction',
   Agency: 'agency',
   Date: 'updated_at',
@@ -109,24 +132,30 @@ export default function Scorecard() {
 
         const token = localStorage.getItem('access_token');
 
-        // Fetch scorecard items
-        const response = await fetch(`/api/user/scorecard-items?userId=${user.id}`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        const data = response.ok ? await response.json() : [];
+        try {
+          // Fetch selected regulations from local API
+          const response = await fetch(`/api/user/selected-regulations?userId=${user.id}`, {
+            headers: { Authorization: `Bearer ${token}` },
+          });
 
-        // Fetch selected documents from the new endpoint
-        const selectedDocsResponse = await fetch(`/api/user/selected-docs?userId=${user.id}`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        const selectedDocs = selectedDocsResponse.ok ? await selectedDocsResponse.json() : [];
-
-        if (response.ok && data) {
-          setReportData(data);
+          if (response.ok) {
+            const selectedDocs = await response.json();
+            // Use selected documents as the report data
+            if (selectedDocs && Array.isArray(selectedDocs)) {
+              setReportData(selectedDocs);
+              setSelectedDocuments(selectedDocs);
+            }
+          } else {
+            console.error('Failed to fetch selected regulations');
+            setReportData([]);
+            setSelectedDocuments([]);
+          }
+        } catch (error) {
+          console.error('Error fetching selected regulations:', error);
+          setReportData([]);
+          setSelectedDocuments([]);
         }
 
-        // Set selected documents separately
-        setSelectedDocuments(selectedDocs);
         setLoading(false);
       };
       fetchReportData();
@@ -142,24 +171,18 @@ export default function Scorecard() {
         const token = localStorage.getItem('access_token');
 
         try {
-          const response = await fetch(
-            `https://api.digitalregintel.com/api/v1/scorecards?user=${user.id}`,
-            {
-              headers: { Authorization: `Bearer ${token}` },
-            }
-          );
+          // Use local API for fetching scorecards
+          const response = await fetch(`/api/compliance-report?userId=${user.id}`, {
+            headers: { Authorization: `Bearer ${token}` },
+          });
 
           if (response.ok) {
             const data = await response.json();
-            // Transform the scorecards data to match our display format
-            const transformedReports =
-              data.scorecards?.map((scorecard: any) => ({
-                id: scorecard._id,
-                company_name: scorecard?.company || 'N/A',
-                risk_level: scorecard?.risk_level || 'Unknown',
-                timestamp: scorecard.created_at,
-              })) || [];
-            setReports(transformedReports);
+            // Data is already transformed in the API
+            setReports(data.scorecards || []);
+          } else {
+            console.error('Failed to fetch scorecards');
+            setReports([]);
           }
         } catch (error) {
           console.error('Error fetching scorecards:', error);
@@ -172,10 +195,18 @@ export default function Scorecard() {
     }
   }, [activeTab]);
 
+  // Helper function to normalize keywords
+  const normalizeKeywords = (keywords: string[] | string | null | undefined): string[] => {
+    if (Array.isArray(keywords)) {
+      return keywords.map((k) => k.toLowerCase());
+    } else if (typeof keywords === 'string') {
+      return [keywords.toLowerCase()];
+    }
+    return [];
+  };
+
   // Filter logic with proper field mapping
   const filteredData = useMemo(() => {
-    console.log(selectedFilters, 'filteredData');
-
     return reportData.filter((item) => {
       console.log(item, 'item');
       const matchesSearch = item.title.toLowerCase().includes(search.toLowerCase());
@@ -190,9 +221,17 @@ export default function Scorecard() {
           return (!fromDate || itemDate >= fromDate) && (!toDate || itemDate <= toDate);
         }
 
-        // Use proper field mapping
+        // Special handling for Domain filter using keywords
+        if (key === 'Domain' && Array.isArray(value) && value.length > 0) {
+          const selectedDomains = value.map((d) => d.toLowerCase());
+          const itemKeywords = normalizeKeywords(item.keywords);
+          const hasDomainMatch = itemKeywords.some((keyword) => selectedDomains.includes(keyword));
+          return hasDomainMatch;
+        }
+
+        // Use proper field mapping for other filters
         const fieldName = filterFieldMapping[key];
-        if (!fieldName) return true;
+        if (!fieldName || key === 'Domain') return true; // Skip Domain as it's handled above
 
         const itemValue = item[fieldName as keyof ReportItem];
         return Array.isArray(value) && value.length > 0 ? value.includes(String(itemValue)) : true;
@@ -797,7 +836,29 @@ export default function Scorecard() {
                             <span className="text-sm text-white">{item.urgency_label}</span>
                           </div>
                         </td>
-                        <td className="px-4 py-4 text-sm text-white">{item.domain || 'N/A'}</td>
+                        <td className="px-4 py-4 text-sm text-white">
+                          {Array.isArray(item.keywords) ? (
+                            <div className="flex flex-wrap gap-1">
+                              {item.keywords.slice(0, 2).map((keyword, idx) => (
+                                <span
+                                  key={idx}
+                                  className="px-2 py-0.5 text-xs rounded-full bg-[#28C76F1A] text-[#28C76F]"
+                                >
+                                  {keyword}
+                                </span>
+                              ))}
+                              {item.keywords.length > 2 && (
+                                <span className="text-xs text-gray-400">
+                                  +{item.keywords.length - 2}
+                                </span>
+                              )}
+                            </div>
+                          ) : (
+                            <span className="px-2 py-0.5 text-xs rounded-full bg-[#28C76F1A] text-[#28C76F]">
+                              {item.keywords || item.domain || 'N/A'}
+                            </span>
+                          )}
+                        </td>
                         <td className="px-4 py-4 text-sm text-white">{item.jurisdiction}</td>
                         <td className="px-4 py-4 text-sm text-white">{item.agency}</td>
                         <td className="px-4 py-4 text-sm text-white">
@@ -897,7 +958,28 @@ export default function Scorecard() {
 
                       <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs text-muted">
                         <div>
-                          <span className="font-medium">Domain:</span> {item.domain || 'N/A'}
+                          <span className="font-medium">Domain:</span>{' '}
+                          {Array.isArray(item.keywords) ? (
+                            <span className="inline-flex gap-1">
+                              {item.keywords.slice(0, 2).map((keyword, idx) => (
+                                <span
+                                  key={idx}
+                                  className="px-2 py-0.5 text-xs rounded-full bg-[#28C76F1A] text-[#28C76F]"
+                                >
+                                  {keyword}
+                                </span>
+                              ))}
+                              {item.keywords.length > 2 && (
+                                <span className="text-xs text-gray-400">
+                                  +{item.keywords.length - 2}
+                                </span>
+                              )}
+                            </span>
+                          ) : (
+                            <span className="px-2 py-0.5 text-xs rounded-full bg-[#28C76F1A] text-[#28C76F]">
+                              {item.keywords || item.domain || 'N/A'}
+                            </span>
+                          )}
                         </div>
                         <div>
                           <span className="font-medium">Jurisdiction:</span> {item.jurisdiction}

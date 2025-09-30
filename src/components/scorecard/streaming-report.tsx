@@ -396,7 +396,6 @@ export default function StreamingReport() {
                 onClick={() => window.print()}
                 className="bg-white border border-gray-300 text-gray-700 hover:bg-gray-50"
               >
-                <Image src="/images/scorecard/print.svg" alt="Print" width={16} height={16} />
                 Print Report
               </Button>
             </div>
