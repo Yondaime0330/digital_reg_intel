@@ -42,7 +42,7 @@ export default function ProfileSettingsPage() {
   const [userId, setUserId] = useState<string | null>(null);
 
   useEffect(() => {
-    const fetchReports = async () => {
+    const fetchDashboardStats = async () => {
       try {
         // Get current user from localStorage
         const storedUser = localStorage.getItem('user');
@@ -54,28 +54,11 @@ export default function ProfileSettingsPage() {
         const user = JSON.parse(storedUser);
         setUserId(user.id);
 
-        // Fetch user's company data first
+        // Fetch dashboard stats directly
         const token = localStorage.getItem('access_token');
-        const reportResponse = await fetch(`/api/dashboard/reports?userId=${user.id}`, {
+        const statsResponse = await fetch(`/api/dashboard/stats?userId=${user.id}`, {
           headers: { Authorization: `Bearer ${token}` },
         });
-
-        if (!reportResponse.ok) return;
-
-        const reportData = await reportResponse.json();
-        let companyId = null;
-        if (reportData?.length) {
-          const uniqueCompanyIds = Array.from(
-            new Set(reportData.map((item: any) => item.company_id))
-          );
-          companyId = uniqueCompanyIds[0];
-        }
-
-        // Fetch dashboard stats
-        const statsResponse = await fetch(
-          `/api/dashboard/stats?userId=${user.id}${companyId ? `&companyId=${companyId}` : ''}`,
-          { headers: { Authorization: `Bearer ${token}` } }
-        );
 
         if (!statsResponse.ok) return;
 
@@ -88,11 +71,11 @@ export default function ProfileSettingsPage() {
           { ...cards[3], count: stats.low },
         ]);
       } catch (error) {
-        console.error('Error in fetchReports:', error);
+        console.error('Error fetching dashboard stats:', error);
       }
     };
 
-    fetchReports();
+    fetchDashboardStats();
   }, []);
 
   useEffect(() => {

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { connectToMongoDB } from '@/lib/mongodb';
-import { ComplianceReport, Session } from '@/models';
+import { Scorecard, Session } from '@/models';
 
 export async function GET(request: NextRequest) {
   try {
@@ -8,38 +8,42 @@ export async function GET(request: NextRequest) {
 
     const { searchParams } = new URL(request.url);
     const userId = searchParams.get('userId');
-    const companyId = searchParams.get('companyId');
 
     if (!userId) {
       return NextResponse.json({ error: 'User ID required' }, { status: 400 });
     }
 
-    // Get user's company reports
-    let reports;
-    if (companyId) {
-      reports = await ComplianceReport.find({ company_id: companyId })
-        .select('compliance_score')
-        .lean()
-        .exec();
-    } else {
-      reports = await ComplianceReport.find({ user_id: userId })
-        .select('compliance_score')
-        .lean()
-        .exec();
-    }
+    // Get user's scorecards
+    const scorecards = await Scorecard.find({ user: userId })
+      .select('result.risk_level result.compliance_score')
+      .lean()
+      .exec();
 
-    // Calculate statistics
+    // Calculate statistics based on risk_level field
     let total = 0,
       low = 0,
       medium = 0,
       high = 0;
 
-    reports.forEach((report: any) => {
-      const score = Number(report.compliance_score ?? 0);
+    scorecards.forEach((scorecard: any) => {
       total += 1;
-      if (score <= 3) low += 1;
-      else if (score <= 6) medium += 1;
-      else if (score <= 10) high += 1;
+
+      // Use risk_level string if available, otherwise fall back to compliance_score
+      const riskLevel = scorecard.result?.risk_level?.toLowerCase();
+
+      if (riskLevel === 'low') {
+        low += 1;
+      } else if (riskLevel === 'medium') {
+        medium += 1;
+      } else if (riskLevel === 'high') {
+        high += 1;
+      } else if (scorecard.result?.compliance_score !== undefined) {
+        // Fallback to compliance_score if risk_level is not set
+        const score = Number(scorecard.result.compliance_score);
+        if (score <= 3) low += 1;
+        else if (score <= 6) medium += 1;
+        else if (score <= 10) high += 1;
+      }
     });
 
     // Get sessions count
