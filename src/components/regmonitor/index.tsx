@@ -28,45 +28,13 @@ interface RegulationItem {
   selected?: boolean; // Whether this regulation is selected in scorecard
 }
 
-const filterOptions: Record<string, string[]> = {
-  Domain: [
-    'crypto currency',
-    'risk classification',
-    'ai system',
-    'artificial intelligence',
-    'cryptocurrency',
-    'digital asset',
-    'token',
-    'amm',
-    'crypto',
-    'crypto exchange',
-    'dao',
-    'decentralized finance',
-    'defi',
-    'dex',
-    'liquidity pool',
-    'non-custodial',
-    'qualified custodian',
-    'stablecoin',
-    'staking',
-    'wallet',
-    'yield farming',
-  ],
-  Jurisdiction: ['US 🇺🇸', 'EU 🇪🇺', 'Others'],
-  Agency: [
-    'Centers for Medicare&Medicaid Services',
-    'Department of Health and Human Services',
-    'European Commission',
-    'Internal Revenue Service',
-    'Federal Reserve System',
-    'omptroller of the Currency',
-    'SEC',
-    'EUR-lux',
-    'CFTC',
-    'Others',
-  ],
+// Initial empty filter options, will be populated from API
+const defaultFilterOptions: Record<string, string[]> = {
+  Domain: [],
+  Jurisdiction: [],
+  Agency: [],
   'Sort by Desc': ['Urgency', 'Date'],
-  Urgency: ['High', 'Medium', 'Low'],
+  Urgency: [],
   Status: ['All', 'Unread Only', 'Read Only'],
 };
 
@@ -82,31 +50,63 @@ export default function Regmonitor() {
   const [showPopup, setShowPopup] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [totalCount, setTotalCount] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
+  const [filterOptions, setFilterOptions] =
+    useState<Record<string, string[]>>(defaultFilterOptions);
+  const [filterCounts, setFilterCounts] = useState<any>(null);
 
-  useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true);
-      try {
-        const token = localStorage.getItem('access_token');
-        const user = localStorage.getItem('user');
+  const fetchData = async () => {
+    setLoading(true);
+    try {
+      const token = localStorage.getItem('access_token');
+      const user = localStorage.getItem('user');
 
-        let url = '/api/regmonitor';
+      // Build URL with pagination and filters
+      const params = new URLSearchParams();
 
-        // Add userId to the request if user is logged in
-        if (token && user) {
-          const parsedUser = JSON.parse(user);
-          url = `/api/regmonitor?userId=${parsedUser.id}`;
-        }
+      // Add userId if logged in
+      if (token && user) {
+        const parsedUser = JSON.parse(user);
+        params.append('userId', parsedUser.id);
+      }
 
-        // Fetch regulations with selected field included
-        const res = await fetch(url);
-        const json = await res.json();
-        let items = json as RegulationItem[];
+      // Add pagination params
+      params.append('page', currentPage.toString());
+      params.append('limit', itemsPerPage.toString());
 
-        // Deduplicate items based on id
-        const uniqueItems = Array.from(
-          new Map(items.map((item: RegulationItem) => [item.id, item])).values()
-        ) as RegulationItem[];
+      // Add filter params
+      if (selectedFilters.Domain?.length) {
+        selectedFilters.Domain.forEach((d) => params.append('domain', d));
+      }
+      if (selectedFilters.Jurisdiction?.length) {
+        selectedFilters.Jurisdiction.forEach((j) => params.append('jurisdiction', j));
+      }
+      if (selectedFilters.Agency?.length) {
+        selectedFilters.Agency.forEach((a) => params.append('agency', a));
+      }
+      if (selectedFilters.Urgency?.length) {
+        selectedFilters.Urgency.forEach((u) => params.append('urgency', u));
+      }
+      if (selectedFilters.Status?.length) {
+        params.append('status', selectedFilters.Status[0]);
+      }
+      if (selectedFilters['Sort by Desc']?.length) {
+        params.append('sortBy', selectedFilters['Sort by Desc'][0].toLowerCase());
+      }
+
+      const url = `/api/regmonitor?${params.toString()}`;
+
+      // Fetch regulations with pagination
+      const res = await fetch(url);
+      const json = await res.json();
+
+      if (res.ok && json.data) {
+        let items = json.data as RegulationItem[];
+
+        // Update pagination info
+        setTotalCount(json.pagination.totalCount);
+        setTotalPages(json.pagination.totalPages);
 
         // Fetch read statuses for this user
         if (token && user) {
@@ -119,32 +119,80 @@ export default function Regmonitor() {
             if (readResponse.ok) {
               const readData = await readResponse.json();
               const readIds = readData.map((r: any) => r.regulation_id);
-              setData(
-                uniqueItems.map((item) => ({
-                  ...item,
-                  read: readIds.includes(item.id),
-                }))
-              );
+
+              // Apply read status filter client-side if needed
+              let processedItems = items.map((item) => ({
+                ...item,
+                read: readIds.includes(item.id),
+              }));
+
+              // Apply status filter for read/unread (client-side filtering)
+              if (selectedFilters.Status?.length) {
+                const statusFilter = selectedFilters.Status[0];
+                if (statusFilter === 'Unread Only') {
+                  processedItems = processedItems.filter((item) => !item.read);
+                } else if (statusFilter === 'Read Only') {
+                  processedItems = processedItems.filter((item) => item.read);
+                }
+                // Update count after client-side filtering
+                setTotalCount(processedItems.length);
+                setTotalPages(Math.ceil(processedItems.length / itemsPerPage));
+              }
+
+              setData(processedItems);
             } else {
-              setData(uniqueItems.map((item) => ({ ...item, read: false })));
+              setData(items.map((item) => ({ ...item, read: false })));
             }
           } catch (error) {
             console.error('Error fetching read statuses:', error);
-            setData(uniqueItems);
+            setData(items);
           }
         } else {
-          setData(uniqueItems.map((item) => ({ ...item, read: false, selected: false })));
+          setData(items.map((item) => ({ ...item, read: false, selected: false })));
         }
-      } catch (err) {
-        console.error('Fetch error:', err);
+      } else {
         setData([]);
-      } finally {
-        setLoading(false);
+        setTotalCount(0);
+        setTotalPages(0);
+      }
+    } catch (err) {
+      console.error('Fetch error:', err);
+      setData([]);
+      setTotalCount(0);
+      setTotalPages(0);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Fetch filter options on component mount
+  useEffect(() => {
+    const fetchFilterOptions = async () => {
+      try {
+        const res = await fetch('/api/regmonitor/filters');
+        if (res.ok) {
+          const data = await res.json();
+          const { counts, ...options } = data;
+          setFilterOptions(options);
+          setFilterCounts(counts);
+        } else {
+          console.error('Failed to fetch filter options');
+          // Fall back to default options if API fails
+          setFilterOptions(defaultFilterOptions);
+        }
+      } catch (error) {
+        console.error('Error fetching filter options:', error);
+        setFilterOptions(defaultFilterOptions);
       }
     };
 
-    fetchData();
+    fetchFilterOptions();
   }, []);
+
+  // Fetch data when page, itemsPerPage, or filters change
+  useEffect(() => {
+    fetchData();
+  }, [currentPage, itemsPerPage, selectedFilters]);
 
   const handleCheckboxChange = (category: string, option: string) => {
     setSelectedFilters((prev) => {
@@ -165,10 +213,10 @@ export default function Regmonitor() {
     setOpenDropdown(null);
   };
 
-  const availableFilterOptions = useMemo(() => {
-    // return getAvailableFilterOptions(data);
-    return data;
-  }, [data]);
+  // Reset to page 1 when filters or itemsPerPage change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [selectedFilters, itemsPerPage]);
 
   const handleAddToScorecard = async (item: RegulationItem) => {
     setAddingToScorecard(item.id);
@@ -293,96 +341,11 @@ export default function Regmonitor() {
     setOpenDropdown(null);
   };
 
-  const filteredData = useMemo(() => {
-    let filtered = data.filter((item) => {
-      const tags = normalizeTags(item.tags);
-
-      // Domain filter
-      if (selectedFilters.Domain?.length) {
-        const selectedDomains = selectedFilters.Domain.map((d) => d.toLowerCase());
-        const hasDomainMatch = tags.some((tag) => selectedDomains.includes(tag));
-        if (!hasDomainMatch) return false;
-      }
-
-      // Jurisdiction filter
-      if (selectedFilters.Jurisdiction?.length) {
-        if (!selectedFilters.Jurisdiction.includes(item.jurisdiction)) {
-          return false;
-        }
-      }
-
-      // Agency filter
-      if (selectedFilters.Agency?.length) {
-        if (!selectedFilters.Agency.includes(item.agency)) {
-          return false;
-        }
-      }
-
-      // Urgency filter
-      if (selectedFilters.Urgency?.length) {
-        if (!selectedFilters.Urgency.includes(item.urgency_label)) {
-          return false;
-        }
-      }
-
-      // Status filter
-      if (selectedFilters.Status?.length) {
-        const statusFilter = selectedFilters.Status[0]; // Single select
-        if (statusFilter === 'Unread Only' && item.read) {
-          return false;
-        }
-        if (statusFilter === 'Read Only' && !item.read) {
-          return false;
-        }
-        // 'All' shows everything, so no filtering needed
-      }
-
-      return true;
-    });
-
-    // Sort functionality
-    if (selectedFilters['Sort by Desc']?.length) {
-      const sortBy = selectedFilters['Sort by Desc'][0]; // Single select
-      if (sortBy === 'Urgency') {
-        // Sort by urgency: High -> Medium -> Low
-        const urgencyOrder = { High: 3, Medium: 2, Low: 1 };
-        filtered.sort((a, b) => {
-          const aOrder = urgencyOrder[a.urgency_label] || 0;
-          const bOrder = urgencyOrder[b.urgency_label] || 0;
-          return bOrder - aOrder; // Descending order
-        });
-      } else if (sortBy === 'Date') {
-        // Sort by date: newest first
-        filtered.sort((a, b) => {
-          const dateA = new Date(a.updated_at);
-          const dateB = new Date(b.updated_at);
-          return dateB.getTime() - dateA.getTime(); // Descending order
-        });
-      }
-    } else {
-      // Default sort by urgency if no sort selected
-      const urgencyOrder = { High: 3, Medium: 2, Low: 1 };
-      filtered.sort((a, b) => {
-        const aOrder = urgencyOrder[a.urgency_label] || 0;
-        const bOrder = urgencyOrder[b.urgency_label] || 0;
-        return bOrder - aOrder;
-      });
-    }
-
-    return filtered;
-  }, [data, selectedFilters]);
-
-  // Reset to page 1 when filters change
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [selectedFilters]);
-
-  // Pagination calculations
-  const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+  // Since filtering and sorting are now handled server-side,
+  // we can directly use the data from the API
+  const paginatedData = data;
   const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  const paginatedData = filteredData.slice(startIndex, endIndex);
-  console.log('paginatedData', paginatedData.slice(0, 5));
+  const endIndex = Math.min(startIndex + itemsPerPage, totalCount);
 
   // Pagination handlers
   const goToPage = (page: number) => {
@@ -392,7 +355,7 @@ export default function Regmonitor() {
 
   const handleItemsPerPageChange = (value: number) => {
     setItemsPerPage(value);
-    setCurrentPage(1);
+    // currentPage reset is handled by useEffect
   };
 
   return (
@@ -447,7 +410,9 @@ export default function Regmonitor() {
               >
                 <span className="text-sm text-gray-700">
                   {selectedFilters[label]?.length
-                    ? selectedFilters[label].join(', ')
+                    ? selectedFilters[label].length > 2
+                      ? `${selectedFilters[label].slice(0, 2).join(', ')}... (+${selectedFilters[label].length - 2})`
+                      : selectedFilters[label].join(', ')
                     : label === 'Sort by Desc'
                       ? 'Urgency'
                       : label === 'Status'
@@ -506,7 +471,7 @@ export default function Regmonitor() {
         <div className="flex items-center justify-center mx-4 max-h-screen py-28 bg-secondary">
           <Loader />
         </div>
-      ) : data.length == 0 ? (
+      ) : totalCount === 0 ? (
         <div className="flex flex-col min-h-[300px]">
           <p className="text-muted text-[14px]">Result 0 assessments</p>
           <div className="mx-auto my-auto flex flex-col gap-[10px]">
@@ -516,21 +481,10 @@ export default function Regmonitor() {
               width={200}
               height={200}
             />
-            <p className="text-muted text-[14px] mx-auto text-center">No result found</p>
-          </div>
-        </div>
-      ) : filteredData.length === 0 ? (
-        <div className="flex flex-col min-h-[300px] bg-secondary">
-          <p className="text-muted text-[14px]">Result 0 assessments</p>
-          <div className="mx-auto my-auto flex flex-col gap-[10px]">
-            <Image
-              src={'/images/regmonitor/noResults.svg'}
-              alt="No Results image"
-              width={200}
-              height={200}
-            />
             <p className="text-muted text-[14px] mx-auto text-center">
-              No regulations match your filters
+              {Object.keys(selectedFilters).length > 0
+                ? 'No regulations match your filters'
+                : 'No result found'}
             </p>
           </div>
         </div>
@@ -538,8 +492,9 @@ export default function Regmonitor() {
         <div className="flex flex-col gap-[16px]">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
             <p className="text-muted text-[12px] sm:text-[14px]">
-              Showing {startIndex + 1}-{Math.min(endIndex, filteredData.length)} of{' '}
-              {filteredData.length.toLocaleString()} assessments
+              Showing {startIndex + 1}-{Math.min(endIndex, totalCount)} of{' '}
+              {totalCount.toLocaleString()} assessments
+              {filterCounts && ` (Total in database: ${filterCounts.totalRegulations})`}
             </p>
             <div className="flex items-center gap-2">
               <label className="text-muted text-[12px] sm:text-[14px]">Items per page:</label>
@@ -654,8 +609,11 @@ export default function Regmonitor() {
                       <span className="text-[10px] text-muted flex flex-wrap items-center gap-1">
                         Domain:{' '}
                         {Array.isArray(item.keywords) ? (
-                          item.keywords.map((_it) => (
-                            <span className="px-[6px] py-[2px] text-center rounded-full bg-[#28C76F1A] text-[#28C76F]">
+                          item.keywords.map((_it, idx) => (
+                            <span
+                              key={idx}
+                              className="px-[6px] py-[2px] text-center rounded-full bg-[#28C76F1A] text-[#28C76F]"
+                            >
                               {_it}
                             </span>
                           ))

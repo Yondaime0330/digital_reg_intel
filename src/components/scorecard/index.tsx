@@ -30,33 +30,12 @@ interface ReportItem {
   tags?: string | null;
 }
 
-const filterOptions: Record<string, string[] | 'date-range'> = {
-  Urgency: ['High', 'Medium', 'Low'],
-  Domain: [
-    'crypto currency',
-    'risk classification',
-    'ai system',
-    'artificial intelligence',
-    'cryptocurrency',
-    'digital asset',
-    'token',
-    'amm',
-    'crypto',
-    'crypto exchange',
-    'dao',
-    'decentralized finance',
-    'defi',
-    'dex',
-    'liquidity pool',
-    'non-custodial',
-    'qualified custodian',
-    'stablecoin',
-    'staking',
-    'wallet',
-    'yield farming',
-  ],
-  Jurisdiction: ['US', 'EU', 'Others'],
-  Agency: ['SEC', 'EUR-lux', 'CFTC', 'Others'],
+// Initial empty filter options, will be populated from API
+const defaultFilterOptions: Record<string, string[] | 'date-range'> = {
+  Urgency: [],
+  Domain: [],
+  Jurisdiction: [],
+  Agency: [],
   Date: 'date-range',
 };
 
@@ -90,6 +69,10 @@ export default function Scorecard() {
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [isShowFilter, setFilterVisibility] = useState(false);
   const filterRef = useRef<HTMLDivElement>(null);
+  const [filterOptions, setFilterOptions] =
+    useState<Record<string, string[] | 'date-range'>>(defaultFilterOptions);
+  const [totalReportCount, setTotalReportCount] = useState(0);
+  const [totalReportPages, setTotalReportPages] = useState(0);
 
   // Fetch user data and set username
   useEffect(() => {
@@ -103,6 +86,25 @@ export default function Scorecard() {
 
       const user = JSON.parse(storedUser);
       setUsername(user.username || '');
+
+      // Fetch filter options for report tab
+      if (user?.id) {
+        try {
+          const response = await fetch(`/api/user/selected-regulations/filters?userId=${user.id}`);
+          if (response.ok) {
+            const data = await response.json();
+            const { counts, ...options } = data;
+            // Merge with existing filter structure
+            setFilterOptions({
+              ...defaultFilterOptions,
+              ...options,
+              Date: 'date-range', // Keep date range as is
+            });
+          }
+        } catch (error) {
+          console.error('Failed to fetch filter options:', error);
+        }
+      }
     };
     fetchUser();
   }, []);
@@ -121,43 +123,93 @@ export default function Scorecard() {
     };
   }, []);
 
+  // Fetch report data function with server-side pagination
+  const fetchReportData = async () => {
+    setLoading(true);
+    const storedUser = localStorage.getItem('user');
+    if (!storedUser) {
+      setLoading(false);
+      return;
+    }
+    const user = JSON.parse(storedUser);
+    if (!user?.id) {
+      setLoading(false);
+      return;
+    }
+
+    const token = localStorage.getItem('access_token');
+
+    try {
+      // Build URL with pagination and filters
+      const params = new URLSearchParams();
+      params.append('userId', user.id);
+      params.append('page', currentPage.toString());
+      params.append('limit', entriesPerPage.toString());
+
+      // Add search parameter
+      if (search) {
+        params.append('search', search);
+      }
+
+      // Add filter params
+      Object.entries(selectedFilters).forEach(([key, value]) => {
+        if (key === 'Date' && !Array.isArray(value)) {
+          // Skip date filters for now (handle separately if needed)
+        } else if (key === 'Domain' && Array.isArray(value)) {
+          value.forEach((v) => params.append('domain', v));
+        } else if (key === 'Urgency' && Array.isArray(value)) {
+          value.forEach((v) => params.append('urgency', v));
+        } else if (key === 'Jurisdiction' && Array.isArray(value)) {
+          value.forEach((v) => params.append('jurisdiction', v));
+        } else if (key === 'Agency' && Array.isArray(value)) {
+          value.forEach((v) => params.append('agency', v));
+        }
+      });
+
+      // Default sort by date
+      params.append('sortBy', 'date');
+
+      // Fetch selected regulations with pagination from API
+      const response = await fetch(`/api/user/selected-regulations?${params.toString()}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (response.ok) {
+        const result = await response.json();
+        // Handle paginated response
+        if (result.data) {
+          setReportData(result.data);
+          setSelectedDocuments(result.data);
+          setTotalReportCount(result.pagination.totalCount);
+          setTotalReportPages(result.pagination.totalPages);
+        } else {
+          // Fallback for old API format
+          setReportData(result);
+          setSelectedDocuments(result);
+          setTotalReportCount(result.length || 0);
+          setTotalReportPages(Math.ceil((result.length || 0) / entriesPerPage));
+        }
+      } else {
+        console.error('Failed to fetch selected regulations');
+        setReportData([]);
+        setSelectedDocuments([]);
+        setTotalReportCount(0);
+        setTotalReportPages(0);
+      }
+    } catch (error) {
+      console.error('Error fetching selected regulations:', error);
+      setReportData([]);
+      setSelectedDocuments([]);
+      setTotalReportCount(0);
+      setTotalReportPages(0);
+    }
+
+    setLoading(false);
+  };
+
   // Fetch data when activeTab changes
   useEffect(() => {
     if (activeTab === 'report') {
-      const fetchReportData = async () => {
-        const storedUser = localStorage.getItem('user');
-        if (!storedUser) return;
-        const user = JSON.parse(storedUser);
-        if (!user?.id) return;
-
-        const token = localStorage.getItem('access_token');
-
-        try {
-          // Fetch selected regulations from local API
-          const response = await fetch(`/api/user/selected-regulations?userId=${user.id}`, {
-            headers: { Authorization: `Bearer ${token}` },
-          });
-
-          if (response.ok) {
-            const selectedDocs = await response.json();
-            // Use selected documents as the report data
-            if (selectedDocs && Array.isArray(selectedDocs)) {
-              setReportData(selectedDocs);
-              setSelectedDocuments(selectedDocs);
-            }
-          } else {
-            console.error('Failed to fetch selected regulations');
-            setReportData([]);
-            setSelectedDocuments([]);
-          }
-        } catch (error) {
-          console.error('Error fetching selected regulations:', error);
-          setReportData([]);
-          setSelectedDocuments([]);
-        }
-
-        setLoading(false);
-      };
       fetchReportData();
     } else if (activeTab === 'scorecard') {
       const fetchReports = async () => {
@@ -193,7 +245,7 @@ export default function Scorecard() {
 
       fetchReports();
     }
-  }, [activeTab]);
+  }, [activeTab, currentPage, entriesPerPage, selectedFilters, search]);
 
   // Helper function to normalize keywords
   const normalizeKeywords = (keywords: string[] | string | null | undefined): string[] => {
@@ -205,41 +257,8 @@ export default function Scorecard() {
     return [];
   };
 
-  // Filter logic with proper field mapping
-  const filteredData = useMemo(() => {
-    return reportData.filter((item) => {
-      console.log(item, 'item');
-      const matchesSearch = item.title.toLowerCase().includes(search.toLowerCase());
-
-      const matchesFilters = Object.entries(selectedFilters).every(([key, value]) => {
-        if (!value) return true;
-
-        if (key === 'Date' && !Array.isArray(value)) {
-          const fromDate = value.from ? new Date(value.from) : null;
-          const toDate = value.to ? new Date(value.to) : null;
-          const itemDate = new Date(item.updated_at);
-          return (!fromDate || itemDate >= fromDate) && (!toDate || itemDate <= toDate);
-        }
-
-        // Special handling for Domain filter using keywords
-        if (key === 'Domain' && Array.isArray(value) && value.length > 0) {
-          const selectedDomains = value.map((d) => d.toLowerCase());
-          const itemKeywords = normalizeKeywords(item.keywords);
-          const hasDomainMatch = itemKeywords.some((keyword) => selectedDomains.includes(keyword));
-          return hasDomainMatch;
-        }
-
-        // Use proper field mapping for other filters
-        const fieldName = filterFieldMapping[key];
-        if (!fieldName || key === 'Domain') return true; // Skip Domain as it's handled above
-
-        const itemValue = item[fieldName as keyof ReportItem];
-        return Array.isArray(value) && value.length > 0 ? value.includes(String(itemValue)) : true;
-      });
-
-      return matchesSearch && matchesFilters;
-    });
-  }, [search, selectedFilters, reportData]);
+  // Since filtering is now handled server-side for report data, we directly use reportData
+  const filteredData = reportData;
 
   // Filter scorecards by search term matching against company name and other fields
   const filteredReports = useMemo(() => {
@@ -260,17 +279,14 @@ export default function Scorecard() {
     currentPage * entriesPerPage
   );
 
-  // Pagination logic for report data
-  const totalReportPages = Math.ceil(filteredData.length / entriesPerPage);
-  const paginatedData = filteredData.slice(
-    (currentPage - 1) * entriesPerPage,
-    currentPage * entriesPerPage
-  );
+  // Since pagination is now handled server-side for report data, we directly use reportData
+  // totalReportPages is now set from API response
+  const paginatedData = reportData;
 
-  // Reset current page when entriesPerPage or filters change
+  // Reset current page when entriesPerPage, filters, or tab changes
   useEffect(() => {
     setCurrentPage(1);
-  }, [entriesPerPage, selectedFilters]);
+  }, [entriesPerPage, selectedFilters, activeTab]);
 
   // Handle dropdown change for entries per page
   const handleEntriesChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -793,7 +809,7 @@ export default function Scorecard() {
                         </div>
                       </td>
                     </tr>
-                  ) : filteredData.length === 0 ? (
+                  ) : totalReportCount === 0 || reportData.length === 0 ? (
                     <tr>
                       <td colSpan={7} className="px-4 py-12 text-center text-gray-500">
                         <div className="flex flex-col items-center gap-2">
@@ -915,7 +931,7 @@ export default function Scorecard() {
                     </div>
                   </div>
                 </div>
-              ) : filteredData.length === 0 ? (
+              ) : totalReportCount === 0 || reportData.length === 0 ? (
                 <div className="p-8 text-center">
                   <div className="flex flex-col items-center gap-3">
                     <div className="w-16 h-16 bg-gray-100 rounded-xl flex items-center justify-center">
@@ -1021,7 +1037,7 @@ export default function Scorecard() {
             </div>
 
             {/* Pagination Footer */}
-            {filteredData.length > 0 && (
+            {totalReportCount > 0 && (
               <div className="flex flex-col sm:flex-row justify-between items-center gap-3 px-4 md:px-6 py-4 border-t border-gray-100 text-xs md:text-sm text-muted">
                 <div className="flex items-center gap-2">
                   <span>Show</span>
@@ -1038,8 +1054,8 @@ export default function Scorecard() {
                 </div>
                 <div>
                   Showing {(currentPage - 1) * entriesPerPage + 1} to{' '}
-                  {Math.min(currentPage * entriesPerPage, filteredData.length)} of{' '}
-                  {filteredData.length} entries
+                  {Math.min(currentPage * entriesPerPage, totalReportCount)} of {totalReportCount}{' '}
+                  entries
                 </div>
               </div>
             )}

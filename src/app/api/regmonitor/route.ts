@@ -7,15 +7,112 @@ export async function GET(request: NextRequest) {
     // Connect to MongoDB
     await connectToMongoDB();
 
-    // Get userId from query params
+    // Get query params
     const searchParams = request.nextUrl.searchParams;
     const userId = searchParams.get('userId');
+    const page = parseInt(searchParams.get('page') || '1', 10);
+    const limit = parseInt(searchParams.get('limit') || '10', 10);
 
-    // Fetch all regulations
-    const regulations = await Regulation.find({}).sort({ sortDate: -1 }).lean().exec();
+    // Get filter params
+    const domain = searchParams.getAll('domain');
+    const jurisdiction = searchParams.getAll('jurisdiction');
+    const agency = searchParams.getAll('agency');
+    const urgency = searchParams.getAll('urgency');
+    const status = searchParams.get('status');
+    const sortBy = searchParams.get('sortBy') || 'urgency';
+
+    // Build filter query
+    const filterQuery: any = {};
+
+    // Domain filter (keywords)
+    if (domain.length > 0) {
+      filterQuery.keywords = {
+        $in: domain.map((d) => new RegExp(d, 'i')),
+      };
+    }
+
+    // Jurisdiction filter based on source
+    if (jurisdiction.length > 0) {
+      const sourceFilters: string[] = [];
+      if (jurisdiction.includes('US 🇺🇸')) {
+        sourceFilters.push('Federal Register');
+      }
+      if (jurisdiction.includes('EU 🇪🇺')) {
+        sourceFilters.push('EUR-LEX');
+      }
+      if (jurisdiction.includes('Others')) {
+        sourceFilters.push({ $nin: ['Federal Register', 'EUR-LEX'] } as any);
+      }
+
+      if (sourceFilters.length > 0) {
+        if (sourceFilters.some((f) => typeof f === 'object')) {
+          // Handle "Others" case
+          filterQuery.$or = sourceFilters.map((f) =>
+            typeof f === 'object' ? { source: f } : { source: f }
+          );
+        } else {
+          filterQuery.source = { $in: sourceFilters };
+        }
+      }
+    }
+
+    // Agency filter
+    if (agency.length > 0) {
+      const agencyFilter = agency.filter((a) => a !== 'Others');
+      if (agency.includes('Others')) {
+        // Include documents where agencies/authors don't match the specified ones
+        filterQuery.$and = [
+          {
+            $or: [{ agencies: { $nin: agencyFilter } }, { authors: { $nin: agencyFilter } }],
+          },
+        ];
+      } else {
+        filterQuery.$or = [{ agencies: { $in: agencyFilter } }, { authors: { $in: agencyFilter } }];
+      }
+    }
+
+    // Urgency filter - handle both MEDIUM and MODERATE
+    if (urgency.length > 0) {
+      const urgencyFilters = urgency.flatMap((u) => {
+        const upper = u.toUpperCase();
+        // Map "Medium" to both "MEDIUM" and "MODERATE" in the database
+        if (upper === 'MEDIUM') {
+          return ['MEDIUM', 'MODERATE'];
+        }
+        return [upper];
+      });
+      filterQuery.matter = {
+        $in: urgencyFilters,
+      };
+    }
+
+    // Get total count for pagination
+    const totalCount = await Regulation.countDocuments(filterQuery);
+
+    // Sort configuration
+    let sortConfig: any = {};
+    if (sortBy === 'date') {
+      sortConfig = { sortDate: -1 };
+    } else {
+      // Default to urgency sort (will be handled after fetching)
+      sortConfig = { sortDate: -1 };
+    }
+
+    // Calculate skip for pagination
+    const skip = (page - 1) * limit;
+
+    // Fetch paginated regulations
+    const regulations = await Regulation.find(filterQuery)
+      .sort(sortConfig)
+      .skip(skip)
+      .limit(limit)
+      .lean()
+      .exec();
 
     // Fetch user's selections if userId is provided
     let selectedDocIds = new Set<string>();
+    let readDocIds = new Set<string>();
+
     if (userId) {
       const selections = await Selection.find({
         user: userId,
@@ -25,16 +122,19 @@ export async function GET(request: NextRequest) {
         .exec();
 
       selectedDocIds = new Set(selections.map((s) => s.document));
+
+      // Note: We'll need to implement read status tracking separately
+      // For now, using selections as a proxy
     }
 
     // Transform data for frontend
-    const transformed = regulations.map((reg: any) => ({
+    let transformed = regulations.map((reg: any) => ({
       id: reg._id.toString(),
       title: reg.title,
       summary: reg.summary || null,
       urgency_label: reg.matter || 'Medium',
       jurisdiction:
-        reg.source === 'Federal Register' ? 'US' : reg.source === 'EUR-LEX' ? 'EU' : 'Others',
+        reg.source === 'Federal Register' ? 'US 🇺🇸' : reg.source === 'EUR-LEX' ? 'EU 🇪🇺' : 'Others',
       jurisdictionFlag:
         reg.source === 'Federal Register' ? '🇺🇸' : reg.source === 'EUR-LEX' ? '🇪🇺' : '',
       // Return all agencies as an array
@@ -60,9 +160,34 @@ export async function GET(request: NextRequest) {
       keywords: reg.keywords || [],
       // Add selected field based on user's selections
       selected: selectedDocIds.has(reg._id.toString()),
+      read: false, // Will be handled by separate API
     }));
 
-    return NextResponse.json(transformed, { status: 200 });
+    // Apply urgency sort if needed (post-transformation)
+    if (sortBy === 'urgency') {
+      const urgencyOrder: Record<string, number> = { HIGH: 3, MEDIUM: 2, LOW: 1 };
+      transformed.sort((a, b) => {
+        const aOrder = urgencyOrder[a.matter] || 0;
+        const bOrder = urgencyOrder[b.matter] || 0;
+        return bOrder - aOrder;
+      });
+    }
+
+    // Apply status filter (after fetching, for read/unread status)
+    // Note: This is handled client-side for now since we fetch read status separately
+
+    return NextResponse.json(
+      {
+        data: transformed,
+        pagination: {
+          page,
+          limit,
+          totalCount,
+          totalPages: Math.ceil(totalCount / limit),
+        },
+      },
+      { status: 200 }
+    );
   } catch (error) {
     console.error('Error fetching regulations:', error);
     return NextResponse.json({ error: 'Failed to fetch regulations' }, { status: 500 });

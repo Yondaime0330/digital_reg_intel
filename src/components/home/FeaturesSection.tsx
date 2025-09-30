@@ -59,7 +59,7 @@ export default function FeaturesSection() {
         'Instant readiness checks with clear Low / Medium / High scores',
         'Board- and investor-ready compliance reports in minutes',
       ],
-      image: '/images/home/reggpt_preview.png', // TODO: Replace with scorecard_preview.png when available
+      image: '/images/home/scorecard_preview.png', // TODO: Replace with scorecard_preview.png when available
       imageAlt: 'Sample scorecard with color-coded risk levels',
     },
   ];
