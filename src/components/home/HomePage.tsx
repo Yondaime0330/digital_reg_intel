@@ -11,10 +11,10 @@ export default function HomePage() {
   return (
     <main className="w-full bg-main">
       <HeroSection />
-      <FeaturesSection />
       <TeamSection />
-      <ComparisonSection />
-      <PricingSection />
+      <FeaturesSection />
+      {/* <ComparisonSection />
+      <PricingSection /> */}
       <FAQSection />
       <FooterSection />
     </main>

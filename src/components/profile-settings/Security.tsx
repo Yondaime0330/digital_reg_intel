@@ -468,7 +468,7 @@ export default function SecuritySettings() {
               </>
             ) : (
               <button
-                className="bg-[#2A5BD7] px-6 py-3 cursor-pointer rounded-xl text-[14px] text-[#ffffff]"
+                className="bg-[#2A5BD7] px-6 py-3 cursor-pointer rounded-xl text-[14px] text-[#FFFFFF]"
                 onClick={generateSecret}
               >
                 Enable Two-Factor Authentication

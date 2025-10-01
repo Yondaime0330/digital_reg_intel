@@ -65,7 +65,7 @@ const UserAvatar: React.FC<UserAvatarProps> = ({
 
   return (
     <div
-      className={`rounded-full flex items-center justify-center font-semibold text-white ${sizeClasses[size]} ${className}`}
+      className={`rounded-full flex items-center justify-center font-semibold text-[#FFFFFF] ${sizeClasses[size]} ${className}`}
       style={{ backgroundColor }}
       onClick={onClick}
       role={onClick ? 'button' : undefined}

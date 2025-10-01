@@ -279,19 +279,23 @@ export default function HeroSection() {
             <div className="w-full flex flex-col lg:flex-row justify-between items-start lg:items-start gap-6 lg:gap-8">
               <div className="w-full lg:w-[70%]">
                 <h1 className="leading-[0.95] tracking-[-0.02em] text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl 2xl:text-8xl font-extrabold text-white">
-                  Make Regulatory
+                  {/* Make Regulatory
                   <br className="hidden sm:block" />
                   Insight Your Unfair
                   <br className="hidden sm:block" />
-                  Advantage
+                  Advantage */}
+                  Stay ahead of new digital regulations — before they disrupt your business.
                 </h1>
               </div>
-              {/* <div className="w-full lg:w-[30%]">
-                <p className="text-white text-sm sm:text-base lg:text-lg leading-relaxed">
-                  Manage your personal finances the easy way – See all your accounts in one place
-                  and get insights, so you can make informed choices about your money.
-                </p>
-              </div> */}
+              <div className="w-full lg:w-[30%]">
+                <div className="text-white text-sm sm:text-base lg:text-base leading-relaxed">
+                  For Executives & Investors Who Don’t Have Time for Regulatory Guesswork… or costly surprises.
+                  <li>30 seconds to understand any regulation’s business impact</li>
+                  <li>Board-ready compliance briefings</li>
+                  <li>Clear guidance on costs, risks, and deadlines</li>
+
+                </div>
+              </div>
             </div>
 
             <div className="flex flex-col items-start gap-3 sm:gap-4">
@@ -301,8 +305,8 @@ export default function HeroSection() {
               >
                 START 14-DAY TRIAL
               </Button>
-              <span className="hidden sm:inline text-white text-xs sm:text-sm">
-                Credit Card Required · 30-day-money-back Guarantee
+              <span className="hidden sm:inline text-white text-xs sm:text-sm md:w-[50%]">
+                Get 30-second summaries of regulatory changes that impact your revenue, fundraising, and product launches — with deadlines, risk levels, and next steps.
               </span>
             </div>
           </div>

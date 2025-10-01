@@ -257,7 +257,7 @@ export default function Notifications() {
             <div className="w-full flex flex-row justify-start items-center">
                 <Button
                     className={`px-4 py-2 cursor-pointer text-[10px] gap-[5px] border-[1px] border-[#E3EAF0] font-normal transition-all  rounded-tr-[0px] rounded-br-[0px] hover:bg-white hover:text-black ${activeFilter === 'all'
-                        ? 'text-black'
+                        ? 'text-[#FFFFFF]'
                         : 'bg-[#f3f7fb] text-[#8494A4]'
                         }`}
                     onClick={() => handleFilterChange('all')}
@@ -267,7 +267,7 @@ export default function Notifications() {
                 </Button>
                 <Button
                     className={`px-4 py-2 cursor-pointer text-[10px] gap-[5px] border-[1px] border-[#E3EAF0] font-normal transition-all rounded-tl-[0px] rounded-bl-[0px] rounded-tr-[0px] rounded-br-[0px] hover:bg-white hover:text-black ${activeFilter === 'ai'
-                        ? 'text-black'
+                        ? 'text-[#FFFFFF]'
                         : 'bg-[#f3f7fb] text-[#8494A4]'
                         }`}
                     onClick={() => handleFilterChange('ai')}
@@ -277,7 +277,7 @@ export default function Notifications() {
                 </Button>
                 <Button
                     className={`px-4 py-2 cursor-pointer text-[10px] gap-[5px] border-[1px] border-[#E3EAF0] font-normal transition-all  rounded-tl-[0px] rounded-bl-[0px] rounded-tr-[0px] rounded-br-[0px] hover:bg-white hover:text-black ${activeFilter === 'finance'
-                        ? 'text-black'
+                        ? 'text-[#FFFFFF]'
                         : 'bg-[#f3f7fb] text-[#8494A4]'
                         }`}
                     onClick={() => handleFilterChange('finance')}
@@ -287,7 +287,7 @@ export default function Notifications() {
                 </Button>
                 <Button
                     className={`px-4 py-2 cursor-pointer text-[10px] gap-[5px] border-[1px] border-[#E3EAF0] font-normal transition-all rounded-tl-[0px] rounded-bl-[0px]  rounded-tr-[0px] rounded-br-[0px] hover:bg-white hover:text-black ${activeFilter === 'crypto'
-                        ? 'text-black'
+                        ? 'text-[#FFFFFF]'
                         : 'bg-[#f3f7fb] text-[#8494A4]'
                         }`}
                     onClick={() => handleFilterChange('crypto')}
@@ -297,7 +297,7 @@ export default function Notifications() {
                 </Button>
                 <Button
                     className={`px-4 py-2 cursor-pointer text-[10px] gap-[5px] border-[1px] border-[#E3EAF0] font-normal transition-all rounded-tl-[0px] rounded-bl-[0px] hover:bg-white hover:text-black ${activeFilter === 'jurisdiction'
-                        ? 'text-black'
+                        ? 'text-[#FFFFFF]'
                         : 'bg-[#f3f7fb] text-[#8494A4]'
                         }`}
                     onClick={() => handleFilterChange('jurisdiction')}

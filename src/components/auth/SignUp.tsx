@@ -314,7 +314,7 @@ export default function SignUp() {
                 />
               </Link>
             </div>
-            <div className="flex flex-col max-w-2xl text-[#ffffff] gap-[48px]">
+            <div className="flex flex-col max-w-2xl text-white gap-[48px]">
               <div className="flex flex-col gap-[8px]">
                 <h1 className="text-3xl sm:text-4xl md:text-[40px] leading-tight font-bold">
                   Regulatory Intelligence for

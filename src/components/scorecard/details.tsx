@@ -357,7 +357,7 @@ export default function ComplianceReport() {
       <div className="mt-8 flex justify-center">
         <button
           onClick={() => router.push('/scorecard')}
-          className="group flex items-center gap-3 px-6 py-3 bg-gradient-to-r from-[#295FD8] to-[#3FB1EA] rounded-xl shadow-md hover:shadow-lg transition-all duration-200 text-white font-medium hover:opacity-90"
+          className="group flex items-center gap-3 px-6 py-3 bg-gradient-to-r from-[#295FD8] to-[#3FB1EA] rounded-xl shadow-md hover:shadow-lg transition-all duration-200 text-[#FFFFFF] font-medium hover:opacity-90"
         >
           <ArrowLeft className="w-5 h-5 transition-transform group-hover:-translate-x-1" />
           Return to Scorecard Dashboard

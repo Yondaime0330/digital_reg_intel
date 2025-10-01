@@ -109,7 +109,7 @@ export default function DashboardCards({ userId }: DashboardCardsProps) {
               <p className="text-[#666666] dark:text-gray-400">You have no saved questions yet.</p>
               {/* <Link
                             href="/regmonitor"
-                            className="inline-block bg-[#2A5BD7] text-[#ffffff] rounded-[50px] px-4 py-2  text-sm hover:bg-[#1d49b4] transition mt-2"
+                            className="inline-block bg-[#2A5BD7] text-white rounded-[50px] px-4 py-2  text-sm hover:bg-[#1d49b4] transition mt-2"
                         >
                             View RegMonitor
                         </Link> */}
@@ -174,7 +174,7 @@ export default function DashboardCards({ userId }: DashboardCardsProps) {
             <p className="text-[#666666] dark:text-gray-400">No regulatory alerts at this time.</p>
             {/* <Link
                             href="/regmonitor"
-                            className="inline-block bg-[#2A5BD7] text-[#ffffff] rounded-[50px] px-4 py-2  text-sm hover:bg-[#1d49b4] transition mt-2"
+                            className="inline-block bg-[#2A5BD7] text-white rounded-[50px] px-4 py-2  text-sm hover:bg-[#1d49b4] transition mt-2"
                         >
                             View RegMonitor
                         </Link> */}

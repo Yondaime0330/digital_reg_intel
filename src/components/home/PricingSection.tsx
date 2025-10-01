@@ -55,7 +55,7 @@ export default function PricingSection() {
                   <div className="flex flex-col gap-4 sm:gap-5 md:gap-6 lg:gap-[24px]">
                     {/* Plan Title and Savings */}
                     <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-[8px]">
-                      <h3 className="text-lg sm:text-xl md:text-2xl lg:text-[24px] font-clash font-medium text-[#ffffff]">
+                      <h3 className="text-lg sm:text-xl md:text-2xl lg:text-[24px] font-clash font-medium text-white">
                         Professional Yearly
                       </h3>
                       <span className="text-sm sm:text-base md:text-lg lg:text-[20px] font-clash font-medium text-[#3fb1ea]">
@@ -66,10 +66,10 @@ export default function PricingSection() {
                     {/* Price and Button */}
                     <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 sm:gap-6">
                       <div className="flex flex-col items-baseline gap-1 sm:gap-2 lg:gap-[8px]">
-                        <h4 className="text-4xl sm:text-5xl md:text-6xl lg:text-[64px] font-clash font-medium text-[#ffffff] leading-[1]">
+                        <h4 className="text-4xl sm:text-5xl md:text-6xl lg:text-[64px] font-clash font-medium text-white leading-[1]">
                           $167
                         </h4>
-                        <span className="text-lg sm:text-xl md:text-2xl lg:text-[24px] font-clash font-medium text-[#ffffff]">
+                        <span className="text-lg sm:text-xl md:text-2xl lg:text-[24px] font-clash font-medium text-white">
                           /Month
                         </span>
                       </div>

@@ -88,8 +88,8 @@ const Sidebar = ({ className, isOpen = true, onToggle }: SidebarProps) => {
               </Link>
 
               {/* Menu Label */}
-              <div className="bg-white py-[12px] px-[12px]">
-                <p className="text-xs font-medium leading-xs tracking-[1px] text-left uppercase text-white text-[10px]">
+              <div className="bg-white py-[12px] px-[12px] text-[12px]">
+                <p className="font-medium tracking-[1px] text-left uppercase text-white">
                   Menu
                 </p>
               </div>
@@ -165,8 +165,8 @@ const Sidebar = ({ className, isOpen = true, onToggle }: SidebarProps) => {
           </div>
 
           {/* Menu Label */}
-          <div className=" py-[12px] px-[12px]">
-            <p className="text-xs font-medium leading-xs tracking-[1px] text-left uppercase text-white text-[10px]">
+          <div className=" py-[12px] px-[12px] text-[12px]">
+            <p className="font-medium tracking-[1px] text-left uppercase text-white">
               Menu
             </p>
           </div>

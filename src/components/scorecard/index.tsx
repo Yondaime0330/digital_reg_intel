@@ -412,7 +412,7 @@ export default function Scorecard() {
             </div>
             <Link
               href="/scorecard/assessment"
-              className="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-[#ffffff] text-xs md:text-sm font-medium px-4 py-2.5 rounded-lg transition-colors duration-200 whitespace-nowrap"
+              className="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-[#FFFFFF] text-xs md:text-sm font-medium px-4 py-2.5 rounded-lg transition-colors duration-200 whitespace-nowrap"
             >
               <Image src="/images/play.svg" alt="Run assessment" width={16} height={16} />
               Run Readiness Scorecard

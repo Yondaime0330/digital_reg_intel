@@ -59,21 +59,21 @@ const SidebarMenu = () => {
     },
     {
       id: 'regintelx',
-      label: 'RegIntelX',
+      label: 'DigitalReg GPT',
       iconName: 'sparkles',
       href: '/regintelx',
       active: pathname === '/regintelx'
     },
     {
       id: 'scorecard',
-      label: 'Scorecard',
+      label: 'DigitalReg Scorecard',
       iconName: 'puzzle',
       href: '/scorecard',
       active: pathname === '/scorecard'
     },
     {
       id: 'regmonitor',
-      label: 'My RegMonitor',
+      label: 'DigitalReg Monitor',
       iconName: 'pr',
       href: '/regmonitor',
       active: pathname === '/regmonitor'
@@ -118,7 +118,7 @@ const SidebarMenu = () => {
               )}
             >
               {IconComponent && IconComponent(iconClassName)}
-              <span className="text-xs font-medium leading-sm text-left text-white ml-2">
+              <span className="text-[11px] font-medium leading-sm text-left text-white ml-2">
                 {item.label}
               </span>
             </Link>

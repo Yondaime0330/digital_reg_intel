@@ -110,7 +110,7 @@ export default function FAQSection() {
                     <div className="flex flex-col gap-[8px] sm:gap-[10px] lg:gap-[12px] w-full border-[2px] border-solid border-[linear-gradient(90deg,#295fd8_0%,#3fb1ea_100%)] rounded-[16px] bg-[#f3f7fb] p-[8px] sm:p-[10px] lg:p-[12px]">
                       <button
                         onClick={() => toggleExpanded(faq.id)}
-                        className="flex gap-[12px] sm:gap-[15px] lg:gap-[18px] items-center w-auto"
+                        className="flex gap-[12px] sm:gap-[15px] lg:gap-[18px] items-center w-auto justify-between"
                       >
                         <span className="text-[16px] sm:text-[18px] md:text-[20px] lg:text-[22px] xl:text-[24px] font-clash font-medium leading-[20px] sm:leading-[22px] md:leading-[24px] lg:leading-[26px] xl:leading-[30px] text-left text-white">
                           {faq.question}
@@ -161,7 +161,7 @@ export default function FAQSection() {
                     <div className="flex flex-col gap-[8px] sm:gap-[10px] lg:gap-[12px] w-full border-[2px] border-solid border-[linear-gradient(90deg,#295fd8_0%,#3fb1ea_100%)] rounded-[16px] bg-[#f3f7fb] p-[8px] sm:p-[10px] lg:p-[12px]">
                       <button
                         onClick={() => toggleExpanded(faq.id)}
-                        className="flex gap-[12px] sm:gap-[15px] lg:gap-[18px] items-center w-auto"
+                        className="flex gap-[12px] sm:gap-[15px] lg:gap-[18px] items-center w-auto justify-between"
                       >
                         <span className="text-[16px] sm:text-[18px] md:text-[20px] lg:text-[22px] xl:text-[24px] font-clash font-medium leading-[20px] sm:leading-[22px] md:leading-[24px] lg:leading-[26px] xl:leading-[30px] text-left text-white">
                           {faq.question}

@@ -397,7 +397,7 @@ export default function Subscription() {
                   {cancellationMessage || 'No active subscription found.'}
                 </p>
                 <button
-                  className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200"
+                  className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-[#FFFFFF] px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200"
                   onClick={() => handleUpgrade(selectedPlanId)}
                 >
                   <CreditCard className="w-4 h-4" />

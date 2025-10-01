@@ -502,7 +502,7 @@ export default function Report({ data, companyName }: ReportProps) {
               <div className="flex justify-end items-end">
                 <button
                   onClick={DownloadReport}
-                  className="cursor-pointer flex items-center space-x-2 px-3 py-2 bg-[#2A5BD7] text-[#ffffff] rounded-[50px] hover:bg-[#1e47a7] transition"
+                  className="cursor-pointer flex items-center space-x-2 px-3 py-2 bg-[#2A5BD7] text-white rounded-[50px] hover:bg-[#1e47a7] transition"
                 >
                   <DownloadIcon size={16} />
                   <span>Download</span>

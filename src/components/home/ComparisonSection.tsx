@@ -86,7 +86,7 @@ export default function ComparisonSection() {
         <div className="w-full max-w-[1440px] mx-auto px-2 sm:px-4 md:px-6 lg:px-8 relative">
           <div className="flex flex-col items-center gap-[30px] sm:gap-[40px] md:gap-[50px] py-[60px] sm:py-[80px] md:py-[100px]">
             {/* Section Title */}
-            <h2 className="text-[20px] xs:text-[24px] sm:text-[32px] md:text-[40px] lg:text-[48px] xl:text-[56px] leading-[24px] xs:leading-[28px] sm:leading-[40px] md:leading-[48px] lg:leading-[56px] xl:leading-[64px] text-center text-[#ffffff] w-[90%] xs:w-[80%] sm:w-[70%] md:w-[64%]">
+            <h2 className="text-[20px] xs:text-[24px] sm:text-[32px] md:text-[40px] lg:text-[48px] xl:text-[56px] leading-[24px] xs:leading-[28px] sm:leading-[40px] md:leading-[48px] lg:leading-[56px] xl:leading-[64px] text-center text-white w-[90%] xs:w-[80%] sm:w-[70%] md:w-[64%]">
               Stop Overpaying for Regulatory Intelligence
             </h2>
 
@@ -97,7 +97,7 @@ export default function ComparisonSection() {
                 <div className="flex flex-col">
                   {/* Header */}
                   <div className="flex items-center justify-start w-full h-[50px] sm:h-[55px] md:h-[60px] px-[8px] xs:px-[12px] sm:px-[16px] border border-solid border-[#333333]  bg-[transparent] rounded-tl-[16px] border-t-[transparent] border-l-[transparent] border-r-[transparent]">
-                    <h3 className="text-[12px] xs:text-[14px] sm:text-[16px] md:text-[18px] lg:text-[20px] font-clash font-semibold leading-[14px] xs:leading-[16px] sm:leading-[18px] md:leading-[20px] lg:leading-[22px] xl:leading-[24px] text-left text-[#ffffff]">
+                    <h3 className="text-[12px] xs:text-[14px] sm:text-[16px] md:text-[18px] lg:text-[20px] font-clash font-semibold leading-[14px] xs:leading-[16px] sm:leading-[18px] md:leading-[20px] lg:leading-[22px] xl:leading-[24px] text-left text-white">
                       Feature
                     </h3>
                   </div>
@@ -150,7 +150,7 @@ export default function ComparisonSection() {
                 <div className="flex flex-col border border-solid border-[#333333] rounded-[16px]">
                   {/* Header */}
                   <div className="flex items-center justify-center w-full h-[50px] sm:h-[55px] md:h-[60px] px-[8px] xs:px-[12px] sm:px-[16px] border-b border-solid border-[#333333] rounded-t-[16px]">
-                    <h3 className="text-[12px] xs:text-[14px] sm:text-[16px] md:text-[18px] lg:text-[20px] font-clash font-semibold leading-[14px] xs:leading-[16px] sm:leading-[18px] md:leading-[20px] lg:leading-[22px] xl:leading-[24px] text-center text-[#ffffff]">
+                    <h3 className="text-[12px] xs:text-[14px] sm:text-[16px] md:text-[18px] lg:text-[20px] font-clash font-semibold leading-[14px] xs:leading-[16px] sm:leading-[18px] md:leading-[20px] lg:leading-[22px] xl:leading-[24px] text-center text-white">
                       Law Firms
                     </h3>
                   </div>
@@ -179,7 +179,7 @@ export default function ComparisonSection() {
                 <div className="flex flex-col border border-solid border-[#333333] rounded-[16px]">
                   {/* Header */}
                   <div className="flex items-center justify-center w-full h-[50px] sm:h-[55px] md:h-[60px] px-[8px] xs:px-[12px] sm:px-[16px] border-b border-solid border-[#333333] rounded-t-[16px]">
-                    <h3 className="text-[12px] xs:text-[14px] sm:text-[16px] md:text-[18px] lg:text-[20px] font-clash font-semibold leading-[14px] xs:leading-[16px] sm:leading-[18px] md:leading-[20px] lg:leading-[22px] xl:leading-[24px] text-center text-[#ffffff]">
+                    <h3 className="text-[12px] xs:text-[14px] sm:text-[16px] md:text-[18px] lg:text-[20px] font-clash font-semibold leading-[14px] xs:leading-[16px] sm:leading-[18px] md:leading-[20px] lg:leading-[22px] xl:leading-[24px] text-center text-white">
                       DIY Research
                     </h3>
                   </div>

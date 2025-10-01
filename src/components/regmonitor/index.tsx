@@ -670,8 +670,8 @@ export default function Regmonitor() {
                         <Button
                           className={`w-full sm:w-auto rounded-lg text-sm ${
                             item.selected
-                              ? 'bg-red-600 hover:bg-red-700 text-white'
-                              : 'bg-[#2A5BD7] hover:bg-blue-700 text-white'
+                              ? 'bg-red-600 hover:bg-red-700 text-[#FFFFFF]'
+                              : 'bg-[#2A5BD7] hover:bg-blue-700 text-[#FFFFFF]'
                           }`}
                           disabled={addingToScorecard === item.id}
                           onClick={() => handleAddToScorecard(item)}

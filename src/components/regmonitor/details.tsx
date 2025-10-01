@@ -361,8 +361,8 @@ export default function Details() {
                   <Button
                     className={`flex-1 sm:flex-none ${
                       data?.selected
-                        ? 'bg-red-600 hover:bg-red-700 text-white'
-                        : 'bg-blue-600 hover:bg-blue-700 text-white'
+                        ? 'bg-red-600 hover:bg-red-700 text-[#FFFFFF]'
+                        : 'bg-blue-600 hover:bg-blue-700 text-[#FFFFFF]'
                     }`}
                     onClick={handleAddToScorecard}
                   >

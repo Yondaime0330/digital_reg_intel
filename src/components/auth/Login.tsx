@@ -212,7 +212,7 @@ export default function Login() {
                 />
               </Link>
             </div>
-            <div className="flex flex-col max-w-2xl text-[#ffffff] gap-[48px]">
+            <div className="flex flex-col max-w-2xl text-white gap-[48px]">
               <div className="flex flex-col gap-[8px]">
                 <h1 className="text-3xl sm:text-4xl md:text-[40px] leading-tight font-bold">
                   Regulatory Intelligence for
@@ -347,7 +347,7 @@ export default function Login() {
               {/* Primary Sign In button */}
               <button
                 type="submit"
-                className="w-full h-11 rounded-full bg-[#2B58D8] text-[#ffffff] font-medium transition-colors hover:bg-[#1f46b5] disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full h-11 rounded-full bg-[#2B58D8] text-white font-medium transition-colors hover:bg-[#1f46b5] disabled:opacity-50 disabled:cursor-not-allowed"
                 disabled={isLoading}
               >
                 {isLoading ? (
