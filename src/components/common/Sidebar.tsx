@@ -125,7 +125,7 @@ const Sidebar = ({ className, isOpen = true, onToggle }: SidebarProps) => {
       {/* Sidebar */}
       <aside
         className={twMerge(
-          'hidden lg:flex lg:fixed top-0 left-0 z-40 flex-col justify-between w-[200px] flex-none rounded-[16px] bg-secondary border-r border-sidebar-border transition-transform duration-300 ease-in-out',
+          'hidden lg:flex lg:fixed top-0 left-0 z-40 flex-col justify-between w-[250px] flex-none rounded-[16px] bg-secondary border-r border-sidebar-border transition-transform duration-300 ease-in-out',
           menuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0',
           'lg:mt-[14px] lg:ml-[14px]',
           className

@@ -288,7 +288,7 @@ export default function HeroSection() {
             {/* Left: Headline & CTA */}
             <div className="w-full flex flex-col lg:flex-row justify-between items-start lg:items-start gap-6 lg:gap-8">
               <div className="w-full lg:w-[70%]">
-                <h1 className="leading-[0.95] tracking-[-0.02em] text-3xl sm:text-5xl font-extrabold text-white">
+                <h1 className="leading-[0.95] tracking-[-0.02em] text-3xl sm:text-5xl font-medium text-white">
                   {/* Make Regulatory
                   <br className="hidden sm:block" />
                   Insight Your Unfair
@@ -374,12 +374,12 @@ export default function HeroSection() {
         <img
           src="/images/home/play.png"
           alt="Computer"
-          className="absolute w-[50%] h-auto right-[10%] bottom-0 z-[99]"
+          className="absolute w-[50%] lg:w-[47%] h-auto right-[10%] bottom-0 z-[99]"
         />
         <img
           src="/images/home/computer.png"
           alt="Computer"
-          className="absolute w-[50%] h-auto right-[10%] bottom-0"
+          className="absolute w-[50%] lg:w-[47%]  h-auto right-[10%] bottom-0"
         />
       </div>
     </section>

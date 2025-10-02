@@ -12,7 +12,7 @@ export default function Layout({
             <Suspense>
                 <main className="w-full min-h-screen bg-third">
                     <Sidebar />
-                    <div className="lg:ml-[214px] transition-all duration-300">
+                    <div className="lg:ml-[264px] transition-all duration-300">
                         {children}
                     </div>
                 </main>
