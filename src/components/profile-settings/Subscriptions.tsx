@@ -178,6 +178,7 @@ export default function Subscription() {
 
         if (data.subscription) {
           setSubscriptionData(data.subscription);
+          console.log('Received invoices:', data.invoices);
           setInvoices(data.invoices || []);
         } else {
           toast.error('No subscription found');
@@ -373,7 +374,7 @@ export default function Subscription() {
                 {/* Action Buttons */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <button
-                    className="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-[#fffff] px-4 py-2.5 rounded-xl text-sm font-medium transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                    className="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-[#FFFFFF] px-4 py-2.5 rounded-xl text-sm font-medium transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
                     onClick={() => handleUpgrade(selectedPlanId)}
                   >
                     <CreditCard className="w-4 h-4" />
@@ -456,7 +457,23 @@ export default function Subscription() {
                         {/* View Invoice Button - White rounded button with gray border */}
                         {invoice.hosted_invoice_url && (
                           <button
-                            onClick={() => window.open(invoice.hosted_invoice_url, '_blank')}
+                            onClick={() => {
+                              console.log('Invoice URL:', invoice.hosted_invoice_url);
+                              if (invoice.hosted_invoice_url) {
+                                try {
+                                  const newWindow = window.open(invoice.hosted_invoice_url, '_blank', 'noopener,noreferrer');
+                                  if (!newWindow) {
+                                    // Fallback if popup is blocked
+                                    window.location.href = invoice.hosted_invoice_url;
+                                  }
+                                } catch (error) {
+                                  console.error('Error opening invoice:', error);
+                                  toast.error('Unable to open invoice. Please try again.');
+                                }
+                              } else {
+                                toast.error('Invoice URL not available');
+                              }
+                            }}
                             className="inline-flex items-center gap-1 px-3 py-1.5 border border-gray-300 bg-secondary text-muted hover:bg-gray-50 rounded-lg text-xs font-medium transition-colors duration-200"
                           >
                             <ExternalLink className="w-3 h-3" />
