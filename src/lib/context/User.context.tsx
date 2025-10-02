@@ -60,19 +60,22 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   useEffect(() => {
     const initializeAuth = async () => {
       try {
-        const storedToken = localStorage.getItem('access_token');
-        const storedUser = localStorage.getItem('user');
+        // Only access localStorage on the client side
+        if (typeof window !== 'undefined') {
+          const storedToken = localStorage.getItem('access_token');
+          const storedUser = localStorage.getItem('user');
 
-        if (storedToken && storedUser) {
-          const parsedUser = JSON.parse(storedUser);
-          setUser(parsedUser);
-          setUserProfile(parsedUser);
-          setSession({
-            access_token: storedToken,
-            refresh_token: localStorage.getItem('refresh_token') || '',
-          });
-        } else {
-          await clearAuthState();
+          if (storedToken && storedUser) {
+            const parsedUser = JSON.parse(storedUser);
+            setUser(parsedUser);
+            setUserProfile(parsedUser);
+            setSession({
+              access_token: storedToken,
+              refresh_token: localStorage.getItem('refresh_token') || '',
+            });
+          } else {
+            await clearAuthState();
+          }
         }
       } catch (error) {
         console.error('Error initializing auth:', error);
@@ -90,10 +93,12 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     setUserProfile(null);
     setSession(null);
 
-    // Clear localStorage
-    localStorage.removeItem('access_token');
-    localStorage.removeItem('refresh_token');
-    localStorage.removeItem('user');
+    // Clear localStorage only on client side
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('access_token');
+      localStorage.removeItem('refresh_token');
+      localStorage.removeItem('user');
+    }
   };
 
   const login = useCallback(async (email: string, password: string) => {
@@ -113,10 +118,12 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         };
       }
 
-      // Store tokens and user data
-      localStorage.setItem('access_token', data.session.access_token);
-      localStorage.setItem('refresh_token', data.session.refresh_token);
-      localStorage.setItem('user', JSON.stringify(data.user));
+      // Store tokens and user data only on client side
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('access_token', data.session.access_token);
+        localStorage.setItem('refresh_token', data.session.refresh_token);
+        localStorage.setItem('user', JSON.stringify(data.user));
+      }
 
       setUser(data.user);
       setUserProfile(data.user);
@@ -142,6 +149,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const refreshSession = useCallback(async () => {
     try {
+      // Only access localStorage on client side
+      if (typeof window === 'undefined') return;
+      
       const refreshToken = localStorage.getItem('refresh_token');
       if (!refreshToken) {
         await clearAuthState();
@@ -163,6 +173,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   }, []);
 
   const checkAuth = useCallback(async (): Promise<boolean> => {
+    // Only access localStorage on client side
+    if (typeof window === 'undefined') return false;
+    
     const token = localStorage.getItem('access_token');
     const storedUser = localStorage.getItem('user');
 

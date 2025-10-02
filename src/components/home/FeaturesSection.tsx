@@ -18,6 +18,12 @@ export default function FeaturesSection() {
   const [selectedTab, setSelectedTab] = useState<string>('regmonitor');
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  // Prevent hydration mismatch
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const tabs: TabContent[] = [
     {
@@ -68,7 +74,7 @@ export default function FeaturesSection() {
 
   // Auto-rotate tabs every 30 seconds when not paused
   useEffect(() => {
-    if (isPaused) return;
+    if (!mounted || isPaused) return;
 
     const interval = setInterval(() => {
       setIsTransitioning(true);
@@ -83,7 +89,7 @@ export default function FeaturesSection() {
     }, 30000);
 
     return () => clearInterval(interval);
-  }, [tabs, isPaused]);
+  }, [tabs, isPaused, mounted]);
 
   const handleTabClick = (tabId: string): void => {
     setIsPaused(true); // Pause auto-rotation when user manually selects

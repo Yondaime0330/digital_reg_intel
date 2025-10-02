@@ -118,7 +118,7 @@ const SidebarMenu = () => {
               )}
             >
               {IconComponent && IconComponent(iconClassName)}
-              <span className="text-[11px] font-medium leading-sm text-left text-white ml-2">
+              <span className="text-[13px] font-medium leading-sm text-left text-white ml-2">
                 {item.label}
               </span>
             </Link>

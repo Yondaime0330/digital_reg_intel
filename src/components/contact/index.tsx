@@ -144,13 +144,13 @@ export default function Contact() {
   };
 
   return (
-    <section className="w-full flex flex-col  px-6 md:px-8 lg:px-4 gap-[16px] max-w-[1080px] mx-auto  py-[70px] lg:py-[20px]">
+    <section className="w-full flex flex-col  px-6 md:px-8 lg:px-4 gap-[16px] max-w-[1080px] mx-auto  py-[70px] lg:py-[3%]">
       {/* Page Title */}
       <div className="flex flex-col gap-[4px]">
-        <h1 className="font-semibold text-left text-white text-[20px] sm:text-[24px] lg:text-[28px] leading-[1.2]">
+        <h1 className="leading-[0.95] tracking-[-0.02em] text-2xl sm:text-3xl md:text-4xl  font-extrabold text-white">
           Contact Support
         </h1>
-        <p className="text-gray-400 text-[13px] sm:text-[14px] leading-[1.6] max-w-[720px]">
+        <p className="text-gray-400 text-[16px]">
           Have questions or need assistance? Our team is here to help
         </p>
       </div>
@@ -158,8 +158,8 @@ export default function Contact() {
       <div className="w-full flex flex-col md:flex-row gap-[24px]">
         <div className="w-full md:basis-3/5 flex flex-col rounded-[12px] bg-secondary border border-[#D4D4D466] px-[16px] py-[16px] md:px-[20px] md:py-[20px] gap-[16px] shadow-sm">
           <div className="flex flex-col">
-            <h2 className="text-[16px] font-bold">Contact Us</h2>
-            <p className="text-[12px] text-muted-light">
+            <h2 className="text-[20px] font-bold">Contact Us</h2>
+            <p className="text-[16px] text-muted-light">
               Send us a message and we'll get back to you as soon as possible.
             </p>
           </div>
@@ -170,7 +170,7 @@ export default function Contact() {
             aria-label="Contact form"
           >
             <div className="flex flex-col gap-[4px]">
-              <label htmlFor="fullName" className="text-[#999999] text-[10px]">
+              <label htmlFor="fullName" className="text-[#999999] text-[14px]">
                 Full name*
               </label>
               <Input
@@ -181,13 +181,13 @@ export default function Contact() {
                 required
                 aria-required="true"
                 autoComplete="name"
-                className="border border-[#D4D4D4] w-full rounded-[8px] text-[#333333] placeholder:text-[#999999] outline-none px-[16px] py-[10px] text-[12px]"
+                className="border border-[#D4D4D4] w-full rounded-[8px] text-[#333333] placeholder:text-[#999999] outline-none px-[16px] py-[10px] text-[16px]"
                 onChange={handleChange}
               />
               {errors.fullName && <p className="text-red-600 text-sm mt-1">{errors.fullName}</p>}
             </div>
             <div className="flex flex-col gap-[4px]">
-              <label htmlFor="email" className="text-[#999999] text-[10px]">
+              <label htmlFor="email" className="text-[#999999] text-[14px]">
                 Email Address*
               </label>
               <Input
@@ -199,14 +199,14 @@ export default function Contact() {
                 readOnly
                 aria-required="true"
                 autoComplete="email"
-                className="border border-[#D4D4D4] w-full rounded-[8px] text-[#333333] placeholder:text-[#999999] outline-none px-[16px] py-[10px] text-[12px]"
+                className="border border-[#D4D4D4] w-full rounded-[8px] text-[#333333] placeholder:text-[#999999] outline-none px-[16px] py-[10px] text-[16px]"
                 onChange={handleChange}
               />
               {errors.email && <p className="text-red-600 text-sm mt-1">{errors.email}</p>}
             </div>
 
             <div className="flex flex-col gap-[4px]">
-              <label htmlFor="category" className="text-[#999999] text-[10px]">
+              <label htmlFor="category" className="text-[#999999] text-[14px]">
                 Category*
               </label>
               <select
@@ -214,7 +214,7 @@ export default function Contact() {
                 name="category"
                 required
                 aria-required="true"
-                className="w-full border border-[#D4D4D4] rounded-[8px] text-[#333333] outline-none px-[16px] py-[10px] text-[12px] bg-white"
+                className="w-full border border-[#D4D4D4] rounded-[8px] text-[#333333] outline-none px-[16px] py-[10px] text-[16px] bg-white"
                 value={form.category}
                 onChange={handleChange}
               >
@@ -232,7 +232,7 @@ export default function Contact() {
             </div>
 
             <div className="flex flex-col gap-[4px]">
-              <label htmlFor="message" className="text-[#999999] text-[10px]">
+              <label htmlFor="message" className="text-[#999999] text-[14px]">
                 Message*
               </label>
               <textarea
@@ -243,7 +243,7 @@ export default function Contact() {
                 required
                 aria-required="true"
                 rows={5}
-                className="border border-[#D4D4D4] w-full rounded-[8px] text-[#333333] placeholder:text-[#999999] outline-none px-[16px] py-[10px] text-[12px] resize-y min-h-[120px]"
+                className="border border-[#D4D4D4] w-full rounded-[8px] text-[#333333] placeholder:text-[#999999] outline-none px-[16px] py-[10px] text-[16px] resize-y min-h-[120px]"
                 onChange={handleChange}
               />
               {errors.message && <p className="text-red-600 text-sm mt-1">{errors.message}</p>}
@@ -252,7 +252,7 @@ export default function Contact() {
             <Button
               type="submit"
               disabled={status === 'loading' || !isFormValid()}
-              className="w-full self-stretch md:self-start px-5 py-2 text-[12px]"
+              className="w-full self-stretch md:self-start px-5 py-3 text-[16px]"
             >
               {status === 'loading' ? 'Sending...' : 'Send Message'}
             </Button>
@@ -272,13 +272,13 @@ export default function Contact() {
         <div className="w-full md:basis-2/5 flex flex-col gap-[24px]">
           <div className="w-full flex flex-col gap-[16px] rounded-[12px] bg-secondary  border border-[#D4D4D466] px-[16px] py-[16px] md:px-[20px] md:py-[20px] shadow-sm">
             <div className="flex flex-col">
-              <h2 className="text-[16px] font-bold">Contact Information</h2>
-              <p className="text-[12px] text-muted-light">
+              <h2 className="text-[20px] font-bold">Contact Information</h2>
+              <p className="text-[16px] text-muted-light">
                 Send us a message and we'll get back to you as soon as possible.
               </p>
             </div>
             <div className="flex flex-col gap-[4px]">
-              <span className="text-[12px]">Email Support:</span>
+              <span className="text-[16px]">Email Support:</span>
               <Link
                 href={'mailto:support@digitalregintel.com'}
                 target="_blank"
@@ -291,7 +291,7 @@ export default function Contact() {
           </div>
           <div className="w-full flex flex-col rounded-[12px] bg-secondary  border border-[#D4D4D466] px-[16px] py-[16px] md:px-[20px] md:py-[20px] gap-[16px] shadow-sm overflow-x-auto">
             <div className="flex flex-col">
-              <h2 className="text-[16px] font-bold text-white">Frequently Asked Questions</h2>
+              <h2 className="text-[20px] font-bold text-white">Frequently Asked Questions</h2>
             </div>
 
             <div className="flex" role="tablist" aria-label="FAQ categories">
@@ -304,11 +304,10 @@ export default function Contact() {
                 id="tab-account"
                 aria-selected={selectedTab === 'Account'}
                 aria-controls="panel-account"
-                className={`px-4 py-2 cursor-pointer text-[10px] gap-[5px] border-[1px] border-[#E3EAF0] font-normal transition-all rounded-tr-[0px] rounded-br-[0px] hover:bg-secondary hover:text-black ${
-                  selectedTab === 'Account'
+                className={`px-4 py-2 cursor-pointer text-[13px] gap-[5px] border-[1px] border-[#E3EAF0] font-normal transition-all rounded-tr-[0px] rounded-br-[0px] hover:bg-secondary hover:text-black ${selectedTab === 'Account'
                     ? 'bg-secondary text-black'
                     : 'bg-[#f3f7fb] text-[#8494A4]'
-                }`}
+                  }`}
               >
                 Account
               </Button>
@@ -321,11 +320,10 @@ export default function Contact() {
                 id="tab-billing"
                 aria-selected={selectedTab === 'Billing & Payments'}
                 aria-controls="panel-billing"
-                className={`px-4 py-2 cursor-pointer text-[10px] gap-[5px] border-[1px] border-[#E3EAF0] font-normal transition-all rounded-[0px] hover:bg-secondary hover:text-black ${
-                  selectedTab === 'Billing & Payments'
+                className={`px-4 py-2 cursor-pointer text-[13px] gap-[5px] border-[1px] border-[#E3EAF0] font-normal transition-all rounded-[0px] hover:bg-secondary hover:text-black ${selectedTab === 'Billing & Payments'
                     ? 'bg-secondary text-black'
                     : 'bg-[#f3f7fb] text-[#8494A4]'
-                }`}
+                  }`}
               >
                 Billing & Payments
               </Button>
@@ -338,11 +336,10 @@ export default function Contact() {
                 id="tab-using"
                 aria-selected={selectedTab === 'Using DigitalRegIntel'}
                 aria-controls="panel-using"
-                className={`px-4 py-2 cursor-pointer text-[10px] gap-[5px] border-[1px] border-[#E3EAF0] font-normal transition-all rounded-tl-[0px] rounded-bl-[0px] hover:bg-secondary hover:text-black ${
-                  selectedTab === 'Using DigitalRegIntel'
+                className={`px-4 py-2 cursor-pointer text-[13px] gap-[5px] border-[1px] border-[#E3EAF0] font-normal transition-all rounded-tl-[0px] rounded-bl-[0px] hover:bg-secondary hover:text-black ${selectedTab === 'Using DigitalRegIntel'
                     ? 'bg-secondary text-black'
                     : 'bg-[#f3f7fb] text-[#8494A4]'
-                }`}
+                  }`}
               >
                 Using DigitalRegIntel
               </Button>
@@ -375,7 +372,7 @@ export default function Contact() {
                     aria-controls={`faq-panel-${index}`}
                     id={`faq-trigger-${index}`}
                   >
-                    <span className="text-[12px] text-white">{faq.question}</span>
+                    <span className="text-[16px] text-white">{faq.question}</span>
                     <span className="text-[15px] text-white" aria-hidden>
                       {openIndexes.includes(index) ? '−' : '+'}
                     </span>
@@ -383,7 +380,7 @@ export default function Contact() {
                   {openIndexes.includes(index) && (
                     <p
                       id={`faq-panel-${index}`}
-                      className="mt-2 text-[12px] text-muted whitespace-pre-line"
+                      className="mt-2 text-[16px] text-muted whitespace-pre-line"
                       role="region"
                       aria-labelledby={`faq-trigger-${index}`}
                     >

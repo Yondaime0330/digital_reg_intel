@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
 
 interface FAQItem {
@@ -10,7 +10,14 @@ interface FAQItem {
 }
 
 export default function FAQSection() {
-  const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set(['faq-1']));
+  const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set());
+  const [mounted, setMounted] = useState<boolean>(false);
+
+  // Initialize expanded items after mount to prevent hydration mismatch
+  useEffect(() => {
+    setExpandedItems(new Set(['faq-1']));
+    setMounted(true);
+  }, []);
 
   const faqData: FAQItem[] = [
     {

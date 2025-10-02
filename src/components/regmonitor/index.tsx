@@ -359,20 +359,20 @@ export default function Regmonitor() {
   };
 
   return (
-    <section className="w-full flex flex-col px-6 gap-[24px] max-w-[1080px] mx-auto  py-[70px] lg:py-[20px]">
+    <section className="w-full flex flex-col  px-6 md:px-8 lg:px-4 gap-[16px] max-w-[1080px] mx-auto  py-[70px] lg:py-[3%]">
       {/* Page Title */}
       <div className="flex flex-wrap justify-between items-center gap-[10px] sm:gap-[5px]">
         <div className="flex flex-col gap-[4px] min-w-0">
-          <h1 className="text-xl font-semibold text-[20px] sm:text-[22px] md:text-[24px] text-left text-white truncate">
+          <h1 className="leading-[0.95] tracking-[-0.02em] text-2xl sm:text-3xl md:text-4xl font-extrabold text-white">
             My RegMonitor
           </h1>
-          <p className="text-muted text-[12px] sm:text-[14px]">
+          <p className="text-muted text-[14px]">
             Manage your Regmonitor at any time.{' '}
           </p>
         </div>
         <div className="flex gap-[8px] w-full sm:w-auto">
           <Button
-            className={`flex-1 sm:flex-none px-4 py-2 cursor-pointer text-[10px] gap-[5px] border-[1px] border-[#E3EAF0] font-normal transition-all hover:bg-white text-black bg-secondary`}
+            className={`flex-1 sm:flex-none px-4 py-3 cursor-pointer text-[14px] gap-[5px] border-[1px] border-[#E3EAF0] font-normal transition-all hover:bg-white text-black bg-secondary`}
             leftImage={{
               src: '/images/scorecard/search_book.svg',
               width: 10,
@@ -384,7 +384,7 @@ export default function Regmonitor() {
             Filters
           </Button>
           <Button
-            className={`flex-1 sm:flex-none px-4 py-2 cursor-pointer text-[10px] gap-[5px] border-[1px] border-[#E3EAF0] font-normal transition-all hover:bg-white text-black bg-secondary`}
+            className={`flex-1 sm:flex-none px-4 py-3 cursor-pointer text-[14px] gap-[5px] border-[1px] border-[#E3EAF0] font-normal transition-all hover:bg-white text-black bg-secondary`}
             leftImage={{
               src: '/images/scorecard/search_book.svg',
               width: 10,
@@ -403,9 +403,9 @@ export default function Regmonitor() {
         <div className="flex flex-wrap items-end gap-[8px] sm:gap-[5px] px-[12px] sm:px-[16px] py-[12px] sm:py-[16px] w-full bg-white rounded-[12px]  border border-[#D4D4D466] ">
           {Object.entries(filterOptions).map(([label, options], idx) => (
             <div key={idx} className="relative text-xs text-gray-600 min-w-[148px] flex-shrink-0">
-              <label className="mb-1 block font-medium text-gray-700 text-sm">{label}</label>
+              <label className="mb-1 block font-medium text-gray-700 text-[14px]">{label}</label>
               <div
-                className="w-full relative appearance-none cursor-pointer border rounded-[50px] text-white bg-white text-[10px] px-[12px] py-[6px]"
+                className="w-full relative appearance-none cursor-pointer border rounded-[50px] text-white bg-white text-[16px] px-[12px] py-[6px]"
                 onClick={() => setOpenDropdown(openDropdown === label ? null : label)}
               >
                 <span className="text-sm text-gray-700">
@@ -432,34 +432,34 @@ export default function Regmonitor() {
                 <div className="absolute z-10 mt-1 w-[calc(100vw-3rem)] sm:w-full max-w-[320px] border border-gray-300 rounded shadow bg-white max-h-40 overflow-y-auto p-2">
                   {['Jurisdiction', 'Domain', 'Agency', 'Urgency'].includes(label)
                     ? options.map((option) => (
-                        <label
-                          key={option}
-                          className="flex items-start gap-2 mb-1 text-sm text-gray-700"
-                        >
-                          <input
-                            type="checkbox"
-                            checked={selectedFilters[label]?.includes(option) || false}
-                            onChange={() => handleCheckboxChange(label, option)}
-                            className="accent-blue-500 w-4 h-4 mt-[2px] flex-shrink-0"
-                          />
-                          <span className="leading-snug break-words">{option}</span>
-                        </label>
-                      ))
+                      <label
+                        key={option}
+                        className="flex items-start gap-2 mb-1 text-sm text-gray-700"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={selectedFilters[label]?.includes(option) || false}
+                          onChange={() => handleCheckboxChange(label, option)}
+                          className="accent-blue-500 w-4 h-4 mt-[2px] flex-shrink-0 text-[16px]"
+                        />
+                        <span className="leading-snug break-words text-[15px]">{option}</span>
+                      </label>
+                    ))
                     : options.map((option) => (
-                        <div
-                          key={option}
-                          className="mb-1 px-2 py-1 rounded hover:bg-gray-100 cursor-pointer text-sm text-gray-700"
-                          onClick={() => handleSingleSelect(label, option)}
-                        >
-                          {option}
-                        </div>
-                      ))}
+                      <div
+                        key={option}
+                        className="mb-1 px-2 py-1 rounded hover:bg-gray-100 cursor-pointer text-[15px] text-gray-700"
+                        onClick={() => handleSingleSelect(label, option)}
+                      >
+                        {option}
+                      </div>
+                    ))}
                 </div>
               )}
             </div>
           ))}
           <Button
-            className="cursor-pointer border-[D4D4D466] rounded-[50px] text-white bg-white text-[10px] px-[12px] py-[6px] bg-gray-100 hover:bg-white"
+            className="cursor-pointer border-[D4D4D466] rounded-[50px] text-white bg-white text-[14px] px-[12px] py-[6px] bg-gray-100 hover:bg-white"
             onClick={resetFilters}
           >
             Reset Filter
@@ -491,13 +491,13 @@ export default function Regmonitor() {
       ) : (
         <div className="flex flex-col gap-[16px]">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
-            <p className="text-muted text-[12px] sm:text-[14px]">
+            <p className="text-muted text-[14px]">
               Showing {startIndex + 1}-{Math.min(endIndex, totalCount)} of{' '}
               {totalCount.toLocaleString()} assessments
               {filterCounts && ` (Total in database: ${filterCounts.totalRegulations})`}
             </p>
             <div className="flex items-center gap-2">
-              <label className="text-muted text-[12px] sm:text-[14px]">Items per page:</label>
+              <label className="text-muted text-[14px]">Items per page:</label>
               <select
                 value={itemsPerPage}
                 onChange={(e) => handleItemsPerPageChange(Number(e.target.value))}
@@ -531,36 +531,33 @@ export default function Regmonitor() {
                   <div className="flex flex-col items-start gap-[8px]">
                     <div className="w-full flex flex-col sm:flex-row gap-2 sm:gap-0 justify-between items-start sm:items-end">
                       <div
-                        className={`flex items-center gap-[5px] px-[8px] py-[4px] rounded-[24px] ${
-                          item.matter === 'HIGH'
+                        className={`flex items-center gap-[5px] px-[8px] py-[4px] rounded-[24px] ${item.matter === 'HIGH'
                             ? 'bg-red-300'
                             : item.matter === 'LOW'
                               ? 'bg-green-300'
                               : 'bg-yellow-100'
-                        }`}
+                          }`}
                       >
                         <span
-                          className={`w-[5px] h-[5px] rounded-full ${
-                            item.matter === 'HIGH'
+                          className={`w-[5px] h-[5px] rounded-full ${item.matter === 'HIGH'
                               ? 'bg-red-500'
                               : item.matter === 'LOW'
                                 ? 'bg-green-500'
                                 : 'bg-yellow-500'
-                          }`}
+                            }`}
                         ></span>
                         <span
-                          className={`text-[10px] font-normal ${
-                            item.matter === 'HIGH'
+                          className={`text-[10px] font-normal ${item.matter === 'HIGH'
                               ? 'text-red-500'
                               : item.matter === 'LOW'
                                 ? 'text-green-500'
                                 : 'text-yellow-500'
-                          }`}
+                            }`}
                         >
                           {item.matter || 'N/A'}
                         </span>
                       </div>
-                      <p className="text-[12px]  text-muted flex">
+                      <p className="text-[14px]  text-muted flex">
                         <Image
                           src="/images/img_arrow_down.svg"
                           alt="arrow_down"
@@ -596,17 +593,17 @@ export default function Regmonitor() {
                         </span>
                       </p>
                     </div>
-                    <h2 className="text-[14px] sm:text-[16px] font-medium text-white">
+                    <h2 className="font-medium text-white text-[20px]">
                       {item.title}
                     </h2>
-                    <p className="text-[13px] sm:text-[14px] text-muted font-normal">
+                    <p className="text-muted font-normal text-[16px] text-justify indent-4">
                       {item.summary || 'No summary available.'}
                     </p>
                   </div>
 
                   <div className="w-full flex flex-col sm:flex-row gap-3 justify-between items-start sm:items-end">
                     <div className="flex flex-col gap-[6px] sm:gap-[4px] w-full">
-                      <span className="text-[10px] text-muted flex flex-wrap items-center gap-1">
+                      <span className="text-[14px] text-muted flex flex-wrap items-center gap-1">
                         Domain:{' '}
                         {Array.isArray(item.keywords) ? (
                           item.keywords.map((_it, idx) => (
@@ -623,7 +620,7 @@ export default function Regmonitor() {
                           </span>
                         )}
                       </span>
-                      <span className="text-[10px] text-muted">
+                      <span className="text-[14px] text-muted">
                         Jurisdiction:{' '}
                         <span className="px-[6px] py-[2px] text-center rounded-full bg-[#FF9F431A] text-orange-600">
                           {item.jurisdiction}{' '}
@@ -634,7 +631,7 @@ export default function Regmonitor() {
                           )}
                         </span>
                       </span>
-                      <span className="text-[10px] text-muted flex flex-wrap items-center gap-1">
+                      <span className="text-[14px] text-muted flex flex-wrap items-center gap-1">
                         Agency:{' '}
                         {item.agencies && item.agencies.length > 0 ? (
                           item.agencies.map((agency, idx) => (
@@ -663,16 +660,15 @@ export default function Regmonitor() {
                           }}
                           // onClick={() => handleroute(item)}
                           onClick={() => router.push('/regmonitor/details?id=' + item.id)}
-                          className="bg-white gap-[5px] text-black border-gray hover:bg-gray-100 w-full sm:w-auto bg-secondary"
+                          className="bg-white gap-[5px] text-black border-gray hover:bg-gray-100 w-full sm:w-auto bg-secondary text-[14px] rounded-[30px] py-3"
                         >
                           View
                         </Button>
                         <Button
-                          className={`w-full sm:w-auto rounded-lg text-sm ${
-                            item.selected
+                          className={`w-full sm:w-auto rounded-[30px] text-[14px] py-3 ${item.selected
                               ? 'bg-red-600 hover:bg-red-700 text-[#FFFFFF]'
                               : 'bg-[#2A5BD7] hover:bg-blue-700 text-[#FFFFFF]'
-                          }`}
+                            }`}
                           disabled={addingToScorecard === item.id}
                           onClick={() => handleAddToScorecard(item)}
                         >
@@ -700,22 +696,20 @@ export default function Regmonitor() {
                 <Button
                   onClick={() => goToPage(1)}
                   disabled={currentPage === 1}
-                  className={`px-3 py-1 text-[12px] ${
-                    currentPage === 1
+                  className={`px-3 py-1 text-[12px] ${currentPage === 1
                       ? 'bg-gray-300 cursor-not-allowed text-gray-500'
                       : 'bg-white text-black hover:bg-gray-100'
-                  }`}
+                    }`}
                 >
                   First
                 </Button>
                 <Button
                   onClick={() => goToPage(currentPage - 1)}
                   disabled={currentPage === 1}
-                  className={`px-3 py-1 text-[12px] ${
-                    currentPage === 1
+                  className={`px-3 py-1 text-[12px] ${currentPage === 1
                       ? 'bg-gray-300 cursor-not-allowed text-gray-500'
                       : 'bg-white text-black hover:bg-gray-100'
-                  }`}
+                    }`}
                 >
                   Previous
                 </Button>
@@ -737,11 +731,10 @@ export default function Regmonitor() {
                         <button
                           key={i}
                           onClick={() => goToPage(i)}
-                          className={`px-3 py-1 rounded text-[12px] ${
-                            currentPage === i
+                          className={`px-3 py-1 rounded text-[12px] ${currentPage === i
                               ? 'bg-[#2A5BD7] text-white'
                               : 'bg-white text-black hover:bg-gray-100'
-                          }`}
+                            }`}
                         >
                           {i}
                         </button>
@@ -754,22 +747,20 @@ export default function Regmonitor() {
                 <Button
                   onClick={() => goToPage(currentPage + 1)}
                   disabled={currentPage === totalPages}
-                  className={`px-3 py-1 text-[12px] ${
-                    currentPage === totalPages
+                  className={`px-3 py-1 text-[12px] ${currentPage === totalPages
                       ? 'bg-gray-300 cursor-not-allowed text-gray-500'
                       : 'bg-white text-black hover:bg-gray-100'
-                  }`}
+                    }`}
                 >
                   Next
                 </Button>
                 <Button
                   onClick={() => goToPage(totalPages)}
                   disabled={currentPage === totalPages}
-                  className={`px-3 py-1 text-[12px] ${
-                    currentPage === totalPages
+                  className={`px-3 py-1 text-[12px] ${currentPage === totalPages
                       ? 'bg-gray-300 cursor-not-allowed text-gray-500'
                       : 'bg-white text-black hover:bg-gray-100'
-                  }`}
+                    }`}
                 >
                   Last
                 </Button>

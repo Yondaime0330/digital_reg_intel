@@ -14,9 +14,9 @@ export default function ProfileSettingsPage() {
 	const [activeTab, setActiveTab] = useState('Profile Information');
 	console.log(activeTab)
 	return (
-		<section className="w-full flex flex-col gap-4 justify-start items-start w-[78%] mr-[14px] mb-7 px-6 py-[70px] lg:py-[20px]">
+		<section className="w-full flex flex-col  px-6 md:px-8 lg:px-4 gap-[16px] max-w-[1080px] mx-auto  py-[70px] lg:py-[3%]">
 			{/* Page Title */}
-			<h1 className="text-xl font-semibold leading-[27px] text-left text-white">
+			<h1 className="leading-[0.95] tracking-[-0.02em] text-2xl sm:text-3xl md:text-4xl font-extrabold text-white">
 				Profile & Settings
 			</h1>
 

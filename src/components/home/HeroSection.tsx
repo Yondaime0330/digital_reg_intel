@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import Button from 'components/ui/Button';
@@ -8,7 +8,13 @@ import { useAuth } from '@/lib/context/User.context';
 export default function HeroSection() {
   const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState<boolean>(false);
+  const [mounted, setMounted] = useState<boolean>(false);
   const { isAuthenticated, userProfile, logout } = useAuth();
+
+  // Prevent hydration mismatch by only rendering auth-dependent content after mount
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const handleStartTrial = (): void => {
     // Navigate to trial signup
@@ -90,7 +96,7 @@ export default function HeroSection() {
   };
 
   return (
-    <section className="w- relative text-[var(--text-primary)] overflow-hidden pb-[2.8%]">
+    <section className="w-full relative text-[var(--t ext-primary)] overflow-hidden pb-[2.8%]">
       {/* Hero Background */}
       <div className="w-full p-2 sm:p-3 md:p-4 lg:p-5">
         <div className="w-full relative rounded-2xl bg-third bg-[url(/images/home/home-back.png)] bg-cover bg-no-repeat bg-center sm:rounded-3xl md:rounded-[35px] min-h-[500px] sm:min-h-[600px] md:min-h-[700px] lg:min-h-[800px] xl:min-h-[900px]">
@@ -154,23 +160,25 @@ export default function HeroSection() {
                   </button> */}
 
                   {/* Conditional rendering based on authentication */}
-                  {isAuthenticated ? (
-                    <UserAvatar />
-                  ) : (
-                    <>
-                      <Link
-                        href="/auth/sign-up"
-                        className="hidden md:inline-flex text-xs lg:text-sm px-3 lg:px-4 py-2 rounded-full bg-[var(--bg-main)] border border-[var(--border-primary)] text-[var(--text-primary)] hover:opacity-90 transition-opacity"
-                      >
-                        SIGN UP
-                      </Link>
-                      <Link
-                        href="/auth/login"
-                        className="hidden md:inline-flex text-xs lg:text-sm px-3 lg:px-4 py-2 rounded-full bg-[var(--button-primary-bg)] text-[var(--button-primary-text)] hover:opacity-90 transition-opacity"
-                      >
-                        LOGIN
-                      </Link>
-                    </>
+                  {mounted && (
+                    isAuthenticated ? (
+                      <UserAvatar />
+                    ) : (
+                      <>
+                        <Link
+                          href="/auth/sign-up"
+                          className="hidden md:inline-flex text-xs lg:text-sm px-3 lg:px-4 py-2 rounded-full bg-[var(--bg-main)] border border-[var(--border-primary)] text-[var(--text-primary)] hover:opacity-90 transition-opacity"
+                        >
+                          SIGN UP
+                        </Link>
+                        <Link
+                          href="/auth/login"
+                          className="hidden md:inline-flex text-xs lg:text-sm px-3 lg:px-4 py-2 rounded-full bg-[var(--button-primary-bg)] text-[var(--button-primary-text)] hover:opacity-90 transition-opacity"
+                        >
+                          LOGIN
+                        </Link>
+                      </>
+                    )
                   )}
                 </div>
                 {/* Mobile menu Button */}
@@ -216,57 +224,59 @@ export default function HeroSection() {
                   <div className="h-px bg-[var(--border-primary)] my-2"></div>
 
                   {/* Mobile authentication section */}
-                  {isAuthenticated ? (
-                    <div className="flex flex-col gap-2">
-                      <div className="flex items-center gap-2 px-2 py-2">
-                        <div className="w-8 h-8 rounded-full bg-[var(--primary-background)] flex items-center justify-center text-[var(--primary-foreground)] text-xs font-semibold">
-                          {userProfile?.username?.slice(0, 2).toUpperCase() ||
-                            userProfile?.email?.slice(0, 2).toUpperCase() ||
-                            'U'}
+                  {mounted && (
+                    isAuthenticated ? (
+                      <div className="flex flex-col gap-2">
+                        <div className="flex items-center gap-2 px-2 py-2">
+                          <div className="w-8 h-8 rounded-full bg-[var(--primary-background)] flex items-center justify-center text-[var(--primary-foreground)] text-xs font-semibold">
+                            {userProfile?.username?.slice(0, 2).toUpperCase() ||
+                              userProfile?.email?.slice(0, 2).toUpperCase() ||
+                              'U'}
+                          </div>
+                          <span className="text-sm text-[var(--text-primary)] font-medium">
+                            {userProfile?.username || userProfile?.email?.split('@')[0] || 'User'}
+                          </span>
                         </div>
-                        <span className="text-sm text-[var(--text-primary)] font-medium">
-                          {userProfile?.username || userProfile?.email?.split('@')[0] || 'User'}
-                        </span>
+                        <Link
+                          href="/dashboard"
+                          className="px-2 py-2 text-sm text-[var(--text-primary)] bg-[var(--bg-main)] rounded-md transition-colors"
+                          onClick={() => setIsMenuOpen(false)}
+                        >
+                          Dashboard
+                        </Link>
+                        <Link
+                          href="/profile-settings"
+                          className="px-2 py-2 text-sm text-[var(--text-primary)] bg-[var(--bg-main)] rounded-md transition-colors"
+                          onClick={() => setIsMenuOpen(false)}
+                        >
+                          Profile Settings
+                        </Link>
+                        <button
+                          onClick={() => {
+                            handleLogout();
+                            setIsMenuOpen(false);
+                          }}
+                          className="px-2 py-2 text-sm text-[var(--text-primary)] bg-[var(--bg-main)] rounded-md transition-colors text-left"
+                        >
+                          Logout
+                        </button>
                       </div>
-                      <Link
-                        href="/dashboard"
-                        className="px-2 py-2 text-sm text-[var(--text-primary)] bg-[var(--bg-main)] rounded-md transition-colors"
-                        onClick={() => setIsMenuOpen(false)}
-                      >
-                        Dashboard
-                      </Link>
-                      <Link
-                        href="/profile-settings"
-                        className="px-2 py-2 text-sm text-[var(--text-primary)] bg-[var(--bg-main)] rounded-md transition-colors"
-                        onClick={() => setIsMenuOpen(false)}
-                      >
-                        Profile Settings
-                      </Link>
-                      <button
-                        onClick={() => {
-                          handleLogout();
-                          setIsMenuOpen(false);
-                        }}
-                        className="px-2 py-2 text-sm text-[var(--text-primary)] bg-[var(--bg-main)] rounded-md transition-colors text-left"
-                      >
-                        Logout
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="flex gap-2">
-                      <Link
-                        href={'/auth/sign-up'}
-                        className="flex justify-center items-center  flex-1 text-sm h-9 rounded-full bg-[var(--bg-main)] border border-[var(--border-primary)] text-[var(--text-primary)] hover:bg-[var(--bg-card)]/50 transition-colors"
-                      >
-                        SIGN UP
-                      </Link>
-                      <Link
-                        href={'/auth/login'}
-                        className="flex justify-center items-center  flex-1 text-sm h-9 rounded-full bg-[var(--primary-background)] text-[var(--primary-foreground)] hover:opacity-90 transition-opacity"
-                      >
-                        LOGIN
-                      </Link>
-                    </div>
+                    ) : (
+                      <div className="flex gap-2">
+                        <Link
+                          href={'/auth/sign-up'}
+                          className="flex justify-center items-center  flex-1 text-sm h-9 rounded-full bg-[var(--bg-main)] border border-[var(--border-primary)] text-[var(--text-primary)] hover:bg-[var(--bg-card)]/50 transition-colors"
+                        >
+                          SIGN UP
+                        </Link>
+                        <Link
+                          href={'/auth/login'}
+                          className="flex justify-center items-center  flex-1 text-sm h-9 rounded-full bg-[var(--primary-background)] text-[var(--primary-foreground)] hover:opacity-90 transition-opacity"
+                        >
+                          LOGIN
+                        </Link>
+                      </div>
+                    )
                   )}
                 </div>
               )}
@@ -278,7 +288,7 @@ export default function HeroSection() {
             {/* Left: Headline & CTA */}
             <div className="w-full flex flex-col lg:flex-row justify-between items-start lg:items-start gap-6 lg:gap-8">
               <div className="w-full lg:w-[70%]">
-                <h1 className="leading-[0.95] tracking-[-0.02em] text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl 2xl:text-8xl font-extrabold text-white">
+                <h1 className="leading-[0.95] tracking-[-0.02em] text-3xl sm:text-5xl font-extrabold text-white">
                   {/* Make Regulatory
                   <br className="hidden sm:block" />
                   Insight Your Unfair
@@ -288,13 +298,60 @@ export default function HeroSection() {
                 </h1>
               </div>
               <div className="w-full lg:w-[30%]">
-                <div className="text-white text-sm sm:text-base lg:text-base leading-relaxed">
+                <ul className="text-white text-sm sm:text-base lg:text-base leading-relaxed">
                   For Executives & Investors Who Don’t Have Time for Regulatory Guesswork… or costly surprises.
-                  <li>30 seconds to understand any regulation’s business impact</li>
-                  <li>Board-ready compliance briefings</li>
-                  <li>Clear guidance on costs, risks, and deadlines</li>
-
-                </div>
+                  <li className="flex items-start gap-3 text-[15px]">
+                    <svg
+                      className="w-5 h-5 mt-0.5 flex-shrink-0"
+                      fill="none"
+                      stroke="url(#gradient)"
+                      strokeWidth="2"
+                      viewBox="0 0 24 24"
+                    >
+                      <defs>
+                        <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stopColor="#295FD8" />
+                          <stop offset="100%" stopColor="#3FB1EA" />
+                        </linearGradient>
+                      </defs>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                    30 seconds to understand any regulation’s business impact</li>
+                  <li className="flex items-start gap-3 text-[15px]">
+                    <svg
+                      className="w-5 h-5 mt-0.5 flex-shrink-0"
+                      fill="none"
+                      stroke="url(#gradient)"
+                      strokeWidth="2"
+                      viewBox="0 0 24 24"
+                    >
+                      <defs>
+                        <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stopColor="#295FD8" />
+                          <stop offset="100%" stopColor="#3FB1EA" />
+                        </linearGradient>
+                      </defs>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                    Board-ready compliance briefings</li>
+                  <li className="flex items-start gap-3 text-[15px]">
+                    <svg
+                      className="w-5 h-5 mt-0.5 flex-shrink-0"
+                      fill="none"
+                      stroke="url(#gradient)"
+                      strokeWidth="2"
+                      viewBox="0 0 24 24"
+                    >
+                      <defs>
+                        <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stopColor="#295FD8" />
+                          <stop offset="100%" stopColor="#3FB1EA" />
+                        </linearGradient>
+                      </defs>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                    Clear guidance on costs, risks, and deadlines</li>
+                </ul>
               </div>
             </div>
 

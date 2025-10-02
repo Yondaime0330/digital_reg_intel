@@ -111,17 +111,17 @@ export default function ProfileSettingsPage() {
   }, []);
 
   return (
-    <section className="flex flex-col lg:flex-row max-w-[1440px] mx-auto px-6 gap-[24px] py-[70px] lg:py-[20px]">
+    <section className="flex flex-col lg:flex-row max-w-[1440px] mx-auto px-6 gap-[24px] py-[70px] lg:py-[3%]">
       {/* Page Title */}
-      <div className="flex flex-col gap-[16px]">
-        <h1 className="text-xl font-semibold text-[20px] text-left text-white items-center gap-[6px]">
+      <div className="flex flex-col gap-[16px] ">
+        <h1 className="flex flex-wrap items-center text-xl font-semibold text-[30px] text-left text-white items-center gap-[6px]">
           Hey {userName || 'User'} -{' '}
-          <span className="text-[16px] font-normal text-white">
+          <span className="text-[20px] font-normal text-white">
             here's what's happening with your activities today
           </span>
         </h1>
         <div className="flex flex-col gap-[16px]">
-          <p className="text-[14px] font-bold text-white">Compliance Summary</p>
+          <p className="text-[18px] font-bold text-white">Compliance Summary</p>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[16px]">
           {cards.map((card, index) => (
@@ -133,20 +133,20 @@ export default function ProfileSettingsPage() {
                 <p className="text-[24px] font-bold text-white">{card.count}</p>
                 <Image src={card.icon} alt={card.label} width={32} height={32} />
               </div>
-              <p className={`text-[12px] uppercase font-normal text-white`}>{card.label}</p>
+              <p className={`text-[14px] uppercase font-normal text-white`}>{card.label}</p>
             </div>
           ))}
         </div>
 
         {/* Informational message below the cards */}
-        <div className="flex items-center bg-secondary dark:bg-gray-800 rounded-[16px] text-blue-800 dark:text-blue-300 px-[12px] py-[8px] text-[12px] gap-[12px]">
+        <div className="flex items-center bg-secondary dark:bg-gray-800 rounded-[16px] text-blue-800 dark:text-blue-300 px-[12px] py-[8px] text-[14px] gap-[12px] text-justify">
           <Image src={'/images/dashboard/lamp.png'} alt={'lamp page'} width={32} height={32} />
           Based on your latest compliance readiness scorecard. Update your profile or re-run your
           compliance readiness scorecard for more accurate risk tracking.
         </div>
         <DashboardCards userId={userId} />
       </div>
-      <div className="flex flex-row w-full flex-col sm:flex-row lg:flex-col gap-[16px] lg:max-w-[260px] items-start justify-between lg:justify-start w-full lg:w-auto">
+      <div className="flex flex-row w-full flex-col sm:flex-row lg:flex-col gap-[16px] lg:max-w-[280px] items-start justify-between lg:justify-start w-full lg:w-auto">
         <div className="flex flex-col lg:min-h-[270px] bg-secondary dark:bg-gray-800 px-[16px] py-[16px] rounded-[12px] bg-no-repeat bg-contain lg:bg-[url(/images/dashboard/welcome.png)]">
           <div className="mt-auto">
             <h1 className="text-[20px] font-bold text-black dark:text-white">
@@ -161,18 +161,18 @@ export default function ProfileSettingsPage() {
         <div className="w-full flex flex-col bg-secondary dark:bg-gray-800 px-[16px] py-[16px] rounded-[12px] gap-[16px]">
           <Image src={'/images/dashboard/avatar1.png'} alt={'lamp page'} width={32} height={32} />
           <div className="flex flex-col">
-            <h1 className="text-[14px] font-bold text-black dark:text-white">Ask RegIntelX</h1>
-            <p className="text-[12px] text-white">
+            <h1 className="text-[16px] font-bold text-black dark:text-white">Ask RegIntelX</h1>
+            <p className="text-[13px] text-white">
               Get real-time answers to your regulatory questions — anytime.
             </p>
           </div>
           <div className="flex justify-between items-end">
             <div className="flex flex-col">
-              <h1 className="text-[14px] font-bold text-black dark:text-white">Try:</h1>
-              <p className="text-[10px] text-white">• Latest SEC crypto changes?</p>
-              <p className="text-[10px] text-white">• Does the AI Act apply to DeFi?</p>
+              <h1 className="text-[16px] font-bold text-black dark:text-white">Try:</h1>
+              <p className="text-[13px] text-white">• Latest SEC crypto changes?</p>
+              <p className="text-[13px] text-white">• Does the AI Act apply to DeFi?</p>
             </div>
-            <Button onClick={() => router.push('/regintelx')}>Ask</Button>
+            <Button onClick={() => router.push('/regintelx')} className='text-[14px] py-3'>Ask</Button>
           </div>
         </div>
         <div className="flex flex-col bg-secondary dark:bg-gray-800 px-[16px] py-[16px] rounded-[12px] gap-[16px]">
@@ -181,12 +181,12 @@ export default function ProfileSettingsPage() {
             <h1 className="text-[16px] font-bold text-black dark:text-white">
               Compliance Readiness Scorecard
             </h1>
-            <p className="text-[12px] text-white">
+            <p className="text-[14px] text-white">
               Get a personalized compliance roadmap based on your company's size, sector, and
               product focus. Complete the compliance readiness scorecard to unco
             </p>
           </div>
-          <Button onClick={() => router.push('/scorecard/assessment')}>
+          <Button onClick={() => router.push('/scorecard/assessment')} className='text-[14px] py-3'>
             Run Readliness Scorecard
           </Button>
         </div>

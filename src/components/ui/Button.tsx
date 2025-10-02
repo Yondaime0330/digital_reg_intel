@@ -64,7 +64,7 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, VariantPr
 const Button = ({
   // Required parameters with defaults
   text = "New Chat",
-  text_font_size = "text-xs",
+  text_font_size = "text-[16px]",
   text_font_family = "DM Sans",
   text_font_weight = "font-medium",
   text_line_height = "leading-sm",

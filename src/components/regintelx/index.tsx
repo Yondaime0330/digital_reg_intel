@@ -562,7 +562,7 @@ export default function RegIntelXPage() {
     if (message.role === 'user') {
       return (
         <div key={message.id} className="flex justify-end mb-6">
-          <div className="text-[14px] sm:text-[15px] md:text-[16px] lg:text-[17px] bg-blue-500 text-[#FFFFFF] rounded-2xl rounded-tr-md px-5 py-3 max-w-[85%] leading-relaxed html-content">
+          <div className="text-[16px] bg-blue-500 text-[#FFFFFF] rounded-2xl rounded-tr-md px-5 py-3 max-w-[85%] leading-relaxed html-content">
             <ReactMarkdown remarkPlugins={[remarkGfm]}>{message.content}</ReactMarkdown>
           </div>
         </div>
@@ -574,11 +574,11 @@ export default function RegIntelXPage() {
       <div key={message.id} className="flex items-start gap-3 mb-6">
         <div className="flex-shrink-0">
           <div className="w-9 h-9 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center shadow-sm">
-            <span className="text-[#FFFFFF] text-sm font-semibold">AI</span>
+            <span className="text-[#FFFFFF] text-[16px] font-semibold">AI</span>
           </div>
         </div>
         <div className="bg-white rounded-2xl rounded-tl-md px-5 py-4 max-w-[85%] shadow-sm border border-gray-100">
-          <div className=" text-[14px] sm:text-[15px] md:text-[16px] lg:text-[17px] leading-relaxed text-gray-800 html-content overflow-x-auto">
+          <div className=" text-[16px] leading-relaxed text-gray-800 html-content overflow-x-auto text-justify">
             <ReactMarkdown remarkPlugins={[remarkGfm]}>{message.content}</ReactMarkdown>
             {/* Show typing indicator for streaming */}
             {isLoading && message.id === messages[messages.length - 1]?.id && (
@@ -629,7 +629,7 @@ export default function RegIntelXPage() {
               }
               disabled={isLoading}
               name="message" // Add name attribute for form submission
-              className={`w-full rounded-xl pt-3 pr-[14px] pb-3 pl-[34px] font-medium text-left text-text-muted border-0 focus:outline-none focus:ring-2 focus:ring-primary-background shadow-[14px_27px_45px_#7090b033] text-[12px] sm:text-[13px] md:text-[14px] lg:text-[15px] ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
+              className={`w-full rounded-xl pt-3 pr-[14px] pb-3 pl-[34px] font-medium text-left text-text-muted border-0 focus:outline-none focus:ring-2 focus:ring-primary-background shadow-[14px_27px_45px_#7090b033] text-[16px] ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
               leftElement={<img src="/images/brain.png" alt="Input icon" className="w-3 h-4" />}
             />
           </div>
@@ -652,11 +652,11 @@ export default function RegIntelXPage() {
                     height: 13,
                   }
               }
-              className={`gap-1 md:text-[12px] ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
+              className={`gap-1 md:text-[14px] py-3 ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
             />
           </div>
         </section>
-        <p className="text-[12px] font-medium text-left text-text-muted">
+        <p className="text-[14px] font-medium text-left text-text-muted">
           Note: Each question is processed separately. For best results, include full context.
         </p>
       </>
@@ -733,7 +733,7 @@ export default function RegIntelXPage() {
           scrollbarColor: '#cbd5e1 transparent', // Firefox scrollbar colors
         }}
       >
-        <div className="max-w-[900px] mx-auto px-4 h-full flex flex-col justify-between">
+        <div className="max-w-[1080px] mx-auto px-4 h-full flex flex-col justify-between">
           {showHero ? (
             // Hero content
             <>
@@ -741,28 +741,30 @@ export default function RegIntelXPage() {
               <section className="flex flex-col gap-[8px] justify-center items-center w-full">
                 {/* Avatar */}
                 <div className="flex flex-col items-center">
-                  <img
+                  <Image
                     src="/images/img_ellipse_6_80x80.png"
                     alt="AI Agent Avatar"
+                    width={48}
+                    height={48}
                     className="w-[48px] h-auto object-contain border-[3px] border-blue-500 rounded-[50px]"
                   />
                   <div className="w-[4px] h-[30px] bg-blue-500"></div>
                 </div>
 
                 <div className="gap-[4px] flex flex-col">
-                  <h1 className="text-lg sm:text-xl md:text-2xl font-semibold font-[24px] text-center text-white max-w-[562px]">
+                  <h1 className="text-lg sm:text-xl md:text-3xl font-semibold font-[24px] text-center text-white max-w-[620px]">
                     RegIntelX — Your AI-powered regulatory intelligence agent
                   </h1>
 
-                  <p className="text-[12px] sm:text-[13px] md:text-[14px] lg:text-[15px] text-center text-muted-light ">
+                  <p className="text-[16px] text-center text-muted-light ">
                     Not a chatbot. Your front line for regulatory clarity.
                   </p>
                 </div>
 
                 {/* Info Card */}
-                <div className="flex flex-row gap-1 justify-start items-start w-full max-w-[562px] bg-background-main rounded-lg p-2 shadow-sm">
-                  <img src="/images/sparkles.png" alt="Sparkles" className="w-[14px] h-[14px]" />
-                  <p className="font-medium text-left flex-1 text-[#3fb1ea] bg-secondary  text-[11px]">
+                <div className="flex flex-row gap-1 justify-start items-center w-full  max-w-[700px] bg-background-main rounded-lg p-2 shadow-sm">
+                  <Image src="/images/sparkles.png" alt="Sparkles" width={14} height={14} className="w-[14px] h-[14px]" />
+                  <p className="font-medium text-left flex-1 text-[#3fb1ea] bg-secondary  text-[14px] text-justify">
                     Trained on real filings — not scraped blog content — RegIntelX translates
                     evolving rules into structured, actionable insights for founders, executives,
                     and investors navigating global compliance.
@@ -772,7 +774,7 @@ export default function RegIntelXPage() {
 
               {/* Suggested Questions Section */}
               <section className="flex flex-col gap-2 justify-start items-start w-full mt-8">
-                <h2 className="text-sm font-semibold leading-base text-left text-muted-light">
+                <h2 className="font-semibold text-left text-muted-light text-[14px]">
                   💡 Try asking:
                 </h2>
 
@@ -783,7 +785,7 @@ export default function RegIntelXPage() {
                       onClick={() => handleQuestionClick(question.text)}
                       className="flex flex-row gap-2 justify-center items-center w-auto bg-background-main rounded-[14px] pt-[6px] pr-[10px] pb-[6px] pl-3 hover:bg-gray-50 transition-colors"
                     >
-                      <span className="text-left text-muted-light text-[12px] sm:text-[13px] md:text-[14px] lg:text-[15px]">
+                      <span className="text-left text-muted-light text-[16px]">
                         {question.text}
                       </span>
                       <img
@@ -807,7 +809,7 @@ export default function RegIntelXPage() {
       </div>
 
       {/* Input Section - Always fixed at bottom */}
-      <div className="flex-shrink-0 pt-4 pb-[20px] max-w-[900px] mx-auto w-full px-4">
+      <div className="flex-shrink-0 pt-4 pb-[20px] max-w-[1080px] mx-auto w-full px-4">
         {renderFooter()}
       </div>
 
