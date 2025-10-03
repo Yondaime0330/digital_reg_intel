@@ -97,7 +97,7 @@ export default function FAQSection() {
   const rightColumnFAQs = faqData.slice(5);
 
   return (
-    <section className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-[60px] sm:py-[80px] lg:py-[100px] ">
+    <section id="faq" className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-[60px] sm:py-[80px] lg:py-[100px]">
       <div className="flex flex-col gap-[24px] sm:gap-[32px] lg:gap-[38px] items-start w-full max-w-[1080px] mx-auto">
         {/* Section Title */}
         <h2 className="text-[24px] sm:text-[32px] md:text-[40px] lg:text-[48px] xl:text-[56px] font-clash font-medium leading-[30px] sm:leading-[40px] md:leading-[50px] lg:leading-[60px] xl:leading-[69px] text-left text-white">

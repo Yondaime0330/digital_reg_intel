@@ -75,9 +75,12 @@ export default function ROISection() {
 
 
   return (
-    <section className="w-full relative bg-gradient-to-b from-white to-gray-50/50">
+    <section className="w-full relative bg-gradient-to-b from-white to-gray-50/50" id="pricing">
       <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 md:py-24 lg:py-28">
         <div className="w-full max-w-[1080px] mx-auto">
+          <h3 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold font-clash  mb-6 text-center">
+            Enhanced ROI-Based Pricing
+          </h3>
           {/* ROI Breakdown */}
           <div className="mb-12 sm:mb-16">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 md:gap-10">
@@ -114,7 +117,7 @@ export default function ROISection() {
                     <h4 className="text-lg sm:text-xl md:text-2xl font-clash font-medium text-gray-900 leading-tight">
                       {item.title}
                     </h4>
-                    
+
                     <div className="flex items-baseline gap-2">
                       <span className={`text-2xl sm:text-3xl md:text-4xl font-clash font-bold bg-gradient-to-r ${item.color} bg-clip-text text-transparent`}>
                         {item.amount}
@@ -141,7 +144,7 @@ export default function ROISection() {
               <p className="text-base sm:text-lg text-gray-700 font-dm font-medium leading-relaxed">
                 Join hundreds of executives who've transformed regulatory compliance from a cost center into a competitive advantage.
               </p>
-              
+
               <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 pt-4">
                 <Button
                   onClick={() => router.push("/auth/sign-up")}
@@ -149,7 +152,7 @@ export default function ROISection() {
                 >
                   START 14-DAY FREE TRIAL
                 </Button>
-                
+
                 <div className="flex items-center gap-4 text-sm text-gray-600">
                   <div className="flex items-center gap-2">
                     <svg

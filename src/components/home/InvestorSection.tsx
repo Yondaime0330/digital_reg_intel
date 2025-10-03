@@ -139,7 +139,7 @@ export default function InvestorSection() {
     }, [mounted, benefits]);
 
     return (
-        <section className="w-full relative bg-gradient-to-b from-gray-50/50 to-white overflow-hidden">
+        <section className="w-full relative bg-gradient-to-b from-gray-50/50 to-white overflow-hidden" id="investor">
             {/* Background Pattern */}
             <div className="absolute inset-0 opacity-30">
                 <div className="absolute inset-0" style={{

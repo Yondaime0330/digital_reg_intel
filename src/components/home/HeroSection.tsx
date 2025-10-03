@@ -42,6 +42,56 @@ export default function HeroSection() {
     setIsUserMenuOpen(false);
   };
 
+  const scrollToFeatures = (): void => {
+    const featuresSection = document.getElementById('features');
+    if (featuresSection) {
+      featuresSection.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
+    }
+  };
+
+  const scrollToCredibility = (): void => {
+    const credibilitySection = document.getElementById('credibility');
+    if (credibilitySection) {
+      credibilitySection.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
+    }
+  };
+
+  const scrollToPricing = (): void => {
+    const pricingSection = document.getElementById('pricing');
+    if (pricingSection) {
+      pricingSection.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
+    }
+  };
+
+  const scrollToInvestor = (): void => {
+    const investorSection = document.getElementById('investor');
+    if (investorSection) {
+      investorSection.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
+    }
+  };
+
+  const scrollToFAQ = (): void => {
+    const faqSection = document.getElementById('faq');
+    if (faqSection) {
+      faqSection.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
+    }
+  };
+
   // User Avatar Component
   const UserAvatar = () => {
     const initials = userProfile?.username
@@ -117,27 +167,36 @@ export default function HeroSection() {
 
                 {/* Center: Nav links (desktop) */}
                 <nav className="hidden lg:flex items-center gap-4 xl:gap-6">
-                  <Button className="text-xs xl:text-sm text-[var(--text-primary)] font-semibold bg-[var(--bg-card)] px-3 xl:px-4 py-2 rounded-full border border-[var(--border-primary)] hover:bg-[var(--bg-card)]/80 transition-colors">
-                    Features
-                  </Button>
-                  <a
-                    href="#why"
-                    className="text-[var(--text-primary)] text-sm xl:text-base hover:opacity-80 transition-opacity"
+                  <button
+                    onClick={scrollToCredibility}
+                    className="text-[var(--text-primary)] text-sm xl:text-base hover:opacity-80 transition-opacity cursor-pointer"
                   >
-                    Why RegintelX
-                  </a>
-                  <a
-                    href="#pricing"
-                    className="text-[var(--text-primary)] text-sm xl:text-base hover:opacity-80 transition-opacity"
+                    Credibility
+                  </button>
+                  <button
+                    onClick={scrollToFeatures}
+                    className="text-[var(--text-primary)] text-sm xl:text-base hover:opacity-80 transition-opacity cursor-pointer"
+                  >
+                    Features
+                  </button>
+                  <button
+                    onClick={scrollToPricing}
+                    className="text-[var(--text-primary)] text-sm xl:text-base hover:opacity-80 transition-opacity cursor-pointer"
                   >
                     Pricing
-                  </a>
-                  <a
-                    href="#faq"
-                    className="text-[var(--text-primary)] text-sm xl:text-base hover:opacity-80 transition-opacity"
+                  </button>
+                  <button
+                    onClick={scrollToInvestor}
+                    className="text-[var(--text-primary)] text-sm xl:text-base hover:opacity-80 transition-opacity cursor-pointer"
+                  >
+                    Investor
+                  </button>
+                  <button
+                    onClick={scrollToFAQ}
+                    className="text-[var(--text-primary)] text-sm xl:text-base hover:opacity-80 transition-opacity cursor-pointer"
                   >
                     FAQ
-                  </a>
+                  </button>
                 </nav>
 
                 {/* Right: Actions */}
@@ -195,30 +254,51 @@ export default function HeroSection() {
               {/* Mobile menu */}
               {isMenuOpen && (
                 <div className="fixed w-[90%]  lg:hidden mt-3 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-main)] shadow-sm p-3 flex flex-col gap-2">
-                  <a
-                    href="#features"
-                    className="px-2 py-2 text-sm text-[var(--text-primary)] bg-[var(--bg-main)] rounded-md transition-colors"
+                  <button
+                    onClick={() => {
+                      scrollToCredibility();
+                      setIsMenuOpen(false);
+                    }}
+                    className="px-2 py-2 text-sm text-[var(--text-primary)] bg-[var(--bg-main)] rounded-md transition-colors text-left w-full"
+                  >
+                    Credibility
+                  </button>
+                  <button
+                    onClick={() => {
+                      scrollToFeatures();
+                      setIsMenuOpen(false);
+                    }}
+                    className="px-2 py-2 text-sm text-[var(--text-primary)] bg-[var(--bg-main)] rounded-md transition-colors text-left w-full"
                   >
                     Features
-                  </a>
-                  <a
-                    href="#why"
-                    className="px-2 py-2 text-sm text-[var(--text-primary)] bg-[var(--bg-main)] rounded-md transition-colors"
-                  >
-                    Why RegintelX
-                  </a>
-                  <a
-                    href="#pricing"
-                    className="px-2 py-2 text-sm text-[var(--text-primary)] bg-[var(--bg-main)] rounded-md transition-colors"
+                  </button>
+                  <button
+                    onClick={() => {
+                      scrollToPricing();
+                      setIsMenuOpen(false);
+                    }}
+                    className="px-2 py-2 text-sm text-[var(--text-primary)] bg-[var(--bg-main)] rounded-md transition-colors text-left w-full"
                   >
                     Pricing
-                  </a>
-                  <a
-                    href="#faq"
-                    className="px-2 py-2 text-sm text-[var(--text-primary)] bg-[var(--bg-main)] rounded-md transition-colors"
+                  </button>
+                  <button
+                    onClick={() => {
+                      scrollToInvestor();
+                      setIsMenuOpen(false);
+                    }}
+                    className="px-2 py-2 text-sm text-[var(--text-primary)] bg-[var(--bg-main)] rounded-md transition-colors text-left w-full"
+                  >
+                    Investor
+                  </button>
+                  <button
+                    onClick={() => {
+                      scrollToFAQ();
+                      setIsMenuOpen(false);
+                    }}
+                    className="px-2 py-2 text-sm text-[var(--text-primary)] bg-[var(--bg-main)] rounded-md transition-colors text-left w-full"
                   >
                     FAQ
-                  </a>
+                  </button>
                   <div className="h-px bg-[var(--border-primary)] my-2"></div>
 
                   {/* Mobile authentication section */}

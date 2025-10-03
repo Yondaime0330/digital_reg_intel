@@ -18,7 +18,6 @@ export default function HomePage() {
       <FeaturesSection />
       <ROISection />
       <InvestorSection />
-
       {/* <ComparisonSection />
       <PricingSection /> */}
       <FAQSection />

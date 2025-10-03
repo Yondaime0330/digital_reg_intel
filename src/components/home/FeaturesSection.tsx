@@ -107,7 +107,7 @@ export default function FeaturesSection() {
   };
  
   return (
-    <section className="w-full relative">
+    <section id="features" className="w-full relative">
       <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 md:py-20 lg:py-24">
         {/* Features Header */}
         <div className="flex flex-col gap-3 sm:gap-4 md:gap-5 lg:gap-6 items-start w-full max-w-[1080px] mx-auto mb-8 sm:mb-10 md:mb-12 lg:mb-14">
