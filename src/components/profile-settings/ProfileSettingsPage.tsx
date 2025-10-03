@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 
 import ProfileInformation from './ProfileInformation'
 import CompanyProfile from './CompanyProfile';
@@ -10,11 +11,15 @@ import Report from "./Reports"
 import Preferences from "./Preferences"
 
 export default function ProfileSettingsPage() {
-
-	const [activeTab, setActiveTab] = useState('Profile Information');
-	console.log(activeTab)
+	const searchParams = useSearchParams();
+	const pageParam = searchParams.get('page');
+	
+	const [activeTab, setActiveTab] = useState(
+		pageParam === 'subscription' ? 'Subscription & Billing' : 'Profile Information'
+	);
+	
 	return (
-		<section className="w-full flex flex-col  px-6 md:px-8 lg:px-4 gap-[16px] max-w-[1080px] mx-auto  py-[70px] lg:py-[3%]">
+		<section className="w-full flex flex-col  px-6 md:px-8 lg:px-4 gap-[16px] max-w-[1440px] mx-auto  py-[70px] lg:py-[3%]">
 			{/* Page Title */}
 			<h1 className="leading-[0.95] tracking-[-0.02em] text-2xl sm:text-3xl md:text-4xl font-extrabold text-white">
 				Profile & Settings
@@ -23,7 +28,7 @@ export default function ProfileSettingsPage() {
 			{/* Content Row */}
 			<div className="flex flex-col sm:flex-row justify-start items-start w-full gap-[10px]">
 				{/* Left Sidebar Menu */}
-				<div className="flex flex-col  justify-start items-center sm:w-[180px] flex-none gap-[4px] w-full ">
+				<div className="flex flex-col  justify-start items-center sm:w-[220px] flex-none gap-[4px] w-full ">
 					<div
 						className={`flex flex-row justify-start items-center w-full gap-[5px] px-[16px] py-[6px] hover:bg-secondary rounded-full cursor-pointer ${activeTab == 'Profile Information' ? 'bg-secondary' : ''}`}
 						onClick={() => setActiveTab("Profile Information")}
@@ -33,7 +38,7 @@ export default function ProfileSettingsPage() {
 							alt="Profile"
 							className="w-[16px] h-auto"
 						/>
-						<span className="text-xs font-semibold leading-xs text-left text-text-muted">
+						<span className="text-[14px] leading-xs text-left text-text-muted">
 							Profile
 						</span>
 					</div>
@@ -47,7 +52,7 @@ export default function ProfileSettingsPage() {
 							alt="Company Profile"
 							className="w-[16px] h-auto"
 						/>
-						<span className="text-xs font-semibold leading-xs text-left text-text-muted">
+						<span className="text-[14px] leading-xs text-left text-text-muted">
 							Company Profile
 						</span>
 					</div>
@@ -60,7 +65,7 @@ export default function ProfileSettingsPage() {
 							alt="Alert Preferences"
 							className="w-[16px] h-auto"
 						/>
-						<span className="text-xs font-semibold leading-xs text-left text-text-muted">
+						<span className="text-[14px] leading-xs text-left text-text-muted">
 							Alert Preferences
 						</span>
 					</div>
@@ -73,7 +78,7 @@ export default function ProfileSettingsPage() {
 							alt="Team Members"
 							className="w-[16px] h-auto"
 						/>
-						<span className="text-xs font-semibold leading-xs text-left text-text-muted">
+						<span className="text-[14px] leading-xs text-left text-text-muted">
 							Team Members
 						</span>
 					</div>
@@ -86,7 +91,7 @@ export default function ProfileSettingsPage() {
 							alt="Subscriptions & Billing"
 							className="w-[16px] h-auto"
 						/>
-						<span className="text-xs font-semibold leading-xs text-left text-text-muted">
+						<span className="text-[14px] leading-xs text-left text-text-muted">
 							Subscriptions & Billing
 						</span>
 					</div>
@@ -99,7 +104,7 @@ export default function ProfileSettingsPage() {
 							alt="Reports & Exports"
 							className="w-[16px] h-auto"
 						/>
-						<span className="text-xs font-semibold leading-xs text-left text-text-muted">
+						<span className="text-[14px] leading-xs text-left text-text-muted">
 							Reports & Exports
 						</span>
 					</div>
@@ -112,14 +117,14 @@ export default function ProfileSettingsPage() {
 							alt="Security"
 							className="w-[16px] h-auto"
 						/>
-						<span className="text-xs font-semibold leading-xs text-left text-text-muted">
+						<span className="text-[14px] leading-xs text-left text-text-muted">
 							Security
 						</span>
 					</div>
 				</div>
 				{activeTab === 'Profile Information' && <ProfileInformation />}
 				{activeTab === 'Company Profile' && <CompanyProfile />}
-				{activeTab === 'Security' && <Security userId={"userId"} />}
+				{activeTab === 'Security' && <Security />}
 				{activeTab === 'Subscription & Billing' && <Subscriptions />}
 				{activeTab === 'Team Members' && <TeamMembers />}
 				{activeTab === 'Reports & Exports' && <Report />}

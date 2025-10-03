@@ -4,8 +4,11 @@ import FeaturesSection from './FeaturesSection';
 import TeamSection from './TeamSection';
 import ComparisonSection from './ComparisonSection';
 import PricingSection from './PricingSection';
+import ROISection from './ROISection';
 import FAQSection from './FAQSection';
 import FooterSection from './FooterSection';
+import InvestorSection from './InvestorSection';
+
 import { Suspense } from 'react';
 export default function HomePage() {
   return (
@@ -13,6 +16,9 @@ export default function HomePage() {
       <HeroSection />
       <TeamSection />
       <FeaturesSection />
+      <ROISection />
+      <InvestorSection />
+
       {/* <ComparisonSection />
       <PricingSection /> */}
       <FAQSection />

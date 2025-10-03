@@ -225,7 +225,7 @@ export default function ProfileInformation() {
             <h1 className="text-xl sm:text-2xl font-semibold text-white tracking-tight">
               Profile Information
             </h1>
-            <p className="text-sm text-muted-light leading-relaxed">
+            <p className="text-[14px] text-muted-light leading-relaxed">
               Manage your account profile details.
             </p>
           </div>
@@ -248,7 +248,7 @@ export default function ProfileInformation() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Username */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700 flex items-center">
+              <label className="text-[14px] font-medium text-gray-700 flex items-center">
                 Username
               </label>
               <div className="relative">
@@ -256,21 +256,21 @@ export default function ProfileInformation() {
                   type="text"
                   value={username}
                   disabled
-                  className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-600 cursor-not-allowed"
+                  className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-[16px] text-gray-600 cursor-not-allowed"
                 />
               </div>
             </div>
 
             {/* Email */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700 flex items-center">
+              <label className="text-[14px] font-medium text-gray-700 flex items-center">
                 Email Address
               </label>
               <div className="relative">
                 <input
                   type="email"
                   value={email}
-                  className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-600 cursor-not-allowed"
+                  className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-[16px] text-gray-600 cursor-not-allowed"
                   disabled
                 />
               </div>
@@ -278,7 +278,7 @@ export default function ProfileInformation() {
 
             {/* Job Title */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700 flex items-center">
+              <label className="text-[14px] font-medium text-gray-700 flex items-center">
                 Job Title
               </label>
               <input
@@ -286,20 +286,20 @@ export default function ProfileInformation() {
                 value={jobTitle}
                 onChange={(e) => setJobTitle(e.target.value)}
                 placeholder="e.g. Compliance Officer"
-                className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                className="w-full border border-gray-300 rounded-xl px-4 py-3 text-[16px] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
               />
             </div>
 
             {/* Phone Number */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700 flex items-center">
+              <label className="text-[14px] font-medium text-gray-700 flex items-center">
                 Phone Number
               </label>
               <div className="flex gap-3">
                 <select
                   value={countryCode}
                   onChange={handleCountryChange}
-                  className="border border-gray-300 rounded-xl px-3 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 min-w-[140px]"
+                  className="border border-gray-300 rounded-xl px-3 py-3 text-[16px] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 min-w-[140px]"
                 >
                   {countryCodes.map((c) => (
                     <option key={c.dial_code} value={c.dial_code}>
@@ -314,7 +314,7 @@ export default function ProfileInformation() {
                   placeholder="Enter phone number"
                   className={`flex-1 border ${
                     error ? 'border-red-300' : 'border-gray-300'
-                  } rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 ${
+                  } rounded-xl px-4 py-3 text-[16px] focus:outline-none focus:ring-2 ${
                     error ? 'focus:ring-red-500' : 'focus:ring-blue-500'
                   } focus:border-transparent transition-all duration-200`}
                 />
@@ -332,12 +332,12 @@ export default function ProfileInformation() {
           <div className="space-y-6">
             {/* Role */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">Your Role</label>
+              <label className="text-[14px] font-medium text-gray-700">Your Role</label>
               <div className="relative">
                 <select
                   value={role}
                   onChange={(e) => setRole(e.target.value)}
-                  className="appearance-none w-full border border-gray-300 rounded-xl px-4 py-3 text-sm cursor-pointer pr-10 bg-secondary focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                  className="appearance-none w-full border border-gray-300 rounded-xl px-4 py-3 text-[16px] cursor-pointer pr-10 bg-secondary focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
                   required
                 >
                   <option value="">Select your role</option>
@@ -352,12 +352,12 @@ export default function ProfileInformation() {
                   <ChevronDown className="w-5 h-5 text-gray-400" />
                 </div>
               </div>
-              <p className="text-xs text-gray-500">Used to personalize your dashboard and alerts</p>
+              <p className="text-[14px] text-gray-500">Used to personalize your dashboard and alerts</p>
             </div>
 
             {/* Focus Areas */}
             <div className="space-y-3">
-              <label className="text-sm font-medium text-gray-700">Focus Areas</label>
+              <label className="text-[14px] font-medium text-gray-700">Focus Areas</label>
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
                 {[
                   'AI',
@@ -370,7 +370,7 @@ export default function ProfileInformation() {
                 ].map((item) => (
                   <label
                     key={item}
-                    className={`flex items-center justify-center gap-2 px-4 py-3 rounded-xl border text-sm cursor-pointer transition-all duration-200 hover:scale-105 ${
+                    className={`flex items-center justify-center gap-2 px-4 py-3 rounded-xl border text-[14px] cursor-pointer transition-all duration-200 hover:scale-105 ${
                       focusAreas.includes(item)
                         ? 'bg-blue-50 text-blue-700 border-blue-200 shadow-sm'
                         : 'bg-secondary text-gray-700 border-gray-200 hover:bg-gray-50'
@@ -392,14 +392,14 @@ export default function ProfileInformation() {
                   </label>
                 ))}
               </div>
-              <p className="text-xs text-gray-500">
+              <p className="text-[14px] text-gray-500">
                 Select the regulatory domains that matter most to you
               </p>
             </div>
 
             {/* Jurisdictions */}
             <div className="space-y-3">
-              <label className="text-sm font-medium text-gray-700 flex items-center">
+              <label className="text-[14px] font-medium text-gray-700 flex items-center">
                 Jurisdictions
               </label>
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
@@ -429,11 +429,11 @@ export default function ProfileInformation() {
                       }}
                       className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
                     />
-                    <span className="text-sm text-gray-700">{item}</span>
+                    <span className="text-[14px] text-gray-700">{item}</span>
                   </label>
                 ))}
               </div>
-              <p className="text-xs text-gray-500">
+              <p className="text-[14px] text-gray-500">
                 Select the jurisdictions or regulators relevant to you
               </p>
             </div>
@@ -446,7 +446,7 @@ export default function ProfileInformation() {
               type="submit"
               disabled={!isFormValid || isSubmitting}
               className="px-8 py-3 bg-blue-600 hover:bg-blue-700 text-[#FFFFFF] font-semibold rounded-xl transition-all duration-200 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
-              text_font_size="text-sm"
+              text_font_size="text-[14px]"
               text_font_weight="font-semibold"
               fill_background_color="bg-blue-600"
               border_border_radius="rounded-xl"

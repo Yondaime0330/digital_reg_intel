@@ -364,7 +364,7 @@ export default function Regmonitor() {
       <div className="flex flex-wrap justify-between items-center gap-[10px] sm:gap-[5px]">
         <div className="flex flex-col gap-[4px] min-w-0">
           <h1 className="leading-[0.95] tracking-[-0.02em] text-2xl sm:text-3xl md:text-4xl font-extrabold text-white">
-            My RegMonitor
+            DigitalReg Monitor
           </h1>
           <p className="text-muted text-[14px]">
             Manage your Regmonitor at any time.{' '}

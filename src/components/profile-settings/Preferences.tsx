@@ -363,7 +363,7 @@ export default function Preferences() {
         <section className="space-y-4 sm:space-y-6">
           <div className="space-y-2">
             <h2 className="text-base sm:text-lg font-semibold text-white">Domains to Monitor</h2>
-            <p className="text-xs sm:text-sm text-muted-light leading-relaxed">
+            <p className="text-[14px]  text-muted-light leading-relaxed">
               Select all domains you want to monitor. You'll receive alerts from each.
             </p>
           </div>
@@ -400,7 +400,7 @@ export default function Preferences() {
             <h2 className="text-base sm:text-lg font-semibold text-white">
               Jurisdictions to Track
             </h2>
-            <p className="text-xs sm:text-sm text-muted-light leading-relaxed">
+            <p className="text-[14px]  text-muted-light leading-relaxed">
               Jurisdictions help tailor your alerts by geography.
             </p>
           </div>
@@ -413,7 +413,7 @@ export default function Preferences() {
                   <h3 className="text-sm sm:text-base font-semibold text-blue-900">
                     All Jurisdictions (Recommended)
                   </h3>
-                  <p className="text-xs sm:text-sm text-blue-700 leading-relaxed">
+                  <p className="text-[15px] text-blue-700 leading-relaxed">
                     Receive alerts from all currently supported jurisdictions in your plan.
                   </p>
                 </div>
@@ -486,7 +486,7 @@ export default function Preferences() {
             <h2 className="text-base sm:text-lg font-semibold text-white">
               Filter by Regulatory Agencies (Optional)
             </h2>
-            <p className="text-xs sm:text-sm text-muted-light leading-relaxed">
+            <p className="text-[14px] text-muted-light leading-relaxed">
               Filter alerts by specific regulatory agencies for more targeted updates.
             </p>
           </div>
@@ -498,7 +498,7 @@ export default function Preferences() {
                 <h3 className="text-sm sm:text-base font-semibold text-green-900">
                   All Agencies (Recommended)
                 </h3>
-                <p className="text-xs sm:text-sm text-green-700 leading-relaxed">
+                <p className="text-[15px] text-green-700 leading-relaxed">
                   Receive alerts from all supported agencies in your selected jurisdictions.
                 </p>
               </div>
@@ -538,7 +538,7 @@ export default function Preferences() {
                   >
                     <div className="flex items-center justify-between gap-3">
                       <span
-                        className={`text-xs sm:text-sm font-medium leading-tight ${
+                        className={`text-[15px] font-medium leading-tight ${
                           agency.disabled ? 'text-muted' : 'text-white'
                         }`}
                       >
@@ -590,7 +590,7 @@ export default function Preferences() {
                   >
                     <div className="flex items-center justify-between gap-3">
                       <span
-                        className={`text-xs sm:text-sm font-medium leading-tight ${
+                        className={`text-[15px] font-medium leading-tight ${
                           agency.disabled ? 'text-muted' : 'text-white'
                         }`}
                       >

@@ -212,7 +212,7 @@ export default function Login() {
                 />
               </Link>
             </div>
-            <div className="flex flex-col max-w-2xl text-white gap-[48px]">
+            <div className="flex flex-col max-w-2xl text-[#FFFFFF] gap-[48px]">
               <div className="flex flex-col gap-[8px]">
                 <h1 className="text-3xl sm:text-4xl md:text-[40px] leading-tight font-bold">
                   Regulatory Intelligence for
@@ -257,7 +257,7 @@ export default function Login() {
                 ))}
               </div>
             </div>
-            <div className="mt-auto mx-auto pt-8 text-white/80 text-xs sm:text-sm flex gap-4 flex-wrap items-center">
+            <div className="mt-auto mx-auto pt-8 text-[#FFFFFF]/80 text-xs sm:text-sm flex gap-4 flex-wrap items-center">
               <Link className="hover:underline" href="/terms">
                 Term & Conditions
               </Link>
@@ -279,7 +279,7 @@ export default function Login() {
         <div className="flex flex-col w-full max-w-[560px] gap-[32px] p-6 sm:p-8 md:p-10 lg:p-14 xl:p-16 ">
           <div className="text-center">
             <h1 className="text-[26px] sm:text-3xl font-bold">Welcome back 👋</h1>
-            <p className="text-[10px]">Empower your experience by login to your account</p>
+            <p className="text-[14px]">Empower your experience by login to your account</p>
           </div>
           <FormProvider {...loginForm}>
             <Form
@@ -292,7 +292,7 @@ export default function Login() {
                 name="email" // keep this as "email" for consistency in backend handling
                 render={({ field }) => (
                   <FormItem className="flex flex-col">
-                    <FormLabel className="text-[#999999] text-[10px]">Email Address</FormLabel>
+                    <FormLabel className="text-[#999999] text-[14px]">Email Address</FormLabel>
                     <FormControl>
                       <Input
                         type="text"
@@ -314,7 +314,7 @@ export default function Login() {
 
                   return (
                     <FormItem className="flex flex-col">
-                      <FormLabel className="text-[#999999] text-[10px]">Password</FormLabel>
+                      <FormLabel className="text-[#999999] text-[14px]">Password</FormLabel>
                       <FormControl>
                         <Input
                           type={showPassword ? 'text' : 'password'}
@@ -337,7 +337,7 @@ export default function Login() {
 
               <div className="flex justify-center">
                 <Link
-                  className="text-sm py-[8px] text-[#1954b3] hover:underline cursor-pointer"
+                  className="py-[8px] text-[#1954b3] hover:underline cursor-pointer text-[14px]"
                   href="/auth/forgot-password"
                 >
                   Forgot password
@@ -347,11 +347,11 @@ export default function Login() {
               {/* Primary Sign In button */}
               <button
                 type="submit"
-                className="w-full h-11 rounded-full bg-[#2B58D8] text-white font-medium transition-colors hover:bg-[#1f46b5] disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full h-11 rounded-full bg-[#2B58D8] text-[#FFFFFF] font-medium transition-colors hover:bg-[#1f46b5] disabled:opacity-50 disabled:cursor-not-allowed"
                 disabled={isLoading}
               >
                 {isLoading ? (
-                  <span className="inline-flex items-center gap-2">
+                  <span className="inline-flex items-center gap-2 ">
                     <Loader2 className="h-4 w-4 animate-spin" /> Signing in...
                   </span>
                 ) : (
@@ -360,8 +360,8 @@ export default function Login() {
               </button>
             </Form>
           </FormProvider>
-          <div className="flex justify-center items-center text-sm gap-[3px]">
-            <p className="m-0 p-0 text-gray-600 font-bold">Don’t have an account?</p>
+          <div className="flex justify-center items-center gap-[3px]">
+            <p className="m-0 p-0 text-gray-600 font-bold text-[14px]">Don’t have an account?</p>
             <Link
               className="p-0 h-auto text-[#1954b3] hover:underline cursor-pointer"
               href="/auth/sign-up"

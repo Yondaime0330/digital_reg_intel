@@ -1,5 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
+import { useRouter } from "next/navigation"
 import Image from 'next/image';
 import Button from '@/components/ui/Button';
 
@@ -15,6 +16,7 @@ interface TabContent {
 }
 
 export default function FeaturesSection() {
+  const router = useRouter();
   const [selectedTab, setSelectedTab] = useState<string>('regmonitor');
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
@@ -103,11 +105,7 @@ export default function FeaturesSection() {
       }, 300);
     }
   };
-
-  const handleStartTrial = (): void => {
-    // Navigate to trial signup
-  };
-
+ 
   return (
     <section className="w-full relative">
       <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 md:py-20 lg:py-24">
@@ -293,7 +291,7 @@ export default function FeaturesSection() {
                 type="button"
                 className="py-3 sm:py-4 px-8 sm:px-10 md:px-12 bg-gradient-to-r from-[#295FD8] to-[#3FB1EA] font-bold text-sm sm:text-base uppercase rounded-full hover:shadow-xl transition-all duration-300 transform hover:scale-105"
                 style={{ color: '#ffffff' }}
-                onClick={handleStartTrial}
+                onClick={() => router.push("/auth/sign-up")}
               >
                 START YOUR TRIAL TODAY
               </button>

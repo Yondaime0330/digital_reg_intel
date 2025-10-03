@@ -4,8 +4,10 @@ import Link from 'next/link';
 import Image from 'next/image';
 import Button from 'components/ui/Button';
 import { useAuth } from '@/lib/context/User.context';
+import { useRouter } from "next/navigation"
 
 export default function HeroSection() {
+  const router = useRouter();
   const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState<boolean>(false);
   const [mounted, setMounted] = useState<boolean>(false);
@@ -15,10 +17,6 @@ export default function HeroSection() {
   useEffect(() => {
     setMounted(true);
   }, []);
-
-  const handleStartTrial = (): void => {
-    // Navigate to trial signup
-  };
 
   const toggleMenu = (): void => {
     setIsMenuOpen(!isMenuOpen);
@@ -357,7 +355,7 @@ export default function HeroSection() {
 
             <div className="flex flex-col items-start gap-3 sm:gap-4">
               <Button
-                onClick={handleStartTrial}
+                onClick={() => router.push("/auth/sign-up")}
                 className="h-11 sm:h-12 md:h-13 lg:h-14 px-4 sm:px-5 md:px-6 lg:px-7 rounded-full bg-[linear-gradient(90deg,var(--primary-background)_0%,var(--primary-light)_100%)] text-[var(--primary-foreground)] text-sm sm:text-base lg:text-lg font-semibold shadow-[0_8px_20px_rgba(42,98,230,0.25)] hover:opacity-95 transition-all duration-200 hover:shadow-[0_12px_24px_rgba(42,98,230,0.35)]"
               >
                 START 14-DAY TRIAL

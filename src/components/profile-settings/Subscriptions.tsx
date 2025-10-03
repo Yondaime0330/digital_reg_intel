@@ -257,7 +257,7 @@ export default function Subscription() {
         setSubscriptionData(null);
 
         // Optional: clear any local/session state related to subscription
-        router.push('/chooseplan'); // Redirect user
+        // router.push('/chooseplan'); // Redirect user
       } else {
         setCancellationMessage('Failed to cancel the subscription.');
       }
@@ -273,7 +273,7 @@ export default function Subscription() {
       <div className="w-full mb-8">
         <div className="flex flex-col space-y-2">
           <h1 className="text-2xl sm:text-3xl font-bold text-white">Subscription & Billing</h1>
-          <p className="text-sm sm:text-base text-muted-light">
+          <p className="text-[14px] text-muted-light">
             Manage your subscription and billing details
           </p>
         </div>
@@ -281,11 +281,11 @@ export default function Subscription() {
       </div>
 
       {/* Main Content Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
+      <div className="w-full grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
         {/* Subscription Card */}
         <div className="bg-fifth border border-gray-200 rounded-2xl shadow-sm hover:shadow-md transition-shadow duration-200">
           <div className="p-5 sm:p-6 lg:p-8">
-            {subscriptionData ? (
+            {subscriptionData && !subscriptionData.cancel_at_period_end ? (
               <div className="space-y-5">
                 {/* Plan Header */}
                 <div className="text-center space-y-3">
@@ -299,7 +299,7 @@ export default function Subscription() {
                     </div>
                     <div className="text-sm text-muted">/{subscriptionData.interval}</div>
                   </div>
-                  <div className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
+                  <div className="inline-flex items-center px-2.5 py-1 rounded-full text-[16px] font-medium bg-blue-50 text-blue-700 border border-blue-200">
                     <CheckCircle className="w-3 h-3 mr-1" />
                     Active Plan
                   </div>
@@ -320,7 +320,7 @@ export default function Subscription() {
                       })}
                     </span>
                   </div>
-                  <div className="text-xs text-muted italic">
+                  <div className="text-[16px] text-muted italic">
                     Your plan will auto-renew monthly.
                   </div>
                 </div>
@@ -328,7 +328,7 @@ export default function Subscription() {
                 {/* Features */}
                 <div className="bg-secondary border border-gray-100 rounded-xl p-4 space-y-3">
                   <h3 className="text-sm font-semibold text-white">Descriptions</h3>
-                  <div className="space-y-2 text-xs sm:text-sm">
+                  <div className="space-y-2 text-[16px] sm:text-sm">
                     <div className="font-medium text-white">
                       Auto-renews monthly — cancel anytime
                     </div>
@@ -358,11 +358,11 @@ export default function Subscription() {
                         <li key={index} className="space-y-1">
                           <div className="flex items-start gap-2">
                             <CheckCircle className="w-3 h-3 text-green-500 mt-0.5 flex-shrink-0" />
-                            <div className="font-medium text-white leading-tight text-xs">
+                            <div className="font-medium text-white leading-tight text-[16px]">
                               {feature.title}
                             </div>
                           </div>
-                          <div className="text-xs text-muted-light ml-5 leading-relaxed">
+                          <div className="text-[14px] text-muted-light ml-5 leading-relaxed">
                             {feature.desc}
                           </div>
                         </li>
@@ -393,7 +393,7 @@ export default function Subscription() {
                 <div className="inline-flex items-center justify-center w-16 h-16 bg-red-50 rounded-full mb-4">
                   <CreditCard className="w-8 h-8 text-red-500" />
                 </div>
-                <h3 className="text-lg font-semibold text-white mb-2">No Active Subscription</h3>
+                <h3 className="text-[14px] font-semibold text-white mb-2">No Active Subscription</h3>
                 <p className="text-sm text-red-600 mb-6">
                   {cancellationMessage || 'No active subscription found.'}
                 </p>
@@ -449,7 +449,7 @@ export default function Subscription() {
                       {/* Status and View Invoice Button */}
                       <div className="flex items-center gap-2">
                         {/* Status - Light green rounded button */}
-                        <div className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-green-50 text-green-700 border border-green-200">
+                        <div className="inline-flex items-center px-2.5 py-1 rounded-full text-[16px] font-semibold bg-green-50 text-green-700 border border-green-200">
                           <CheckCircle className="w-3 h-3 mr-1" />
                           {invoice.status}
                         </div>
@@ -474,7 +474,7 @@ export default function Subscription() {
                                 toast.error('Invoice URL not available');
                               }
                             }}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 border border-gray-300 bg-secondary text-muted hover:bg-gray-50 rounded-lg text-xs font-medium transition-colors duration-200"
+                            className="inline-flex items-center gap-1 px-3 py-1.5 border border-gray-300 bg-secondary text-muted hover:bg-gray-50 rounded-lg text-[16px] font-medium transition-colors duration-200"
                           >
                             <ExternalLink className="w-3 h-3" />
                             View invoice
@@ -491,7 +491,7 @@ export default function Subscription() {
                   <CreditCard className="w-8 h-8 text-gray-400" />
                 </div>
                 <h3 className="text-sm font-medium text-white mb-1">No billing history</h3>
-                <p className="text-xs text-muted">
+                <p className="text-[16px] text-muted">
                   Your invoices will appear here once you have an active subscription.
                 </p>
               </div>

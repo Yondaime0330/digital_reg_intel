@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, ReactNode, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { useAuth } from '@/lib/context/User.context';
 import Loader from '@/components/ui/Loader';
 
@@ -14,9 +14,22 @@ export default function ProtectedRoute({
   children,
   redirectTo = '/auth/login',
 }: ProtectedRouteProps) {
-  const { isAuthenticated, loading, checkAuth } = useAuth();
+  const { isAuthenticated, loading, checkAuth, userProfile } = useAuth();
   const router = useRouter();
+  const pathname = usePathname();
   const [isChecking, setIsChecking] = useState(true);
+
+  // Define allowed routes for unpaid users (when trial has expired)
+  const allowedRoutesForUnpaidUsers = ['/profile-settings', '/dashboard', "/contact"];
+
+  // Function to check if user is within trial period
+  const isWithinTrialPeriod = (createdAt: string): boolean => {
+    const createdDate = new Date(createdAt);
+    const currentDate = new Date();
+    const trialEndDate = new Date(createdDate.getTime() + (14 * 24 * 60 * 60 * 1000)); // 14 days in milliseconds
+
+    return currentDate <= trialEndDate;
+  };
 
   useEffect(() => {
     const verifyAuth = async () => {
@@ -25,8 +38,27 @@ export default function ProtectedRoute({
         return;
       }
 
-      // If already authenticated, just mark checking as done
-      if (isAuthenticated) {
+      // If already authenticated, check payment status and trial period
+      if (isAuthenticated && userProfile) {
+        // Check if user has paid
+        if (!userProfile.has_paid) {
+          // Check if user is within trial period
+          const isInTrial = isWithinTrialPeriod(userProfile.created_at);
+
+          if (!isInTrial) {
+            // Trial has expired, check if current route is allowed for unpaid users
+            const isAllowedRoute = allowedRoutesForUnpaidUsers.some(route =>
+              pathname === route || pathname.startsWith(route + '/')
+            );
+
+            if (!isAllowedRoute) {
+              // Redirect to subscription page if not on allowed route
+              router.push('/profile-settings?page=subscription');
+              return;
+            }
+          }
+          // If in trial period, allow access to all routes
+        }
         setIsChecking(false);
         return;
       }
@@ -46,7 +78,7 @@ export default function ProtectedRoute({
     };
 
     verifyAuth();
-  }, [loading, isAuthenticated, checkAuth, router, redirectTo]);
+  }, [loading, isAuthenticated, checkAuth, router, redirectTo, userProfile, pathname]);
 
   // Show loading while checking authentication
   if (loading || isChecking) {

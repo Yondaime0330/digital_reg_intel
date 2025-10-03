@@ -134,7 +134,7 @@ export default function CompanyProfile() {
             <h1 className="text-xl sm:text-2xl font-semibold text-white tracking-tight">
               Company Profile
             </h1>
-            <p className="text-sm text-muted-light leading-relaxed">
+            <p className="text-[14px] text-muted-light leading-relaxed">
               Manage your company information and settings.
             </p>
           </div>
@@ -158,7 +158,7 @@ export default function CompanyProfile() {
                       </svg>
                     </div>
                     <div className="ml-3">
-                      <p className="text-sm font-medium text-red-800">{errorMessage}</p>
+                      <p className="text-[14px] font-medium text-red-800">{errorMessage}</p>
                     </div>
                   </div>
                 </div>
@@ -180,7 +180,7 @@ export default function CompanyProfile() {
                       </svg>
                     </div>
                     <div className="ml-3">
-                      <p className="text-sm font-medium text-green-800">{successMessage}</p>
+                      <p className="text-[14px] font-medium text-green-800">{successMessage}</p>
                     </div>
                   </div>
                 </div>
@@ -192,7 +192,7 @@ export default function CompanyProfile() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
             {/* Company Name */}
             <div className="space-y-2">
-              <label htmlFor="company-name" className="block text-sm font-medium text-gray-700">
+              <label htmlFor="company-name" className="block text-[14px] font-medium text-gray-700">
                 Company Name <span className="text-red-500">*</span>
               </label>
               <Input
@@ -201,7 +201,7 @@ export default function CompanyProfile() {
                 value={companyName}
                 onChange={(e) => setCompanyName(e.target.value)}
                 placeholder="e.g., Chainlytics Inc."
-                className="w-full px-4 py-3 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200 placeholder:text-gray-400"
+                className="w-full px-4 py-3 text-[16px] border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200 placeholder:text-gray-400"
                 required
                 aria-describedby="company-name-help"
               />
@@ -209,7 +209,7 @@ export default function CompanyProfile() {
 
             {/* Website */}
             <div className="space-y-2">
-              <label htmlFor="website" className="block text-sm font-medium text-gray-700">
+              <label htmlFor="website" className="block text-[14px] font-medium text-gray-700">
                 Website <span className="text-red-500">*</span>
               </label>
               <Input
@@ -218,7 +218,7 @@ export default function CompanyProfile() {
                 value={website}
                 onChange={(e) => setWebsite(e.target.value)}
                 placeholder="e.g., https://chainlytics.io"
-                className="w-full px-4 py-3 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200 placeholder:text-gray-400"
+                className="w-full px-4 py-3 text-[16px] border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200 placeholder:text-gray-400"
                 required
                 aria-describedby="website-help"
               />
@@ -226,14 +226,14 @@ export default function CompanyProfile() {
 
             {/* Industry */}
             <div className="space-y-2">
-              <label htmlFor="industry" className="block text-sm font-medium text-gray-700">
+              <label htmlFor="industry" className="block text-[14px] font-medium text-gray-700">
                 Industry <span className="text-red-500">*</span>
               </label>
               <select
                 id="industry"
                 value={industry}
                 onChange={(e) => setIndustry(e.target.value)}
-                className="w-full px-4 py-3 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200 bg-secondary"
+                className="w-full px-4 py-3 text-[16px] border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200 bg-secondary"
                 required
                 aria-describedby="industry-help"
               >
@@ -252,14 +252,14 @@ export default function CompanyProfile() {
 
             {/* Company Size */}
             <div className="space-y-2">
-              <label htmlFor="company-size" className="block text-sm font-medium text-gray-700">
+              <label htmlFor="company-size" className="block text-[14px] font-medium text-gray-700">
                 Company Size <span className="text-red-500">*</span>
               </label>
               <select
                 id="company-size"
                 value={companySize}
                 onChange={(e) => setCompanySize(e.target.value)}
-                className="w-full px-4 py-3 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200 bg-secondary"
+                className="w-full px-4 py-3 text-[16px] border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200 bg-secondary"
                 required
                 aria-describedby="company-size-help"
               >
@@ -276,7 +276,7 @@ export default function CompanyProfile() {
           {/* Jurisdictions Section */}
           <div className="space-y-4">
             <div className="flex flex-col space-y-2">
-              <label className="block text-sm font-medium text-gray-700">
+              <label className="block text-[14px] font-medium text-gray-700">
                 Jurisdictions <span className="text-red-500">*</span>
               </label>
             </div>
@@ -311,7 +311,7 @@ export default function CompanyProfile() {
                     aria-describedby={`jurisdiction-${index}-description`}
                   />
                   <span
-                    className={`text-sm font-medium ${
+                    className={`text-[14px] font-medium ${
                       jurisdiction.includes(item) ? 'text-blue-800' : 'text-gray-700'
                     }`}
                   >
@@ -336,12 +336,12 @@ export default function CompanyProfile() {
               ))}
             </div>
             <div className="flex flex-col space-y-2">
-              <p className="text-xs text-gray-500">
+              <p className="text-[14px] text-gray-500">
                 Select the jurisdictions or regulators relevant to your business operations
               </p>
             </div>
             {jurisdiction.length === 0 && errorMessage && (
-              <p className="text-sm text-red-600 mt-2">Please select at least one jurisdiction</p>
+              <p className="text-[14px] text-red-600 mt-2">Please select at least one jurisdiction</p>
             )}
           </div>
           {/* Footer with Actions */}
@@ -352,7 +352,7 @@ export default function CompanyProfile() {
                 <Button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full sm:w-auto px-6 py-3 text-sm font-medium text-[#FFFFFF] bg-blue-600 border border-transparent rounded-lg hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-opacity-20 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 inline-flex items-center justify-center"
+                  className="w-full sm:w-auto px-6 py-3 text-[16px] font-medium text-[#FFFFFF] bg-blue-600 border border-transparent rounded-lg hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-opacity-20 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 inline-flex items-center justify-center"
                 >
                   {isSubmitting ? (
                     <>
