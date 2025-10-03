@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { User } from 'lucide-react';
 
 import ProfileInformation from './ProfileInformation'
 import CompanyProfile from './CompanyProfile';
@@ -33,10 +34,9 @@ export default function ProfileSettingsPage() {
 						className={`flex flex-row justify-start items-center w-full gap-[5px] px-[16px] py-[6px] hover:bg-secondary rounded-full cursor-pointer ${activeTab == 'Profile Information' ? 'bg-secondary' : ''}`}
 						onClick={() => setActiveTab("Profile Information")}
 					>
-						<img
-							src="/images/img_icon_outline_office_building.svg"
-							alt="Profile"
-							className="w-[16px] h-auto"
+						<User
+							size={16}
+							className="text-text-muted"
 						/>
 						<span className="text-[14px] leading-xs text-left text-text-muted">
 							Profile
