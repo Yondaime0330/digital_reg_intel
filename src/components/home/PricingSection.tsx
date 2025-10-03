@@ -1,17 +1,65 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Button from 'components/ui/Button';
+import toast from 'react-hot-toast';
 
 export default function PricingSection() {
   const [selectedPlan, setSelectedPlan] = useState<'yearly' | 'monthly'>('yearly');
+  const [email, setEmail] = useState<string | null>(null);
+  const [userId, setUserId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchUserData = async () => {
+      const storedUser = localStorage.getItem('user');
+      const user = storedUser ? JSON.parse(storedUser) : null;
+
+      if (!user) {
+        console.error('User not logged in');
+        return;
+      }
+
+      setUserId(user.id);
+      setEmail(user.email);
+    };
+
+    fetchUserData();
+  }, []);
+
+  const handleUpgrade = async (plan: string) => {
+    if (!email || !userId) {
+      toast.error('User details missing');
+      return;
+    }
+
+    try {
+      const response = await fetch('/api/upgrade-subscription', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          priceId: plan, // dynamic!
+          userId: userId,
+          email: email,
+        }),
+      });
+
+      const data = await response.json();
+      if (data.url) {
+        window.location.href = data.url;
+      } else {
+        toast.error('No URL returned from Stripe');
+      }
+    } catch (error) {
+      toast.error('Upgrade failed');
+    }
+  };
 
   const handleSelectYearly = (): void => {
-    setSelectedPlan('yearly');
+    handleUpgrade('yearly')
   };
 
   const handleSelectMonthly = (): void => {
-    setSelectedPlan('monthly');
+    handleUpgrade('monthly');
   };
 
   const perks = [

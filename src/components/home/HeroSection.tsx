@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import Button from 'components/ui/Button';
+import UserAvatar from 'components/common/UserAvatar';
 import { useAuth } from '@/lib/context/User.context';
 import { useRouter } from "next/navigation"
 
@@ -11,12 +12,41 @@ export default function HeroSection() {
   const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState<boolean>(false);
   const [mounted, setMounted] = useState<boolean>(false);
+  const [profileImage, setProfileImage] = useState<string>('');
   const { isAuthenticated, userProfile, logout } = useAuth();
-
   // Prevent hydration mismatch by only rendering auth-dependent content after mount
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  // Fetch profile image when user is authenticated
+  useEffect(() => {
+    const fetchProfileImage = async () => {
+      if (!userProfile?.id) return;
+      
+      try {
+        const token = localStorage.getItem('access_token');
+        const response = await fetch(`/api/user/profile?userId=${userProfile.id}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        
+        if (response.ok) {
+          const profileData = await response.json();
+          console.log('Profile data received in HeroSection:', profileData);
+          console.log('Profile image field:', profileData.profile_image);
+          setProfileImage(profileData.profile_image || '');
+        } else {
+          console.error('Failed to fetch profile data:', response.status, response.statusText);
+        }
+      } catch (error) {
+        console.error('Error fetching profile image in HeroSection:', error);
+      }
+    };
+
+    if (mounted && isAuthenticated && userProfile?.id) {
+      fetchProfileImage();
+    }
+  }, [mounted, isAuthenticated, userProfile?.id]);
 
   const toggleMenu = (): void => {
     setIsMenuOpen(!isMenuOpen);
@@ -93,11 +123,7 @@ export default function HeroSection() {
   };
 
   // User Avatar Component
-  const UserAvatar = () => {
-    const initials = userProfile?.username
-      ? userProfile.username.slice(0, 2).toUpperCase()
-      : userProfile?.email?.slice(0, 2).toUpperCase() || 'U';
-
+  const UserAvatarComponent = () => {
     return (
       <div className="relative">
         <button
@@ -105,10 +131,14 @@ export default function HeroSection() {
           className="flex items-center gap-2 p-1 rounded-full hover:bg-[var(--bg-card)]/50 transition-colors"
           aria-label="User menu"
         >
-          <div className="w-8 h-8 lg:w-9 lg:h-9 rounded-full bg-[var(--primary-background)] flex items-center justify-center text-[var(--primary-foreground)] text-xs lg:text-sm font-semibold">
-            {initials}
-          </div>
-          <span className="hidden md:inline text-[var(--text-primary)] text-sm lg:text-base font-medium">
+          <UserAvatar
+            name={userProfile?.username}
+            email={userProfile?.email}
+            profileImage={profileImage}
+            size="md"
+            className="w-8 h-8 lg:w-9 lg:h-9"
+          />
+          <span className="hidden md:inline text-[var(--text-primary)] text-sm lg:text-base font-medium cursor-pointer">
             {userProfile?.username || userProfile?.email?.split('@')[0] || 'User'}
           </span>
         </button>
@@ -219,7 +249,7 @@ export default function HeroSection() {
                   {/* Conditional rendering based on authentication */}
                   {mounted && (
                     isAuthenticated ? (
-                      <UserAvatar />
+                      <UserAvatarComponent />
                     ) : (
                       <>
                         <Link
@@ -306,12 +336,14 @@ export default function HeroSection() {
                     isAuthenticated ? (
                       <div className="flex flex-col gap-2">
                         <div className="flex items-center gap-2 px-2 py-2">
-                          <div className="w-8 h-8 rounded-full bg-[var(--primary-background)] flex items-center justify-center text-[var(--primary-foreground)] text-xs font-semibold">
-                            {userProfile?.username?.slice(0, 2).toUpperCase() ||
-                              userProfile?.email?.slice(0, 2).toUpperCase() ||
-                              'U'}
-                          </div>
-                          <span className="text-sm text-[var(--text-primary)] font-medium">
+                          <UserAvatar
+                            name={userProfile?.username}
+                            email={userProfile?.email}
+                            profileImage={profileImage}
+                            size="sm"
+                            className="w-8 h-8"
+                          />
+                          <span className="text-sm text-[var(--text-primary)] font-medium cursor-pointer">
                             {userProfile?.username || userProfile?.email?.split('@')[0] || 'User'}
                           </span>
                         </div>

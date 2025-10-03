@@ -19,6 +19,7 @@ const Sidebar = ({ className, isOpen = false, onToggle }: SidebarProps) => {
   const [menuOpen, setMenuOpen] = useState(isOpen);
   const [userName, setUserName] = useState('User');
   const [userEmail, setUserEmail] = useState('');
+  const [profileImage, setProfileImage] = useState<string>('');
   const { userProfile, logout } = useAuth();
 
   useEffect(() => {
@@ -29,13 +30,34 @@ const Sidebar = ({ className, isOpen = false, onToggle }: SidebarProps) => {
         const user = JSON.parse(userData);
         setUserName(user.username || user.email || 'User');
         setUserEmail(user.email || '');
+        
+        // Fetch user profile with profile image
+        const fetchUserProfile = async () => {
+          try {
+            const token = localStorage.getItem('access_token');
+            const response = await fetch(`/api/user/profile?userId=${user.id}`, {
+              headers: { Authorization: `Bearer ${token}` },
+            });
+            
+            if (response.ok) {
+              const profileData = await response.json();
+              console.log('Profile data received:', profileData);
+              console.log('Profile image field:', profileData.profile_image);
+              setProfileImage(profileData.profile_image || '');
+            }
+          } catch (error) {
+            console.error('Error fetching user profile:', error);
+          }
+        };
+        
+        fetchUserProfile();
       } catch (error) {
         console.error('Error parsing user data:', error);
         setUserName('User');
       }
     }
   }, []);
-
+console.log(profileImage, "image")
   const toggleMenu = () => {
     setMenuOpen(!menuOpen);
     if (onToggle) {
@@ -110,9 +132,9 @@ const Sidebar = ({ className, isOpen = false, onToggle }: SidebarProps) => {
                   onClick={() => router.push('/profile-settings')}
                 >
                   <div className="ml-3">
-                    <UserAvatar name={userName} email={userEmail} size="sm" />
+                    <UserAvatar name={userName} email={userEmail} size="sm" profileImage={profileImage} />
                   </div>
-                  <p className="text-sm font-semibold leading-base text-left text-white ml-2">
+                  <p className="text-sm font-semibold leading-base text-left text-white ml-2 cursor-pointer">
                     {userName}
                   </p>
                 </div>
@@ -185,9 +207,9 @@ const Sidebar = ({ className, isOpen = false, onToggle }: SidebarProps) => {
               onClick={() => router.push('/profile-settings')}
             >
               <div className="ml-3">
-                <UserAvatar name={userName} email={userEmail} size="sm" />
+                <UserAvatar name={userName} email={userEmail} size="sm" profileImage={profileImage} />
               </div>
-              <p className="text-sm font-semibold leading-base text-left text-white ml-2">
+              <p className="text-sm font-semibold leading-base text-left text-white ml-2 cursor-pointer">
                 {userName}
               </p>
             </div>

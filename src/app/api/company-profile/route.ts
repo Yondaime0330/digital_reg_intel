@@ -42,6 +42,13 @@ export async function POST(request: NextRequest) {
     // Extract company data from the request body
     const body = await request.json();
     const { userId, company_name, website, industry, company_size, jurisdiction } = body;
+    
+    // Debug logging
+    console.log('Received jurisdiction:', jurisdiction, 'Type:', typeof jurisdiction);
+    
+    // Ensure jurisdiction is an array
+    const jurisdictionArray = Array.isArray(jurisdiction) ? jurisdiction : [jurisdiction].filter(Boolean);
+    console.log('Processed jurisdiction array:', jurisdictionArray);
 
     // Check if the user already has a company profile
     const existingCompany = await CompanyProfile.findOne({ company_id: userId }).lean().exec();
@@ -54,7 +61,7 @@ export async function POST(request: NextRequest) {
           company_name,
           industry,
           size: company_size,
-          jurisdiction,
+          jurisdiction: jurisdictionArray,
           description: website,
           updated_at: new Date(),
         },
@@ -71,7 +78,7 @@ export async function POST(request: NextRequest) {
         company_name,
         industry,
         size: company_size,
-        jurisdiction,
+        jurisdiction: jurisdictionArray,
         description: website,
         created_at: new Date(),
         updated_at: new Date(),

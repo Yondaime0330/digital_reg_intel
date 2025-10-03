@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
       payment_method_types: ['card'],
       line_items: [
         {
-          price: priceId, // dynamic pricing
+          price: priceId === "monthly" ? process.env.MONTHLY_PRICE_ID! : process.env.YEARLY_PRICE_ID!, // dynamic pricing
           quantity: 1,
         },
       ],

@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import Button from '@/components/ui/Button';
 import { useRouter } from "next/navigation"
-
+import toast from 'react-hot-toast';
 interface ROIItem {
   id: string;
   title: string;
@@ -16,6 +16,26 @@ export default function ROISection() {
   const router = useRouter();
   const [mounted, setMounted] = useState(false);
   const [animatedPercentages, setAnimatedPercentages] = useState<{ [key: string]: number }>({});
+
+  const [email, setEmail] = useState<string | null>(null);
+  const [userId, setUserId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchUserData = async () => {
+      const storedUser = localStorage.getItem('user');
+      const user = storedUser ? JSON.parse(storedUser) : null;
+
+      if (!user) {
+        console.error('User not logged in');
+        return;
+      }
+
+      setUserId(user.id);
+      setEmail(user.email);
+    };
+
+    fetchUserData();
+  }, []);
 
   // Prevent hydration mismatch
   useEffect(() => {
@@ -73,6 +93,41 @@ export default function ROISection() {
   }, [mounted, roiItems]);
 
 
+  const handleUpgrade = async (plan: string) => {
+    if (!email || !userId) {
+      toast.error('User details missing');
+      return;
+    }
+
+    try {
+      const response = await fetch('/api/upgrade-subscription', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          priceId: plan, // dynamic!
+          userId: userId,
+          email: email,
+        }),
+      });
+
+      const data = await response.json();
+      if (data.url) {
+        window.location.href = data.url;
+      } else {
+        toast.error('No URL returned from Stripe');
+      }
+    } catch (error) {
+      toast.error('Upgrade failed');
+    }
+  };
+
+  const handleSelectYearly = (): void => {
+    handleUpgrade('yearly')
+  };
+
+  const handleSelectMonthly = (): void => {
+    handleUpgrade('monthly');
+  };
 
   return (
     <section className="w-full relative bg-gradient-to-b from-white to-gray-50/50" id="pricing">
@@ -240,7 +295,7 @@ export default function ROISection() {
                       <Button
                         text="SELECT YEARLY"
                         className="text-xs sm:text-sm lg:text-[14px] font-semibold leading-tight text-center bg-[#ffffff] text-[#000000] hover:bg-[#ffffff] hover:text-[#000000] uppercase border-none rounded-2xl lg:rounded-[24px] px-6 sm:px-7 md:px-8 lg:px-[32px] py-2 sm:py-3 lg:py-[12px] w-auto"
-                        onClick={() => router.push('/profile-settings?page=subscription')}
+                        onClick={() => handleSelectYearly()}
                       />
                     </div>
                   </div>
@@ -272,7 +327,7 @@ export default function ROISection() {
                       <Button
                         text="SELECT MONTHLY"
                         className="text-xs sm:text-sm lg:text-[14px] font-semibold leading-tight text-center text-[var(--button-primary-text)] uppercase bg-[#295fd8] border-none rounded-2xl lg:rounded-[24px] px-6 sm:px-7 md:px-8 lg:px-[32px] py-2 sm:py-3 lg:py-[12px] w-auto "
-                        onClick={() => router.push('/profile-settings?page=subscription')}
+                        onClick={() => handleSelectMonthly()}
                       />
                     </div>
                   </div>

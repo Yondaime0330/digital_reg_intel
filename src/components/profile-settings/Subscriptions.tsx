@@ -4,7 +4,6 @@ import { Loader, ExternalLink, CreditCard, Calendar, CheckCircle } from 'lucide-
 import type { Stripe } from 'stripe';
 import Button from '../ui/Button';
 import toast from 'react-hot-toast';
-
 // Extended Invoice interface to include all necessary properties
 interface Invoice {
   id: string;
@@ -178,6 +177,7 @@ export default function Subscription() {
 
         if (data.subscription) {
           setSubscriptionData(data.subscription);
+          console.log('Received invoices:', data.invoices);
           setInvoices(data.invoices || []);
         } else {
           toast.error('No subscription found');
@@ -207,7 +207,7 @@ export default function Subscription() {
     );
   }
 
-  const handleUpgrade = async (selectedPriceId: string) => {
+  const handleUpgrade = async (plan: string) => {
     if (!email || !userId) {
       toast.error('User details missing');
       return;
@@ -218,7 +218,7 @@ export default function Subscription() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          priceId: selectedPriceId, // dynamic!
+          priceId: plan, // dynamic!
           userId: userId,
           email: email,
         }),
@@ -372,13 +372,13 @@ export default function Subscription() {
 
                 {/* Action Buttons */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <button
+                  {/* <button
                     className="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-[#FFFFFF] px-4 py-2.5 rounded-xl text-sm font-medium transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
                     onClick={() => handleUpgrade(selectedPlanId)}
                   >
                     <CreditCard className="w-4 h-4" />
                     Upgrade Subscription
-                  </button>
+                  </button> */}
                   <button
                     className="flex items-center justify-center gap-2 border border-red-300 bg-secondary text-red-600 hover:bg-red-50 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
                     onClick={handleCancel}
@@ -388,21 +388,31 @@ export default function Subscription() {
                 </div>
               </div>
             ) : (
-              <div className="text-center py-12">
-                <div className="inline-flex items-center justify-center w-16 h-16 bg-red-50 rounded-full mb-4">
-                  <CreditCard className="w-8 h-8 text-red-500" />
+              <div className="text-center py-16">
+                <div className="inline-flex items-center justify-center w-20 h-20 bg-red-500/10 rounded-full mb-6 border border-red-500/20">
+                  <CreditCard className="w-10 h-10 text-red-400" />
                 </div>
-                <h3 className="text-[14px] font-semibold text-white mb-2">No Active Subscription</h3>
-                <p className="text-sm text-red-600 mb-6">
+                <h3 className="text-xl font-bold text-white mb-3">No Active Subscription</h3>
+                <p className="text-base text-red-400 mb-8 max-w-md mx-auto">
                   {cancellationMessage || 'No active subscription found.'}
                 </p>
-                <button
-                  className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-[#FFFFFF] px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200"
-                  onClick={() => handleUpgrade(selectedPlanId)}
-                >
-                  <CreditCard className="w-4 h-4" />
-                  Choose a Plan
-                </button>
+                <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                  <button
+                    className="inline-flex items-center gap-3 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-[#FFFFFF] px-6 py-4 rounded-2xl text-base font-semibold transition-all duration-300 hover:shadow-lg hover:scale-105"
+                    onClick={() => handleUpgrade("monthly")}
+                  >
+                    <CreditCard className="w-5 h-5" />
+                    Monthly Plan
+                  </button>
+
+                  <button
+                    className="inline-flex items-center gap-3 bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-[#FFFFFF] px-6 py-4 rounded-2xl text-base font-semibold transition-all duration-300 hover:shadow-lg hover:scale-105"
+                    onClick={() => handleUpgrade("yearly")}
+                  >
+                    <CreditCard className="w-5 h-5" />
+                    Yearly Plan
+                  </button>
+                </div>
               </div>
             )}
           </div>
@@ -457,6 +467,7 @@ export default function Subscription() {
                         {invoice.hosted_invoice_url && (
                           <button
                             onClick={() => {
+                              console.log('Invoice URL:', invoice.hosted_invoice_url);
                               if (invoice.hosted_invoice_url) {
                                 try {
                                   const newWindow = window.open(invoice.hosted_invoice_url, '_blank', 'noopener,noreferrer');

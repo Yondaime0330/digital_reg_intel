@@ -5,7 +5,7 @@ export interface ICompanyProfile extends Document {
   company_name?: string;
   industry?: string;
   size?: string;
-  jurisdiction?: string;
+  jurisdiction?: string[];
   description?: string;
   created_at: Date;
   updated_at: Date;
@@ -17,7 +17,7 @@ const CompanyProfileSchema = new Schema<ICompanyProfile>(
     company_name: String,
     industry: String,
     size: String,
-    jurisdiction: String,
+    jurisdiction: [String],
     description: String,
     created_at: { type: Date, default: Date.now },
     updated_at: { type: Date, default: Date.now },

@@ -35,6 +35,8 @@ export default function ProfileInformation() {
   const [isLoading, setIsLoading] = useState(true);
   const isFormValid = role && focusAreas.length && jurisdictions.length;
   const [countryCode, setCountryCode] = useState('+1');
+  const [profileImage, setProfileImage] = useState<string>('');
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
 
   // Fetch profile data
   useEffect(() => {
@@ -65,7 +67,29 @@ export default function ProfileInformation() {
       }
     };
 
-    if (userId) fetchProfile();
+    // Fetch user profile data including profile image
+    const fetchUserProfile = async () => {
+      try {
+        const token = localStorage.getItem('access_token');
+        const response = await fetch(`/api/user/profile?userId=${userId}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+
+        if (response.ok) {
+          const userData = await response.json();
+          setUsername(userData.username || '');
+          setEmail(userData.email || '');
+          setProfileImage(userData.profile_image || '');
+        }
+      } catch (error) {
+        console.error('Error fetching user profile:', error);
+      }
+    };
+
+    if (userId) {
+      fetchProfile();
+      fetchUserProfile();
+    }
   }, [userId]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -111,6 +135,53 @@ export default function ProfileInformation() {
     } finally {
       setIsSubmitting(false);
       setTimeout(() => setSuccessMessage(''), 3000);
+    }
+  };
+
+  // Handle profile image upload
+  const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    // Validate file type
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+    if (!allowedTypes.includes(file.type)) {
+      toast.error('Invalid file type. Only JPEG, PNG, GIF, and WebP images are allowed.');
+      return;
+    }
+
+    // Validate file size (max 5MB)
+    const maxSize = 5 * 1024 * 1024; // 5MB
+    if (file.size > maxSize) {
+      toast.error('File too large. Maximum size is 5MB.');
+      return;
+    }
+
+    setIsUploadingImage(true);
+
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('userId', userId);
+
+      const response = await fetch('/api/upload-profile-image', {
+        method: 'POST',
+        body: formData,
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        setProfileImage(result.fileId);
+        toast.success('Profile image updated successfully!');
+      } else {
+        toast.error(result.error || 'Failed to upload image');
+      }
+    } catch (error) {
+      console.error('Error uploading image:', error);
+      toast.error('Failed to upload image');
+    } finally {
+      setIsUploadingImage(false);
     }
   };
 
@@ -234,13 +305,33 @@ export default function ProfileInformation() {
         {/* Profile Picture */}
         <div className="flex justify-start px-4 sm:px-6 lg:px-8 py-6 space-y-8">
           <div className="relative">
-            <UserAvatar name={fullName || username} email={email} size="xl" />
-            <button
-              className="absolute -bottom-2 -right-2 bg-primary-foreground border border-secondary-light rounded-full p-2 hover:bg-secondary-background transition-colors"
-              aria-label="Edit profile picture"
-            >
-              <img src="/images/img_icon_outline_pencil.svg" alt="" className="w-4 h-4" />
-            </button>
+            {profileImage ? (
+              <img
+                src={`/api/files/${profileImage}`}
+                alt="Profile"
+                className="w-24 h-24 rounded-full object-cover border-2 border-gray-200"
+                onError={(e) => {
+                  // Fallback to UserAvatar if image fails to load
+                  e.currentTarget.style.display = 'none';
+                }}
+              />
+            ) : (
+              <UserAvatar name={fullName || username} email={email} size="xl" />
+            )}
+            <label className="absolute -bottom-2 -right-2 bg-primary-foreground border border-secondary-light rounded-full p-2 hover:bg-secondary-background transition-colors cursor-pointer">
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleImageUpload}
+                disabled={isUploadingImage}
+                className="hidden"
+              />
+              {isUploadingImage ? (
+                <div className="w-4 h-4 border-2 border-gray-300 border-t-blue-600 rounded-full animate-spin"></div>
+              ) : (
+                <img src="/images/img_icon_outline_pencil.svg" alt="" className="w-4 h-4" />
+              )}
+            </label>
           </div>
         </div>
 

@@ -16,6 +16,7 @@ interface UserProfile {
   username: string;
   has_paid: boolean;
   twofa_enabled: boolean;
+  profile_image?: string; // GridFS file ID for profile image
   created_at: string;
 }
 
