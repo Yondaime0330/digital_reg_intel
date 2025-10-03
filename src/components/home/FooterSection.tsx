@@ -7,7 +7,56 @@ export default function FooterSection() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     // Handle newsletter signup logic here
-    console.log('Newsletter signup:', email);
+  };
+
+  const scrollToFeatures = (): void => {
+    const featuresSection = document.getElementById('features');
+    if (featuresSection) {
+      featuresSection.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
+    }
+  };
+
+  const scrollToCredibility = (): void => {
+    const credibilitySection = document.getElementById('credibility');
+    if (credibilitySection) {
+      credibilitySection.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
+    }
+  };
+
+  const scrollToPricing = (): void => {
+    const pricingSection = document.getElementById('pricing');
+    if (pricingSection) {
+      pricingSection.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
+    }
+  };
+
+  const scrollToInvestor = (): void => {
+    const investorSection = document.getElementById('investor');
+    if (investorSection) {
+      investorSection.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
+    }
+  };
+
+  const scrollToFAQ = (): void => {
+    const faqSection = document.getElementById('faq');
+    if (faqSection) {
+      faqSection.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
+    }
   };
 
   return (
@@ -126,7 +175,7 @@ export default function FooterSection() {
                     className="h-[60px] w-auto"
                   />
                 </div>
-                <p className="text-white text-sm leading-relaxed max-w-md">
+                <p className="text-white text-[14px] leading-relaxed max-w-md">
                   The regulatory intelligence platform that helps digital executives see what's
                   coming before competitors do.
                 </p>
@@ -137,7 +186,7 @@ export default function FooterSection() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
               {/* Contact Section */}
               <div>
-                <h3 className="text-base font-bold text-white mb-4">Contact</h3>
+                <h3 className="text-[16px] font-bold text-white mb-4">Contact</h3>
                 <div className="space-y-3">
                   <div className="flex items-center">
                     <svg
@@ -153,7 +202,7 @@ export default function FooterSection() {
                         d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
                       />
                     </svg>
-                    <span className="text-white text-sm">info@digitalregintel.com</span>
+                    <span className="text-white text-[14px]">info@digitalregintel.com</span>
                   </div>
                   <div className="flex items-center">
                     <svg
@@ -175,28 +224,28 @@ export default function FooterSection() {
                         d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
                       />
                     </svg>
-                    <span className="text-white text-sm">Seattle, WA</span>
+                    <span className="text-white text-[14px]">Seattle, WA</span>
                   </div>
                 </div>
               </div>
 
               {/* Quick Links Section */}
               <div>
-                <h3 className="text-base font-bold text-white mb-4">Quick Links</h3>
+                <h3 className="text-[16px] font-bold text-white mb-4">Quick Links</h3>
                 <div className="space-y-2">
                   {[
-                    'Features',
-                    'Why Regintelx?',
-                    'Pricing',
-                    'Terms of Services',
-                    'Privacy Policy',
-                  ].map((link) => (
+                    { name: "Credibility", onclick: scrollToCredibility },
+                    { name: "Features", onclick: scrollToFeatures },
+                    { name: "Pricing", onclick: scrollToPricing },
+                    { name: "Investor", onclick: scrollToInvestor },
+                    { name: "FAQ", onclick: scrollToFAQ },  
+                  ].map((link, index) => (
                     <a
-                      key={link}
-                      href="#"
-                      className="block text-white hover:text-blue-600 transition-colors duration-200 text-sm"
+                      key={index}
+                      onClick={link.onclick}
+                      className="block text-white hover:text-blue-600 transition-colors duration-200 text-[14px]"
                     >
-                      {link}
+                      {link.name}
                     </a>
                   ))}
                 </div>
@@ -206,7 +255,7 @@ export default function FooterSection() {
 
           {/* Footer Bottom */}
           <div className="pt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-            <div className="text-gray-500 text-sm text-center sm:text-left">
+            <div className="text-gray-500 text-[14px] text-center sm:text-left">
               © 2025 DigitalRegIntel. All rights reserved.
             </div>
 

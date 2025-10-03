@@ -76,12 +76,12 @@ export async function GET(request: NextRequest) {
     );
 
     // Debug: Log invoice data
-    console.log('Invoice data:', expandedInvoices.map(inv => ({
-      id: inv.id,
-      status: inv.status,
-      hosted_invoice_url: inv.hosted_invoice_url,
-      invoice_pdf: inv.invoice_pdf
-    })));
+    // console.log('Invoice data:', expandedInvoices.map(inv => ({
+    //   id: inv.id,
+    //   status: inv.status,
+    //   hosted_invoice_url: inv.hosted_invoice_url,
+    //   invoice_pdf: inv.invoice_pdf
+    // })));
 
     const item = subscription.items.data[0];
     const price = item.price;

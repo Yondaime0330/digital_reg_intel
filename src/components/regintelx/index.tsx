@@ -9,6 +9,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { v4 as uuidv4 } from 'uuid';
 import Image from 'next/image';
+import { Clock } from 'lucide-react';
 import './index.css';
 
 interface SuggestedQuestion {
@@ -429,7 +430,7 @@ export default function RegIntelXPage() {
 
       // Convert database messages to useChat format and set them directly
       const formattedMessages = (data || []).map((m: any) => ({
-        id: m.id.toString(),
+        id: m._id.toString(),
         role: m.role,
         content: m.content,
         createdAt: new Date(m.created_at),
@@ -720,7 +721,7 @@ export default function RegIntelXPage() {
             onClick={() => setShowHistory(true)}
             className="hover:opacity-80 cursor-pointer transition text-xl"
           >
-            <Image src="/images/notifications/alram.png" alt="history" width={26} height={26} />
+            <Clock size={26} className="text-gray-600" />
           </button>
         </div>
       </div>
@@ -819,7 +820,7 @@ export default function RegIntelXPage() {
           <div className="bg-white rounded-xl shadow-xl w-[90%] max-w-xl relative">
             <div className="flex justify-between items-center p-6">
               <div className="flex items-center gap-2 text-[16px] font-normal text-[#333333]">
-                <Image src="/images/notifications/alram.png" alt="history" width={22} height={22} />
+                <Clock size={26} className="text-gray-600" />
                 <span>History</span>
               </div>
               <button

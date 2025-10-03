@@ -125,7 +125,6 @@ export default function Report({ data, companyName }: ReportProps) {
         }
 
         const user = JSON.parse(storedUser);
-        console.log('Logged in user:', user);
 
         const token = localStorage.getItem('access_token');
         const response = await fetch(`/api/dashboard/reports?userId=${user.id}`, {
@@ -140,7 +139,6 @@ export default function Report({ data, companyName }: ReportProps) {
 
         const reportData = await response.json();
 
-        console.log('Fetched latest report for user:', reportData);
         setUserReport(reportData?.[0] || null);
       } catch (error) {
         console.error('Failed to fetch latest user report:', error);

@@ -1,4 +1,5 @@
 'use client';
+// import Header from '../common/Header';
 import HeroSection from './HeroSection';
 import FeaturesSection from './FeaturesSection';
 import TeamSection from './TeamSection';
@@ -13,6 +14,7 @@ import { Suspense } from 'react';
 export default function HomePage() {
   return (
     <main className="w-full bg-main">
+      {/* <Header /> */}
       <HeroSection />
       <TeamSection />
       <FeaturesSection />

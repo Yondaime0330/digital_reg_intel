@@ -73,7 +73,6 @@ export default function SecuritySettings() {
 
     // Store temporary secret (don't enable yet)
     // TODO: Implement 2FA API endpoint for updating secret
-    console.log('2FA secret would be saved for user:', userId);
   };
 
   const check2FAStatus = async () => {
@@ -132,11 +131,9 @@ export default function SecuritySettings() {
         window: 1,
       });
 
-      console.log('✅ isValid:', isValid);
 
       if (isValid) {
         // TODO: Implement 2FA enable API endpoint
-        console.log('2FA enabled for user:', userId);
 
         setTwofaEnabled(true);
         toast.success('2FA enabled successfully');

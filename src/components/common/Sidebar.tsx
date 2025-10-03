@@ -14,7 +14,7 @@ interface SidebarProps {
   onToggle?: () => void;
 }
 
-const Sidebar = ({ className, isOpen = true, onToggle }: SidebarProps) => {
+const Sidebar = ({ className, isOpen = false, onToggle }: SidebarProps) => {
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(isOpen);
   const [userName, setUserName] = useState('User');

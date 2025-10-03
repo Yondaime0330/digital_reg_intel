@@ -41,7 +41,7 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const searchParams = useSearchParams();
 
-  const { login } = useAuth();
+  const { login, isAuthenticated, loading: authLoading } = useAuth();
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -50,6 +50,13 @@ export default function Login() {
     setInviteId(invitedId);
     setEmail(email);
   }, []);
+
+  // Redirect to dashboard if user is already authenticated
+  useEffect(() => {
+    if (!authLoading && isAuthenticated) {
+      router.push('/dashboard');
+    }
+  }, [isAuthenticated, authLoading, router]);
 
   const inputRefs = Array.from({ length: 6 }, () => useRef<HTMLInputElement>(null));
   useEffect(() => {
@@ -174,7 +181,6 @@ export default function Login() {
         const deviceInfo = `${deviceType} (${osName})`;
 
         // TODO: Implement device logging endpoint if needed
-        console.log('Device info:', { browserName, deviceInfo });
       } catch (logErr) {
         console.error('Device log failed:', logErr);
       }
@@ -194,6 +200,23 @@ export default function Login() {
       setIsEmailVerified(true); // Since it's invite based
     }
   }, [email, inviteId]);
+
+  // Show loading while checking authentication
+  if (authLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="flex items-center gap-2">
+          <Loader2 className="w-6 h-6 animate-spin" />
+          <span>Loading...</span>
+        </div>
+      </div>
+    );
+  }
+
+  // Don't render the form if user is authenticated (will redirect)
+  if (isAuthenticated) {
+    return null;
+  }
 
   return (
     <div className="min-h-screen flex flex-col md:flex-row">

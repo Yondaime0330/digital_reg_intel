@@ -199,8 +199,93 @@ export default function ROISection() {
               </div>
             </div>
           </div>
+
+          <div className="flex flex-col md:flex-row items-center justify-center gap-8 sm:gap-10 md:gap-12 lg:gap-[50px] mt-12 sm:mt-16">
+            {/* Yearly Plan */}
+            <div className=" w-full flex flex-col items-center justify-center">
+              <div className="relative w-full max-w-[560px]">
+                {/* Save Badge - Starburst */}
+                <div className="absolute -top-[20%] -right-[5%] z-10">
+                  <img
+                    src={'/images/home/brand-new.png'}
+                    alt="Save 25%"
+                    className="w-20 sm:w-24 md:w-28 lg:w-[120px] h-20 sm:h-24 md:h-28 lg:h-[120px]"
+                  />
+                </div>
+
+                {/* Yearly Plan Card */}
+                <div className="relative w-full bg-[#191E2B] rounded-2xl sm:rounded-3xl lg:rounded-[16px] p-6 sm:p-7 md:p-8 lg:p-[32px] shadow-lg">
+                  <div className="flex flex-col gap-4 sm:gap-5 md:gap-6 lg:gap-[24px]">
+                    {/* Plan Title and Savings */}
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-[8px]">
+                      <h3 className="text-lg sm:text-xl md:text-2xl lg:text-[24px] font-clash font-medium text-[#FFFFFF]">
+                        Professional Yearly
+                      </h3>
+                      <span className="text-sm sm:text-base md:text-lg lg:text-[20px] font-clash font-medium text-[#3fb1ea]">
+                        (Save up to $2000 a year)
+                      </span>
+                    </div>
+
+                    {/* Price and Button */}
+                    <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 sm:gap-6">
+                      <div className="flex flex-col items-baseline gap-1 sm:gap-2 lg:gap-[8px]">
+                        <h4 className="text-4xl sm:text-5xl md:text-6xl lg:text-[64px] font-clash font-medium text-[#FFFFFF] leading-[1]">
+                          $167
+                        </h4>
+                        <span className="text-lg sm:text-xl md:text-2xl lg:text-[24px] font-clash font-medium text-[#FFFFFF]">
+                          /Month
+                        </span>
+                      </div>
+
+                      <Button
+                        text="SELECT YEARLY"
+                        className="text-xs sm:text-sm lg:text-[14px] font-semibold leading-tight text-center bg-[#ffffff] text-[#000000] hover:bg-[#ffffff] hover:text-[#000000] uppercase border-none rounded-2xl lg:rounded-[24px] px-6 sm:px-7 md:px-8 lg:px-[32px] py-2 sm:py-3 lg:py-[12px] w-auto"
+                        onClick={() => router.push('/profile-settings?page=subscription')}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Monthly Plan */}
+            <div className="w-full flex flex-col items-center justify-center">
+              <div className="relative w-full max-w-[560px]">
+                <div className="w-full bg-main border-2 sm:border-3 md:border-4 border-[#295fd8] rounded-2xl sm:rounded-3xl lg:rounded-[16px] p-6 sm:p-7 md:p-8 lg:p-[32px] shadow-sm">
+                  <div className="flex flex-col gap-4 sm:gap-5 md:gap-6 lg:gap-[24px]">
+                    {/* Plan Title */}
+                    <h3 className="text-lg sm:text-xl md:text-2xl lg:text-[24px] font-clash font-medium text-white">
+                      Professional Monthly
+                    </h3>
+
+                    {/* Price and Button */}
+                    <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 sm:gap-6">
+                      <div className="flex flex-col items-baseline gap-1 sm:gap-2 lg:gap-[8px]">
+                        <h4 className="text-4xl sm:text-5xl md:text-6xl lg:text-[64px] font-clash font-medium text-white leading-[1]">
+                          $225
+                        </h4>
+                        <span className="text-base sm:text-lg md:text-xl lg:text-[20px] font-clash font-medium text-white">
+                          /Month
+                        </span>
+                      </div>
+
+                      <Button
+                        text="SELECT MONTHLY"
+                        className="text-xs sm:text-sm lg:text-[14px] font-semibold leading-tight text-center text-[var(--button-primary-text)] uppercase bg-[#295fd8] border-none rounded-2xl lg:rounded-[24px] px-6 sm:px-7 md:px-8 lg:px-[32px] py-2 sm:py-3 lg:py-[12px] w-auto "
+                        onClick={() => router.push('/profile-settings?page=subscription')}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Disclaimer */}
+          </div>
+
         </div>
       </div>
+
     </section>
   );
 }

@@ -17,9 +17,11 @@ import toast from 'react-hot-toast';
 import Bowser from 'bowser';
 import { registerSchema } from 'lib/schemas/registerSchema';
 import { useSearchParams } from 'next/navigation';
+import { useAuth } from 'lib/context/User.context';
 
 export default function SignUp() {
   const router = useRouter();
+  const { isAuthenticated, loading: authLoading } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
   const [isEmailVerified, setIsEmailVerified] = useState(false);
   const [showOtpModal, setShowOtpModal] = useState(false);
@@ -39,6 +41,13 @@ export default function SignUp() {
   useEffect(() => {
     if (tabParam) setTab(tabParam);
   }, [tabParam]);
+
+  // Redirect to dashboard if user is already authenticated
+  useEffect(() => {
+    if (!authLoading && isAuthenticated) {
+      router.push('/dashboard');
+    }
+  }, [isAuthenticated, authLoading, router]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -296,6 +305,23 @@ export default function SignUp() {
       inputRefs[index - 1].current?.focus();
     }
   };
+
+  // Show loading while checking authentication
+  if (authLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="flex items-center gap-2">
+          <Loader2 className="w-6 h-6 animate-spin" />
+          <span>Loading...</span>
+        </div>
+      </div>
+    );
+  }
+
+  // Don't render the form if user is authenticated (will redirect)
+  if (isAuthenticated) {
+    return null;
+  }
 
   return (
     <div className="min-h-screen flex flex-col md:flex-row">

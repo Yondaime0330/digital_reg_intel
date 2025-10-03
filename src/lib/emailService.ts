@@ -45,7 +45,6 @@ export async function sendEmailViaSMTP({
       html,
     });
 
-    console.log(`[EMAIL SENT ✅] ${to}`);
   } catch (error) {
     console.error('[EMAIL ERROR ❌]', error);
     throw error;
