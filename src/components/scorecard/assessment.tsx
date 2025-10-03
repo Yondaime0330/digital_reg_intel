@@ -166,12 +166,10 @@ export default function ComplianceAssessment() {
       };
 
       // Log the data being sent
-      console.log('Mapped answers:', mappedAnswers);
 
       // Redirect to streaming report page with data
       const queryData = encodeURIComponent(JSON.stringify(mappedAnswers));
       const reportUrl = `/scorecard/report?data=${queryData}`;
-      console.log('Redirecting to:', reportUrl);
 
       router.push(reportUrl);
     } catch (error: any) {
@@ -308,7 +306,7 @@ export default function ComplianceAssessment() {
                   </>
                 ) : (
                   <>
-                    <CheckCircle size={18} className="text-white" />
+                    <CheckCircle size={18} className="text-[#FFFFFF]" />
                     <span>Generate Compliance Summary</span>
                   </>
                 )}
@@ -324,7 +322,7 @@ export default function ComplianceAssessment() {
                   !answers[current.id] ||
                   (Array.isArray(answers[current.id]) && answers[current.id].length === 0)
                     ? 'bg-[#D4D4D44D] text-gray-500 cursor-not-allowed'
-                    : 'bg-[#2A5BD7] text-white cursor-pointer'
+                    : 'bg-[#2A5BD7] text-[#FFFFFF] cursor-pointer'
                 }`}
               >
                 Next

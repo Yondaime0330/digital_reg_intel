@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
 
 interface FAQItem {
@@ -10,7 +10,14 @@ interface FAQItem {
 }
 
 export default function FAQSection() {
-  const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set(['faq-1']));
+  const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set());
+  const [mounted, setMounted] = useState<boolean>(false);
+
+  // Initialize expanded items after mount to prevent hydration mismatch
+  useEffect(() => {
+    setExpandedItems(new Set(['faq-1']));
+    setMounted(true);
+  }, []);
 
   const faqData: FAQItem[] = [
     {
@@ -90,7 +97,7 @@ export default function FAQSection() {
   const rightColumnFAQs = faqData.slice(5);
 
   return (
-    <section className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-[60px] sm:py-[80px] lg:py-[100px] ">
+    <section id="faq" className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-[60px] sm:py-[80px] lg:py-[100px]">
       <div className="flex flex-col gap-[24px] sm:gap-[32px] lg:gap-[38px] items-start w-full max-w-[1080px] mx-auto">
         {/* Section Title */}
         <h2 className="text-[24px] sm:text-[32px] md:text-[40px] lg:text-[48px] xl:text-[56px] font-clash font-medium leading-[30px] sm:leading-[40px] md:leading-[50px] lg:leading-[60px] xl:leading-[69px] text-left text-white">
@@ -110,7 +117,7 @@ export default function FAQSection() {
                     <div className="flex flex-col gap-[8px] sm:gap-[10px] lg:gap-[12px] w-full border-[2px] border-solid border-[linear-gradient(90deg,#295fd8_0%,#3fb1ea_100%)] rounded-[16px] bg-[#f3f7fb] p-[8px] sm:p-[10px] lg:p-[12px]">
                       <button
                         onClick={() => toggleExpanded(faq.id)}
-                        className="flex gap-[12px] sm:gap-[15px] lg:gap-[18px] items-center w-auto"
+                        className="flex gap-[12px] sm:gap-[15px] lg:gap-[18px] items-center w-auto justify-between"
                       >
                         <span className="text-[16px] sm:text-[18px] md:text-[20px] lg:text-[22px] xl:text-[24px] font-clash font-medium leading-[20px] sm:leading-[22px] md:leading-[24px] lg:leading-[26px] xl:leading-[30px] text-left text-white">
                           {faq.question}
@@ -161,7 +168,7 @@ export default function FAQSection() {
                     <div className="flex flex-col gap-[8px] sm:gap-[10px] lg:gap-[12px] w-full border-[2px] border-solid border-[linear-gradient(90deg,#295fd8_0%,#3fb1ea_100%)] rounded-[16px] bg-[#f3f7fb] p-[8px] sm:p-[10px] lg:p-[12px]">
                       <button
                         onClick={() => toggleExpanded(faq.id)}
-                        className="flex gap-[12px] sm:gap-[15px] lg:gap-[18px] items-center w-auto"
+                        className="flex gap-[12px] sm:gap-[15px] lg:gap-[18px] items-center w-auto justify-between"
                       >
                         <span className="text-[16px] sm:text-[18px] md:text-[20px] lg:text-[22px] xl:text-[24px] font-clash font-medium leading-[20px] sm:leading-[22px] md:leading-[24px] lg:leading-[26px] xl:leading-[30px] text-left text-white">
                           {faq.question}

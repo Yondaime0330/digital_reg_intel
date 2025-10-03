@@ -1,17 +1,65 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Button from 'components/ui/Button';
+import toast from 'react-hot-toast';
 
 export default function PricingSection() {
   const [selectedPlan, setSelectedPlan] = useState<'yearly' | 'monthly'>('yearly');
+  const [email, setEmail] = useState<string | null>(null);
+  const [userId, setUserId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchUserData = async () => {
+      const storedUser = localStorage.getItem('user');
+      const user = storedUser ? JSON.parse(storedUser) : null;
+
+      if (!user) {
+        console.error('User not logged in');
+        return;
+      }
+
+      setUserId(user.id);
+      setEmail(user.email);
+    };
+
+    fetchUserData();
+  }, []);
+
+  const handleUpgrade = async (plan: string) => {
+    if (!email || !userId) {
+      toast.error('User details missing');
+      return;
+    }
+
+    try {
+      const response = await fetch('/api/upgrade-subscription', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          priceId: plan, // dynamic!
+          userId: userId,
+          email: email,
+        }),
+      });
+
+      const data = await response.json();
+      if (data.url) {
+        window.location.href = data.url;
+      } else {
+        toast.error('No URL returned from Stripe');
+      }
+    } catch (error) {
+      toast.error('Upgrade failed');
+    }
+  };
 
   const handleSelectYearly = (): void => {
-    setSelectedPlan('yearly');
+    handleUpgrade('yearly')
   };
 
   const handleSelectMonthly = (): void => {
-    setSelectedPlan('monthly');
+    handleUpgrade('monthly');
   };
 
   const perks = [
@@ -55,7 +103,7 @@ export default function PricingSection() {
                   <div className="flex flex-col gap-4 sm:gap-5 md:gap-6 lg:gap-[24px]">
                     {/* Plan Title and Savings */}
                     <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-[8px]">
-                      <h3 className="text-lg sm:text-xl md:text-2xl lg:text-[24px] font-clash font-medium text-[#ffffff]">
+                      <h3 className="text-lg sm:text-xl md:text-2xl lg:text-[24px] font-clash font-medium text-white">
                         Professional Yearly
                       </h3>
                       <span className="text-sm sm:text-base md:text-lg lg:text-[20px] font-clash font-medium text-[#3fb1ea]">
@@ -66,10 +114,10 @@ export default function PricingSection() {
                     {/* Price and Button */}
                     <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 sm:gap-6">
                       <div className="flex flex-col items-baseline gap-1 sm:gap-2 lg:gap-[8px]">
-                        <h4 className="text-4xl sm:text-5xl md:text-6xl lg:text-[64px] font-clash font-medium text-[#ffffff] leading-[1]">
+                        <h4 className="text-4xl sm:text-5xl md:text-6xl lg:text-[64px] font-clash font-medium text-white leading-[1]">
                           $167
                         </h4>
-                        <span className="text-lg sm:text-xl md:text-2xl lg:text-[24px] font-clash font-medium text-[#ffffff]">
+                        <span className="text-lg sm:text-xl md:text-2xl lg:text-[24px] font-clash font-medium text-white">
                           /Month
                         </span>
                       </div>

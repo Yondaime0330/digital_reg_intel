@@ -157,7 +157,7 @@ export default function Report() {
       <div className="bg-secondary border border-[#E0E0E0] rounded-lg p-4 space-y-3 shadow-sm hover:shadow-md transition-shadow duration-200">
         <div className="flex justify-between items-start">
           <div className="flex-1 min-w-0">
-            <h3 className="text-sm font-medium text-white truncate">{username}</h3>
+            <h3 className="text-[14px] font-medium text-white truncate">{username}</h3>
             <p className="text-xs text-muted mt-1">{formatDateShort(item.timestamp)}</p>
           </div>
           <span
@@ -174,7 +174,7 @@ export default function Report() {
               height: 13,
             }}
             onClick={() => handleViewClick(item.id)}
-            className="bg-secondary gap-2 text-black border border-gray-300 hover:bg-gray-50 transition-colors duration-200 text-sm px-3 py-2"
+            className="bg-secondary gap-2 text-black border border-gray-300 hover:bg-gray-50 transition-colors duration-200 text-[14px] px-3 py-2"
           >
             View
           </Button>
@@ -191,7 +191,7 @@ export default function Report() {
           {/* Title Section */}
           <div className="flex flex-col space-y-1">
             <h1 className="text-lg sm:text-xl font-bold text-white">Reports & Exports</h1>
-            <p className="text-sm text-muted-light">Export your regulatory compliance data</p>
+            <p className="text-[14px] text-muted-light">Export your regulatory compliance data</p>
           </div>
 
           {/* Divider */}
@@ -200,10 +200,10 @@ export default function Report() {
           {/* Action Bar - Responsive */}
           <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center space-y-3 sm:space-y-0">
             <div className="flex flex-col space-y-1">
-              <h2 className="text-sm sm:text-base font-semibold text-white">
+              <h2 className="text-[14px] sm:text-base font-semibold text-white">
                 Compliance Assessments
               </h2>
-              <p className="text-xs sm:text-sm text-muted">
+              <p className="text-[14px] text-muted">
                 View your saved compliance assessment results.
               </p>
             </div>
@@ -247,17 +247,17 @@ export default function Report() {
                               index % 2 === 0 ? 'bg-secondary' : 'bg-gray-50/50'
                             }`}
                           >
-                            <td className="px-4 py-4 text-sm text-white max-w-[200px] truncate font-medium">
+                            <td className="px-4 py-4 text-[16px] text-white max-w-[200px] truncate font-medium">
                               {username}
                             </td>
                             <td className="px-4 py-4">
                               <span
-                                className={`font-medium text-xs rounded-full px-3 py-1 ${riskLevel.color}`}
+                                className={`font-medium text-[16px] rounded-full px-3 py-1 ${riskLevel.color}`}
                               >
                                 {riskLevel.label}
                               </span>
                             </td>
-                            <td className="px-4 py-4 text-sm text-white whitespace-nowrap">
+                            <td className="px-4 py-4 text-[16px] text-white whitespace-nowrap">
                               {item.timestamp ? formatDate(item.timestamp) : 'N/A'}
                             </td>
                             <td className="px-4 py-4">
@@ -268,7 +268,7 @@ export default function Report() {
                                   height: 13,
                                 }}
                                 onClick={() => handleViewClick(item.id)}
-                                className="bg-secondary gap-2 text-black border border-gray-300 hover:bg-gray-50 transition-colors duration-200 text-sm"
+                                className="bg-secondary gap-2 text-black border border-gray-300 hover:bg-gray-50 transition-colors duration-200 text-[16px]"
                               >
                                 View
                               </Button>
@@ -307,8 +307,8 @@ export default function Report() {
                 />
               </svg>
             </div>
-            <h3 className="text-sm font-medium text-white mb-1">No reports found</h3>
-            <p className="text-sm text-muted mb-4">
+            <h3 className="text-[16px] font-medium text-white mb-1">No reports found</h3>
+            <p className="text-[14px] text-muted mb-4">
               Get started by creating your first compliance assessment.
             </p>
           </div>

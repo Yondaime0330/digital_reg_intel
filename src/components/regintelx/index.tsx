@@ -9,6 +9,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { v4 as uuidv4 } from 'uuid';
 import Image from 'next/image';
+import { Clock } from 'lucide-react';
 import './index.css';
 
 interface SuggestedQuestion {
@@ -379,7 +380,7 @@ export default function RegIntelXPage() {
 
     // Create a synthetic event for handleSubmit
     const syntheticEvent = {
-      preventDefault: () => {},
+      preventDefault: () => { },
       currentTarget: {
         elements: {
           message: { value: messageContent },
@@ -429,7 +430,7 @@ export default function RegIntelXPage() {
 
       // Convert database messages to useChat format and set them directly
       const formattedMessages = (data || []).map((m: any) => ({
-        id: m.id.toString(),
+        id: m._id.toString(),
         role: m.role,
         content: m.content,
         createdAt: new Date(m.created_at),
@@ -562,7 +563,7 @@ export default function RegIntelXPage() {
     if (message.role === 'user') {
       return (
         <div key={message.id} className="flex justify-end mb-6">
-          <div className="bg-blue-500 text-white rounded-2xl rounded-tr-md px-5 py-3 max-w-[85%] text-[15px] leading-relaxed html-content">
+          <div className="text-[16px] bg-blue-500 text-[#FFFFFF] rounded-2xl rounded-tr-md px-5 py-3 max-w-[85%] leading-relaxed html-content">
             <ReactMarkdown remarkPlugins={[remarkGfm]}>{message.content}</ReactMarkdown>
           </div>
         </div>
@@ -574,11 +575,11 @@ export default function RegIntelXPage() {
       <div key={message.id} className="flex items-start gap-3 mb-6">
         <div className="flex-shrink-0">
           <div className="w-9 h-9 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center shadow-sm">
-            <span className="text-white text-sm font-semibold">AI</span>
+            <span className="text-[#FFFFFF] text-[16px] font-semibold">AI</span>
           </div>
         </div>
         <div className="bg-white rounded-2xl rounded-tl-md px-5 py-4 max-w-[85%] shadow-sm border border-gray-100">
-          <div className="text-[15px] leading-relaxed text-gray-800 html-content overflow-x-auto">
+          <div className=" text-[16px] leading-relaxed text-gray-800 html-content overflow-x-auto text-justify">
             <ReactMarkdown remarkPlugins={[remarkGfm]}>{message.content}</ReactMarkdown>
             {/* Show typing indicator for streaming */}
             {isLoading && message.id === messages[messages.length - 1]?.id && (
@@ -629,7 +630,7 @@ export default function RegIntelXPage() {
               }
               disabled={isLoading}
               name="message" // Add name attribute for form submission
-              className={`w-full rounded-xl pt-3 pr-[14px] pb-3 pl-[34px] text-sm font-medium text-left text-text-muted border-0 focus:outline-none focus:ring-2 focus:ring-primary-background shadow-[14px_27px_45px_#7090b033] ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
+              className={`w-full rounded-xl pt-3 pr-[14px] pb-3 pl-[34px] font-medium text-left text-text-muted border-0 focus:outline-none focus:ring-2 focus:ring-primary-background shadow-[14px_27px_45px_#7090b033] text-[16px] ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
               leftElement={<img src="/images/brain.png" alt="Input icon" className="w-3 h-4" />}
             />
           </div>
@@ -642,21 +643,21 @@ export default function RegIntelXPage() {
               leftImage={
                 isLoading
                   ? {
-                      src: '/images/brain.png',
-                      width: 13,
-                      height: 13,
-                    }
+                    src: '/images/brain.png',
+                    width: 13,
+                    height: 13,
+                  }
                   : {
-                      src: '/images/plane.png',
-                      width: 13,
-                      height: 13,
-                    }
+                    src: '/images/plane.png',
+                    width: 13,
+                    height: 13,
+                  }
               }
-              className={`gap-1 md:text-[12px] ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
+              className={`gap-1 md:text-[14px] py-3 ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
             />
           </div>
         </section>
-        <p className="text-[10px] font-medium leading-[14px] text-left text-text-muted">
+        <p className="text-[14px] font-medium text-left text-text-muted">
           Note: Each question is processed separately. For best results, include full context.
         </p>
       </>
@@ -698,11 +699,9 @@ export default function RegIntelXPage() {
   return (
     <main
       className="bg-third w-full h-screen flex flex-col mx-auto px-4 sm:px-6 lg:px-8 bg-cover bg-center bg-no-repeat pt-[70px] lg:pt-[50px]"
-      style={
-        {
-          // backgroundImage: "url('/images/img_group_628010_832x1280.png')",
-        }
-      }
+      style={{
+        // backgroundImage: "url('/images/img_group_628010_832x1280.png')",
+      }}
     >
       {/* Error Message */}
       {errorMessage && (
@@ -722,7 +721,7 @@ export default function RegIntelXPage() {
             onClick={() => setShowHistory(true)}
             className="hover:opacity-80 cursor-pointer transition text-xl"
           >
-            <Image src="/images/notifications/alram.png" alt="history" width={26} height={26} />
+            <Clock size={26} className="text-gray-600" />
           </button>
         </div>
       </div>
@@ -735,36 +734,38 @@ export default function RegIntelXPage() {
           scrollbarColor: '#cbd5e1 transparent', // Firefox scrollbar colors
         }}
       >
-        <div className="max-w-[900px] mx-auto px-4 py-6">
+        <div className="max-w-[1080px] mx-auto px-4 h-full flex flex-col justify-between">
           {showHero ? (
             // Hero content
             <>
               {/* Hero Section */}
-              <section className="flex flex-col gap-[16px] justify-center items-center w-full mb-8 mt-8">
+              <section className="flex flex-col gap-[8px] justify-center items-center w-full">
                 {/* Avatar */}
                 <div className="flex flex-col items-center">
-                  <img
+                  <Image
                     src="/images/img_ellipse_6_80x80.png"
                     alt="AI Agent Avatar"
+                    width={48}
+                    height={48}
                     className="w-[48px] h-auto object-contain border-[3px] border-blue-500 rounded-[50px]"
                   />
-                  <div className="w-[4px] h-[40px] bg-blue-500"></div>
+                  <div className="w-[4px] h-[30px] bg-blue-500"></div>
                 </div>
 
                 <div className="gap-[4px] flex flex-col">
-                  <h1 className="text-lg sm:text-xl md:text-2xl font-semibold font-[24px] text-center text-white max-w-[562px]">
+                  <h1 className="text-lg sm:text-xl md:text-3xl font-semibold font-[24px] text-center text-white max-w-[620px]">
                     RegIntelX — Your AI-powered regulatory intelligence agent
                   </h1>
 
-                  <p className="text-sm sm:text-base font-[16px] text-center text-muted-light">
+                  <p className="text-[16px] text-center text-muted-light ">
                     Not a chatbot. Your front line for regulatory clarity.
                   </p>
                 </div>
 
                 {/* Info Card */}
-                <div className="flex flex-row gap-1 justify-start items-start w-full max-w-[562px] bg-background-main rounded-lg p-2 shadow-sm">
-                  <img src="/images/sparkles.png" alt="Sparkles" className="w-[14px] h-[14px]" />
-                  <p className="text-xs font-medium leading-[15px] text-left flex-1 text-[#3fb1ea] bg-secondary">
+                <div className="flex flex-row gap-1 justify-start items-center w-full  max-w-[700px] bg-background-main rounded-lg p-2 shadow-sm">
+                  <Image src="/images/sparkles.png" alt="Sparkles" width={14} height={14} className="w-[14px] h-[14px]" />
+                  <p className="font-medium text-left flex-1 text-[#3fb1ea] bg-secondary  text-[14px] text-justify">
                     Trained on real filings — not scraped blog content — RegIntelX translates
                     evolving rules into structured, actionable insights for founders, executives,
                     and investors navigating global compliance.
@@ -773,8 +774,8 @@ export default function RegIntelXPage() {
               </section>
 
               {/* Suggested Questions Section */}
-              <section className="flex flex-col gap-2 justify-start items-start w-full mb-8 mt-8">
-                <h2 className="text-sm font-semibold leading-base text-left text-muted-light">
+              <section className="flex flex-col gap-2 justify-start items-start w-full mt-8">
+                <h2 className="font-semibold text-left text-muted-light text-[14px]">
                   💡 Try asking:
                 </h2>
 
@@ -785,7 +786,7 @@ export default function RegIntelXPage() {
                       onClick={() => handleQuestionClick(question.text)}
                       className="flex flex-row gap-2 justify-center items-center w-auto bg-background-main rounded-[14px] pt-[6px] pr-[10px] pb-[6px] pl-3 hover:bg-gray-50 transition-colors"
                     >
-                      <span className="text-xs font-medium leading-xs text-left text-muted-light">
+                      <span className="text-left text-muted-light text-[16px]">
                         {question.text}
                       </span>
                       <img
@@ -809,7 +810,7 @@ export default function RegIntelXPage() {
       </div>
 
       {/* Input Section - Always fixed at bottom */}
-      <div className="flex-shrink-0 pt-4 pb-[20px] max-w-[900px] mx-auto w-full px-4">
+      <div className="flex-shrink-0 pt-4 pb-[20px] max-w-[1080px] mx-auto w-full px-4">
         {renderFooter()}
       </div>
 
@@ -819,8 +820,8 @@ export default function RegIntelXPage() {
           <div className="bg-white rounded-xl shadow-xl w-[90%] max-w-xl relative">
             <div className="flex justify-between items-center p-6">
               <div className="flex items-center gap-2 text-[16px] font-normal text-[#333333]">
-                <Image src="/images/notifications/alram.png" alt="history" width={22} height={22} />
-                <span>RegIntelX History</span>
+                <Clock size={26} className="text-gray-600" />
+                <span>History</span>
               </div>
               <button
                 onClick={() => setShowHistory(false)}

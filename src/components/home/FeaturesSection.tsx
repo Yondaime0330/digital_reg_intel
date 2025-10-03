@@ -1,5 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
+import { useRouter } from "next/navigation"
 import Image from 'next/image';
 import Button from '@/components/ui/Button';
 
@@ -15,9 +16,16 @@ interface TabContent {
 }
 
 export default function FeaturesSection() {
+  const router = useRouter();
   const [selectedTab, setSelectedTab] = useState<string>('regmonitor');
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  // Prevent hydration mismatch
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const tabs: TabContent[] = [
     {
@@ -68,7 +76,7 @@ export default function FeaturesSection() {
 
   // Auto-rotate tabs every 30 seconds when not paused
   useEffect(() => {
-    if (isPaused) return;
+    if (!mounted || isPaused) return;
 
     const interval = setInterval(() => {
       setIsTransitioning(true);
@@ -83,7 +91,7 @@ export default function FeaturesSection() {
     }, 30000);
 
     return () => clearInterval(interval);
-  }, [tabs, isPaused]);
+  }, [tabs, isPaused, mounted]);
 
   const handleTabClick = (tabId: string): void => {
     setIsPaused(true); // Pause auto-rotation when user manually selects
@@ -97,13 +105,9 @@ export default function FeaturesSection() {
       }, 300);
     }
   };
-
-  const handleStartTrial = (): void => {
-    // Navigate to trial signup
-  };
-
+ 
   return (
-    <section className="w-full relative">
+    <section id="features" className="w-full relative">
       <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 md:py-20 lg:py-24">
         {/* Features Header */}
         <div className="flex flex-col gap-3 sm:gap-4 md:gap-5 lg:gap-6 items-start w-full max-w-[1080px] mx-auto mb-8 sm:mb-10 md:mb-12 lg:mb-14">
@@ -127,11 +131,10 @@ export default function FeaturesSection() {
                   onClick={() => handleTabClick(tab.id)}
                   role="tab"
                   aria-selected={selectedTab === tab.id}
-                  className={`px-4 sm:px-5 md:px-6 lg:px-7 py-2 sm:py-2.5 md:py-3 rounded-2xl border border-solid transition-all duration-300 ${
-                    selectedTab === tab.id
+                  className={`px-4 sm:px-5 md:px-6 lg:px-7 py-2 sm:py-2.5 md:py-3 rounded-2xl border border-solid transition-all duration-300 ${selectedTab === tab.id
                       ? 'border-[#295FD8] bg-gradient-to-r from-[#295FD8]/20 to-[#3FB1EA]/20 text-[#295FD8] shadow-lg'
                       : 'border-gray-300 bg-white/90 text-gray-700 hover:text-[#295FD8] hover:border-[#295FD8]/50 hover:bg-white'
-                  }`}
+                    }`}
                 >
                   <span className="text-xs sm:text-sm md:text-base font-dm font-semibold leading-tight text-center">
                     {tab.label}
@@ -146,11 +149,10 @@ export default function FeaturesSection() {
                 <button
                   key={`indicator-${tab.id}`}
                   onClick={() => handleTabClick(tab.id)}
-                  className={`h-1.5 rounded-full transition-all duration-300 ${
-                    selectedTab === tab.id
+                  className={`h-1.5 rounded-full transition-all duration-300 ${selectedTab === tab.id
                       ? 'w-8 bg-gradient-to-r from-[#295FD8] to-[#3FB1EA]'
                       : 'w-2 bg-gray-400 hover:bg-gray-600'
-                  }`}
+                    }`}
                   aria-label={`Go to ${tab.label}`}
                 />
               ))}
@@ -160,11 +162,10 @@ export default function FeaturesSection() {
 
         {/* Feature Content */}
         <div
-          className={`flex flex-col lg:flex-row items-start w-full max-w-[1080px] mx-auto gap-8 sm:gap-10 md:gap-12 lg:gap-14 overflow-hidden transition-all duration-500 ${
-            isTransitioning
+          className={`flex flex-col lg:flex-row items-start w-full max-w-[1080px] mx-auto gap-8 sm:gap-10 md:gap-12 lg:gap-14 overflow-hidden transition-all duration-500 ${isTransitioning
               ? 'opacity-0 transform translate-y-4'
               : 'opacity-100 transform translate-y-0'
-          }`}
+            }`}
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
         >
@@ -290,7 +291,7 @@ export default function FeaturesSection() {
                 type="button"
                 className="py-3 sm:py-4 px-8 sm:px-10 md:px-12 bg-gradient-to-r from-[#295FD8] to-[#3FB1EA] font-bold text-sm sm:text-base uppercase rounded-full hover:shadow-xl transition-all duration-300 transform hover:scale-105"
                 style={{ color: '#ffffff' }}
-                onClick={handleStartTrial}
+                onClick={() => router.push("/auth/sign-up")}
               >
                 START YOUR TRIAL TODAY
               </button>
@@ -299,9 +300,8 @@ export default function FeaturesSection() {
         </div>
       </div>
 
-      <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 md:py-24 lg:py-28">
+      {/* <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 md:py-24 lg:py-28">
         <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 md:gap-8 w-full max-w-[1080px] mx-auto px-1 sm:px-2">
-          {/* Stat 1 */}
           <div className="flex flex-col items-center w-full sm:w-[280px] md:w-[320px] lg:w-[338px] h-auto border border-solid border-[var(--border-primary)] rounded-2xl bg-fourth shadow-[0_6px_18px_rgba(24,29,42,0.06)] p-4 sm:p-5 md:p-6 mt-4 sm:mt-5 md:mt-6">
             <h4 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-dm font-semibold leading-tight sm:leading-tight md:leading-tight lg:leading-tight xl:leading-tight text-center text-gray-900">
               $10K+
@@ -310,10 +310,7 @@ export default function FeaturesSection() {
               compliance scorecard generated in minutes, not months
             </p>
           </div>
-
-          {/* Stat 2 */}
           <div className="flex flex-col items-center w-full sm:w-[280px] md:w-[320px] lg:w-[338px] relative">
-            {/* Profile pictures image positioned on top of card */}
             <div className="relative z-10 -mb-4 sm:-mb-5">
               <Image
                 src="/images/img_frame_5.png"
@@ -323,7 +320,6 @@ export default function FeaturesSection() {
                 className="w-20 sm:w-24 md:w-28 lg:w-[96px] h-8 sm:h-10 md:h-12 lg:h-[40px]"
               />
             </div>
-            {/* Card with proper spacing to accommodate overlapping image */}
             <div className="flex flex-col items-center w-full h-auto border border-solid border-[var(--border-primary)] rounded-2xl bg-fourth shadow-[0_6px_18px_rgba(24,29,42,0.06)] p-4 sm:p-5 md:p-6 pt-6 sm:pt-8 md:pt-10">
               <h4 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-dm font-semibold leading-tight sm:leading-tight md:leading-tight lg:leading-tight xl:leading-tight text-center text-gray-900">
                 34+
@@ -333,8 +329,6 @@ export default function FeaturesSection() {
               </p>
             </div>
           </div>
-
-          {/* Stat 3 */}
           <div className="flex flex-col items-center w-full sm:w-[280px] md:w-[320px] lg:w-[338px] h-auto border border-solid border-[var(--border-primary)] rounded-2xl bg-fourth shadow-[0_6px_18px_rgba(24,29,42,0.06)] p-4 sm:p-5 md:p-6 mt-4 sm:mt-5 md:mt-6">
             <div className="flex items-center gap-1 sm:gap-2 justify-center">
               <h4 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-dm font-semibold leading-tight sm:leading-tight md:leading-tight lg:leading-tight xl:leading-tight text-center text-gray-900">
@@ -349,7 +343,7 @@ export default function FeaturesSection() {
             </p>
           </div>
         </div>
-      </div>
+      </div> */}
     </section>
   );
 }

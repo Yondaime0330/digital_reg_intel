@@ -94,8 +94,8 @@ export default function DashboardCards({ userId }: DashboardCardsProps) {
         <div className="flex items-center justify-between">
           <div className="w-full flex p-[12px] border-b border-gray-300 dark:border-gray-600">
             <div className="flex flex-col">
-              <h2 className="text-[16px] font-bold text-black ">Your Saved Questions</h2>
-              <p className="text-[12px] text-muted">Ask RegIntelX a new question at any time.</p>
+              <h2 className="text-[18px] font-bold text-black ">Your Saved Questions</h2>
+              <p className="text-[14px] text-muted">Ask RegIntelX a new question at any time.</p>
             </div>
           </div>
         </div>
@@ -109,7 +109,7 @@ export default function DashboardCards({ userId }: DashboardCardsProps) {
               <p className="text-[#666666] dark:text-gray-400">You have no saved questions yet.</p>
               {/* <Link
                             href="/regmonitor"
-                            className="inline-block bg-[#2A5BD7] text-[#ffffff] rounded-[50px] px-4 py-2  text-sm hover:bg-[#1d49b4] transition mt-2"
+                            className="inline-block bg-[#2A5BD7] text-white rounded-[50px] px-4 py-2  text-sm hover:bg-[#1d49b4] transition mt-2"
                         >
                             View RegMonitor
                         </Link> */}
@@ -119,15 +119,15 @@ export default function DashboardCards({ userId }: DashboardCardsProps) {
               {sessions.map((session) => (
                 <div key={session.id} className="p-[12px] flex flex-col gap-[8px]">
                   <div className="flex justify-between items-center">
-                    <p className="text-[14px] text-white font-bold break-words line-clamp-3">
+                    <p className="text-[16px] text-white font-bold break-words line-clamp-3">
                       {session.title}
                     </p>
                   </div>
                   <div className="flex justify-between items-end">
                     <div className="flex flex-col">
-                      <p className="text-[12px] text-muted">Chat session available</p>
+                      <p className="text-[14px] text-muted">Chat session available</p>
                       <div className="flex items-center text-muted">
-                        <span className="text-muted text-[12px]">
+                        <span className="text-muted text-[14px]">
                           {new Date(session.updated_at).toLocaleDateString('en-US', {
                             year: 'numeric',
                             month: 'long',
@@ -162,8 +162,8 @@ export default function DashboardCards({ userId }: DashboardCardsProps) {
         <div className="flex items-center justify-between">
           <div className="w-full flex p-[12px] border-b border-gray-300 dark:border-gray-600">
             <div className="flex flex-col">
-              <h2 className="text-[16px] font-bold text-white">Recent Regulatory Alerts</h2>
-              <p className="text-[12px] text-muted">
+              <h2 className="text-[18px] font-bold text-white">Recent Regulatory Alerts</h2>
+              <p className="text-[14px] text-muted">
                 These are the most recent rule changes affecting your space.
               </p>
             </div>
@@ -174,7 +174,7 @@ export default function DashboardCards({ userId }: DashboardCardsProps) {
             <p className="text-[#666666] dark:text-gray-400">No regulatory alerts at this time.</p>
             {/* <Link
                             href="/regmonitor"
-                            className="inline-block bg-[#2A5BD7] text-[#ffffff] rounded-[50px] px-4 py-2  text-sm hover:bg-[#1d49b4] transition mt-2"
+                            className="inline-block bg-[#2A5BD7] text-white rounded-[50px] px-4 py-2  text-sm hover:bg-[#1d49b4] transition mt-2"
                         >
                             View RegMonitor
                         </Link> */}

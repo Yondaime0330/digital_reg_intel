@@ -8,6 +8,7 @@ interface UserAvatarProps {
   size?: 'sm' | 'md' | 'lg' | 'xl';
   className?: string;
   onClick?: () => void;
+  profileImage?: string; // GridFS file ID for profile image
 }
 
 const UserAvatar: React.FC<UserAvatarProps> = ({
@@ -16,6 +17,7 @@ const UserAvatar: React.FC<UserAvatarProps> = ({
   size = 'md',
   className = '',
   onClick,
+  profileImage,
 }) => {
   // Generate initials from name or email
   const getInitials = (): string => {
@@ -63,9 +65,39 @@ const UserAvatar: React.FC<UserAvatarProps> = ({
   const initials = getInitials();
   const backgroundColor = getBackgroundColor();
 
+  // If profile image exists, show it, otherwise show initials
+  if (profileImage) {
+    return (
+      <div
+        className={`rounded-full overflow-hidden ${sizeClasses[size]} ${className}`}
+        onClick={onClick}
+        role={onClick ? 'button' : undefined}
+        tabIndex={onClick ? 0 : undefined}
+      >
+        <img
+          src={`/api/files/${profileImage}`}
+          alt={name || 'Profile'}
+          className="w-full h-full object-cover"
+          onError={(e) => {
+            // Fallback to initials if image fails to load
+            const target = e.currentTarget;
+            const parent = target.parentElement;
+            if (parent) {
+              parent.innerHTML = `
+                <div class="rounded-full flex items-center justify-center font-semibold text-[#FFFFFF] w-full h-full" style="background-color: ${backgroundColor}">
+                  ${initials}
+                </div>
+              `;
+            }
+          }}
+        />
+      </div>
+    );
+  }
+
   return (
     <div
-      className={`rounded-full flex items-center justify-center font-semibold text-white ${sizeClasses[size]} ${className}`}
+      className={`rounded-full flex items-center justify-center font-semibold text-[#FFFFFF] ${sizeClasses[size]} ${className}`}
       style={{ backgroundColor }}
       onClick={onClick}
       role={onClick ? 'button' : undefined}

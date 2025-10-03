@@ -73,7 +73,6 @@ export default function SecuritySettings() {
 
     // Store temporary secret (don't enable yet)
     // TODO: Implement 2FA API endpoint for updating secret
-    console.log('2FA secret would be saved for user:', userId);
   };
 
   const check2FAStatus = async () => {
@@ -132,11 +131,9 @@ export default function SecuritySettings() {
         window: 1,
       });
 
-      console.log('✅ isValid:', isValid);
 
       if (isValid) {
         // TODO: Implement 2FA enable API endpoint
-        console.log('2FA enabled for user:', userId);
 
         setTwofaEnabled(true);
         toast.success('2FA enabled successfully');
@@ -271,7 +268,7 @@ export default function SecuritySettings() {
           <div className="flex items-center gap-3">
             <div>
               <h1 className="text-xl font-semibold text-white">Security Settings</h1>
-              <p className="text-sm text-muted-light mt-1">
+              <p className="text-[14px] text-muted-light mt-1">
                 Manage your account security and view recent activity
               </p>
             </div>
@@ -283,14 +280,14 @@ export default function SecuritySettings() {
           {/* Password Change Section */}
           <section>
             <div className="mb-6">
-              <h2 className="text-lg font-medium text-white mb-2">Change Password</h2>
+              <h2 className="text-[18px] font-medium text-white mb-2">Change Password</h2>
             </div>
 
             <div className="space-y-6">
               {/* Current Password + Forgot Password Row */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-end">
                 <div className="space-y-2">
-                  <label className="block text-sm font-medium text-gray-700">
+                  <label className="block text-[14px] font-medium text-gray-700">
                     Current Password
                   </label>
                   <div className="relative">
@@ -329,7 +326,7 @@ export default function SecuritySettings() {
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 {/* New Password */}
                 <div className="space-y-2">
-                  <label className="block text-sm font-medium text-gray-700">New Password</label>
+                  <label className="block text-[14px] font-medium text-gray-700">New Password</label>
                   <div className="relative">
                     <input
                       type={showNewPassword ? 'text' : 'password'}
@@ -355,13 +352,13 @@ export default function SecuritySettings() {
                     </button>
                   </div>
                   {passwordStrengthError && (
-                    <p className="text-sm text-red-600 mt-2">{passwordStrengthError}</p>
+                    <p className="text-[14px] text-red-600 mt-2">{passwordStrengthError}</p>
                   )}
                 </div>
 
                 {/* Confirm Password */}
                 <div className="space-y-2">
-                  <label className="block text-sm font-medium text-gray-700">
+                  <label className="block text-[14px] font-medium text-gray-700">
                     Confirm New Password
                   </label>
                   <div className="relative">
@@ -389,7 +386,7 @@ export default function SecuritySettings() {
                     </button>
                   </div>
                   {passwordMatchError && (
-                    <p className="text-sm text-red-600 mt-2">{passwordMatchError}</p>
+                    <p className="text-[14px] text-red-600 mt-2">{passwordMatchError}</p>
                   )}
                 </div>
               </div>
@@ -447,7 +444,7 @@ export default function SecuritySettings() {
               <>
                 <div className="mb-4">
                   <Image src={qrCode} alt="2FA QR Code" width={200} height={200} />
-                  <p className="text-sm mt-2 text-muted-light">
+                  <p className="text-[14px] mt-2 text-muted-light">
                     Scan this QR in Google Authenticator
                   </p>
                 </div>
@@ -456,7 +453,7 @@ export default function SecuritySettings() {
                   placeholder="Enter OTP"
                   value={otp}
                   onChange={(e) => setOtp(e.target.value)}
-                  className="border px-3 py-2 rounded-lg text-sm w-full max-w-xs mb-4"
+                  className="border px-3 py-2 rounded-lg text-[14px] w-full max-w-xs mb-4"
                 />
                 <button
                   onClick={handleVerify}
@@ -468,7 +465,7 @@ export default function SecuritySettings() {
               </>
             ) : (
               <button
-                className="bg-[#2A5BD7] px-6 py-3 cursor-pointer rounded-xl text-[14px] text-[#ffffff]"
+                className="bg-[#2A5BD7] px-6 py-3 cursor-pointer rounded-xl text-[14px] text-[#FFFFFF]"
                 onClick={generateSecret}
               >
                 Enable Two-Factor Authentication
@@ -527,14 +524,14 @@ export default function SecuritySettings() {
                           >
                             <td className="px-6 py-4">
                               <div>
-                                <div className="text-sm font-medium text-white">
+                                <div className="text-[14px] font-medium text-white">
                                   {device.browser}
                                 </div>
-                                <div className="text-sm text-muted-light">{device.device}</div>
+                                <div className="text-[14px] text-muted-light">{device.device}</div>
                               </div>
                             </td>
                             <td className="px-6 py-4">
-                              <div className="text-sm text-white">{device.location}</div>
+                              <div className="text-[14px] text-white">{device.location}</div>
                               <div className="text-xs text-muted-light">{device.ip_address}</div>
                             </td>
                             <td className="px-6 py-4">
@@ -551,7 +548,7 @@ export default function SecuritySettings() {
                               </span>
                             </td>
                             <td className="px-6 py-4">
-                              <div className="text-sm text-white">
+                              <div className="text-[14px] text-white">
                                 {formatDistanceToNow(utcToLocal(device.created_at), {
                                   addSuffix: true,
                                 })}
@@ -572,8 +569,8 @@ export default function SecuritySettings() {
                       <div key={device.id} className="p-4 bg-secondary">
                         <div className="flex items-start justify-between mb-3">
                           <div className="flex-1">
-                            <div className="font-medium text-white text-sm">{device.browser}</div>
-                            <div className="text-muted-light text-sm">{device.device}</div>
+                            <div className="font-medium text-white text-[14px]">{device.browser}</div>
+                            <div className="text-muted-light text-[14px]">{device.device}</div>
                           </div>
                           <span
                             className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ml-3 ${
@@ -588,7 +585,7 @@ export default function SecuritySettings() {
                           </span>
                         </div>
                         <div className="space-y-1">
-                          <div className="text-sm text-white">{device.location}</div>
+                          <div className="text-[14px] text-white">{device.location}</div>
                           <div className="text-xs text-muted-light">{device.ip_address}</div>
                           <div className="text-xs text-muted-light">
                             {formatDistanceToNow(utcToLocal(device.created_at), {

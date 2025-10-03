@@ -10,6 +10,27 @@ body {
   color: var(--text-primary);
 }
 
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: inherit;
+}
+
+/* Set text cursor for all text elements */
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+span,
+textarea,
+label,
+li {
+  cursor: default;
+}
+
+a {
+  cursor: pointer;
 }

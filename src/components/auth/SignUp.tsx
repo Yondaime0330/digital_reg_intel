@@ -17,9 +17,11 @@ import toast from 'react-hot-toast';
 import Bowser from 'bowser';
 import { registerSchema } from 'lib/schemas/registerSchema';
 import { useSearchParams } from 'next/navigation';
+import { useAuth } from 'lib/context/User.context';
 
 export default function SignUp() {
   const router = useRouter();
+  const { isAuthenticated, loading: authLoading } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
   const [isEmailVerified, setIsEmailVerified] = useState(false);
   const [showOtpModal, setShowOtpModal] = useState(false);
@@ -39,6 +41,13 @@ export default function SignUp() {
   useEffect(() => {
     if (tabParam) setTab(tabParam);
   }, [tabParam]);
+
+  // Redirect to dashboard if user is already authenticated
+  useEffect(() => {
+    if (!authLoading && isAuthenticated) {
+      router.push('/dashboard');
+    }
+  }, [isAuthenticated, authLoading, router]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -297,6 +306,23 @@ export default function SignUp() {
     }
   };
 
+  // Show loading while checking authentication
+  if (authLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="flex items-center gap-2">
+          <Loader2 className="w-6 h-6 animate-spin" />
+          <span>Loading...</span>
+        </div>
+      </div>
+    );
+  }
+
+  // Don't render the form if user is authenticated (will redirect)
+  if (isAuthenticated) {
+    return null;
+  }
+
   return (
     <div className="min-h-screen flex flex-col md:flex-row">
       {/* Hero Section - Left */}
@@ -314,7 +340,7 @@ export default function SignUp() {
                 />
               </Link>
             </div>
-            <div className="flex flex-col max-w-2xl text-[#ffffff] gap-[48px]">
+            <div className="flex flex-col max-w-2xl text-[#FFFFFF] gap-[48px]">
               <div className="flex flex-col gap-[8px]">
                 <h1 className="text-3xl sm:text-4xl md:text-[40px] leading-tight font-bold">
                   Regulatory Intelligence for
@@ -359,7 +385,7 @@ export default function SignUp() {
                 ))}
               </div>
             </div>
-            <div className="mt-auto mx-auto pt-8 text-white/80 text-xs sm:text-sm flex gap-4 flex-wrap items-center">
+            <div className="mt-auto mx-auto pt-8 text-[#FFFFFF]/80 text-xs sm:text-sm flex gap-4 flex-wrap items-center">
               <Link className="hover:underline" href="/terms">
                 Term & Conditions
               </Link>
@@ -381,7 +407,7 @@ export default function SignUp() {
         <div className="flex flex-col w-full max-w-[560px] gap-[32px] p-6 sm:p-8 md:p-10 lg:p-14 xl:p-16 ">
           <div className="text-center">
             <h1 className="text-[26px] sm:text-3xl font-bold">Sign up with free trial</h1>
-            <p className="text-[10px]">
+            <p className="text-[14px]">
               Empower your experience, register for a free account today
             </p>
           </div>
@@ -396,7 +422,7 @@ export default function SignUp() {
                 name="username"
                 render={({ field }) => (
                   <FormItem className="flex flex-col">
-                    <FormLabel className="text-[#999999] text-[10px]">Username</FormLabel>
+                    <FormLabel className="text-[#999999] text-[14px]">Username</FormLabel>
                     <FormControl>
                       <Input type="text" placeholder="Username" {...field} />
                     </FormControl>
@@ -409,7 +435,7 @@ export default function SignUp() {
                 name="email"
                 render={({ field }) => (
                   <FormItem className="flex flex-col">
-                    <FormLabel className="text-[#999999] text-[10px]">Email</FormLabel>
+                    <FormLabel className="text-[#999999] text-[14px]">Email</FormLabel>
                     <div className="flex gap-2">
                       <FormControl>
                         <Input
@@ -441,7 +467,7 @@ export default function SignUp() {
                 name="password"
                 render={({ field }) => (
                   <FormItem className="flex flex-col">
-                    <FormLabel className="text-[#999999] text-[10px]">Password</FormLabel>
+                    <FormLabel className="text-[#999999] text-[14px]">Password</FormLabel>
                     <FormControl>
                       <PasswordInput placeholder="••••••••" {...field} />
                     </FormControl>
@@ -455,7 +481,7 @@ export default function SignUp() {
                 name="confirmPassword"
                 render={({ field }) => (
                   <FormItem className="flex flex-col">
-                    <FormLabel className="text-[#999999] text-[10px]">Confirm Password</FormLabel>
+                    <FormLabel className="text-[#999999] text-[14px]">Confirm Password</FormLabel>
                     <FormControl>
                       <PasswordInput placeholder="Re-enter your password" {...field} />
                     </FormControl>
@@ -466,7 +492,7 @@ export default function SignUp() {
 
               <Button
                 type="submit"
-                className="w-full bg-gray-400 text-[12px]"
+                className="w-full bg-gray-400 text-[14px]"
                 disabled={!isEmailVerified || isLoading}
               >
                 {isLoading ? (
@@ -481,8 +507,8 @@ export default function SignUp() {
             </Form>
           </FormProvider>
 
-          <div className="flex justify-center items-center text-sm gap-[3px]">
-            <p className="m-0 p-0 text-gray-600 font-bold">Already have an account?</p>
+          <div className="flex justify-center items-center gap-[3px]">
+            <p className="m-0 p-0 text-gray-600 font-bold text-[14px]">Already have an account?</p>
             <Link
               className="p-0 h-auto text-[#1954b3] hover:underline cursor-pointer"
               href="/auth/login"

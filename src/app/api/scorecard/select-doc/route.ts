@@ -14,11 +14,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    console.log('Updating document selection:', {
-      document: document_id,
-      user: user_id,
-      selected,
-    });
 
     // Connect to database
     await connectToMongoDB();
@@ -55,8 +50,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    console.log('Selection updated:', result);
-
+ 
     return NextResponse.json({
       success: true,
       message: selected ? 'Added to scorecard' : 'Removed from scorecard',

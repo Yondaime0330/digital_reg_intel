@@ -147,18 +147,18 @@ export default function Notifications() {
                     {
                         notification.type === 'scorecard' ? (
                             <>
-                                <span className="font-semibold">Compliance Readiness Scorecards</span>
+                                <span className="font-semibold  text-[18px]">Compliance Readiness Scorecards</span>
                                 <span> is goin hight reaching to </span>
                                 <span className="font-bold">10+ </span>
                             </>
                         ) : notification.type === 'assessment' && notification.id === '5' ? (
                             <>
-                                <span className="font-bold">New Assessment is coming,</span>
+                                <span className="font-bold  text-[18px]">New Assessment is coming,</span>
                                 <span> suitable to you filters.</span>
                             </>
                         ) : (
                             <>
-                                <span className="font-semibold">New Assessment is coming, </span>
+                                <span className="font-semibold text-[18px]">New Assessment is coming, </span>
                                 <span>suitable to you filters.</span>
                             </>
                         )
@@ -173,7 +173,7 @@ export default function Notifications() {
                             backgroundColor="bg-background-main"
                             borderRadius="rounded-xs"
                         />
-                        <p className="text-[14px] font-medium leading-xl text-left text-muted-light">
+                        <p className="text-[16px] font-medium leading-xl text-left text-muted-light">
                             {notification.description}
                         </p>
                     </div>
@@ -202,14 +202,14 @@ export default function Notifications() {
                 {notification.hasAction && (
                     <div className="">
                         {notification.actionCompleted ? (
-                            <div className="gap-[5px] flex flex-row justify-center items-center pt-[6px] pr-[6px] pb-[6px] pl-[6px] border border-solid border-secondary-light rounded-2xl bg-secondary-background">
+                            <div className="gap-[5px] flex flex-row justify-center items-center pt-[6px] pr-[6px] pb-[6px] pl-[16px] border border-solid border-secondary-light rounded-2xl bg-secondary-background">
                                 <Image
                                     src="/images/notifications/check.png"
                                     alt="Check"
                                     width={10}
                                     height={10}
                                 />
-                                <p className="text-[10px] font-semibold leading-sm text-left text-primary-dark">
+                                <p className="text-[13px] font-semibold  text-left text-primary-dark py-1 px-3">
                                     Added to Assessment
                                 </p>
                             </div>
@@ -221,6 +221,7 @@ export default function Notifications() {
                                     width: 16,
                                     height: 16
                                 }}
+                                className='text-[13px] py-3'
                                 size={'small'}
                                 onClick={() => handleActionClick(notification.id)}
                             />
@@ -228,21 +229,21 @@ export default function Notifications() {
                     </div>
                 )}
 
-                <p className="text-sm font-medium leading-xl text-left text-muted">
+                <p className="font-medium text-left text-muted text-[14px]">
                     {notification.timestamp}
                 </p>
             </div>
         );
     };
     return (
-        <section className="w-full flex flex-col   px-6 md:px-8 lg:px-4 gap-[16px] max-w-[1080px] mx-auto  py-[70px] lg:py-[20px]">
+        <section className="w-full flex flex-col  px-6 md:px-8 lg:px-4 gap-[16px] max-w-[1080px] mx-auto  py-[70px] lg:py-[3%]">
             {/* Page Title */}
             <div className="flex flex-row flex-wrap justify-between items-center w-full">
-                <h1 className="text-xl font-semibold text-[20px] text-left text-primary-dark text-white">
+                <h1 className="leading-[0.95] tracking-[-0.02em] text-2xl sm:text-3xl md:text-4xl font-extrabold text-white">
                     Notifications
                 </h1>
                 <Button
-                    className={`px-4 py-2 cursor-pointer text-[10px] gap-[5px] border-[1px] border-[#E3EAF0] font-normal transition-all hover:bg-white text-black bg-white`}
+                    className={`px-4 py-3 cursor-pointer text-[14px] gap-[5px] border-[1px] border-[#E3EAF0] font-normal transition-all hover:bg-white text-black bg-white`}
                     leftImage={{
                         src: "/images/scorecard/search_book.svg",
                         width: 10,
@@ -256,8 +257,8 @@ export default function Notifications() {
 
             <div className="w-full flex flex-row justify-start items-center">
                 <Button
-                    className={`px-4 py-2 cursor-pointer text-[10px] gap-[5px] border-[1px] border-[#E3EAF0] font-normal transition-all  rounded-tr-[0px] rounded-br-[0px] hover:bg-white hover:text-black ${activeFilter === 'all'
-                        ? 'text-black'
+                    className={`px-4 py-3 cursor-pointer text-[13px] gap-[5px] border-[1px] border-[#E3EAF0] font-normal transition-all  rounded-tr-[0px] rounded-br-[0px] hover:bg-white hover:text-black ${activeFilter === 'all'
+                        ? 'text-[#FFFFFF]'
                         : 'bg-[#f3f7fb] text-[#8494A4]'
                         }`}
                     onClick={() => handleFilterChange('all')}
@@ -266,8 +267,8 @@ export default function Notifications() {
                     All
                 </Button>
                 <Button
-                    className={`px-4 py-2 cursor-pointer text-[10px] gap-[5px] border-[1px] border-[#E3EAF0] font-normal transition-all rounded-tl-[0px] rounded-bl-[0px] rounded-tr-[0px] rounded-br-[0px] hover:bg-white hover:text-black ${activeFilter === 'ai'
-                        ? 'text-black'
+                    className={`px-4 py-3 cursor-pointer text-[13px] gap-[5px] border-[1px] border-[#E3EAF0] font-normal transition-all rounded-tl-[0px] rounded-bl-[0px] rounded-tr-[0px] rounded-br-[0px] hover:bg-white hover:text-black ${activeFilter === 'ai'
+                        ? 'text-[#FFFFFF]'
                         : 'bg-[#f3f7fb] text-[#8494A4]'
                         }`}
                     onClick={() => handleFilterChange('ai')}
@@ -276,8 +277,8 @@ export default function Notifications() {
                     AI
                 </Button>
                 <Button
-                    className={`px-4 py-2 cursor-pointer text-[10px] gap-[5px] border-[1px] border-[#E3EAF0] font-normal transition-all  rounded-tl-[0px] rounded-bl-[0px] rounded-tr-[0px] rounded-br-[0px] hover:bg-white hover:text-black ${activeFilter === 'finance'
-                        ? 'text-black'
+                    className={`px-4 py-3 cursor-pointer text-[13px] gap-[5px] border-[1px] border-[#E3EAF0] font-normal transition-all  rounded-tl-[0px] rounded-bl-[0px] rounded-tr-[0px] rounded-br-[0px] hover:bg-white hover:text-black ${activeFilter === 'finance'
+                        ? 'text-[#FFFFFF]'
                         : 'bg-[#f3f7fb] text-[#8494A4]'
                         }`}
                     onClick={() => handleFilterChange('finance')}
@@ -286,8 +287,8 @@ export default function Notifications() {
                     Finance
                 </Button>
                 <Button
-                    className={`px-4 py-2 cursor-pointer text-[10px] gap-[5px] border-[1px] border-[#E3EAF0] font-normal transition-all rounded-tl-[0px] rounded-bl-[0px]  rounded-tr-[0px] rounded-br-[0px] hover:bg-white hover:text-black ${activeFilter === 'crypto'
-                        ? 'text-black'
+                    className={`px-4 py-3 cursor-pointer text-[13px] gap-[5px] border-[1px] border-[#E3EAF0] font-normal transition-all rounded-tl-[0px] rounded-bl-[0px]  rounded-tr-[0px] rounded-br-[0px] hover:bg-white hover:text-black ${activeFilter === 'crypto'
+                        ? 'text-[#FFFFFF]'
                         : 'bg-[#f3f7fb] text-[#8494A4]'
                         }`}
                     onClick={() => handleFilterChange('crypto')}
@@ -296,8 +297,8 @@ export default function Notifications() {
                     Crypto
                 </Button>
                 <Button
-                    className={`px-4 py-2 cursor-pointer text-[10px] gap-[5px] border-[1px] border-[#E3EAF0] font-normal transition-all rounded-tl-[0px] rounded-bl-[0px] hover:bg-white hover:text-black ${activeFilter === 'jurisdiction'
-                        ? 'text-black'
+                    className={`px-4 py-3 cursor-pointer text-[13px] gap-[5px] border-[1px] border-[#E3EAF0] font-normal transition-all rounded-tl-[0px] rounded-bl-[0px] hover:bg-white hover:text-black ${activeFilter === 'jurisdiction'
+                        ? 'text-[#FFFFFF]'
                         : 'bg-[#f3f7fb] text-[#8494A4]'
                         }`}
                     onClick={() => handleFilterChange('jurisdiction')}

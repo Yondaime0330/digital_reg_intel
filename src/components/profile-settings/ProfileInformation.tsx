@@ -35,6 +35,8 @@ export default function ProfileInformation() {
   const [isLoading, setIsLoading] = useState(true);
   const isFormValid = role && focusAreas.length && jurisdictions.length;
   const [countryCode, setCountryCode] = useState('+1');
+  const [profileImage, setProfileImage] = useState<string>('');
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
 
   // Fetch profile data
   useEffect(() => {
@@ -65,7 +67,29 @@ export default function ProfileInformation() {
       }
     };
 
-    if (userId) fetchProfile();
+    // Fetch user profile data including profile image
+    const fetchUserProfile = async () => {
+      try {
+        const token = localStorage.getItem('access_token');
+        const response = await fetch(`/api/user/profile?userId=${userId}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+
+        if (response.ok) {
+          const userData = await response.json();
+          setUsername(userData.username || '');
+          setEmail(userData.email || '');
+          setProfileImage(userData.profile_image || '');
+        }
+      } catch (error) {
+        console.error('Error fetching user profile:', error);
+      }
+    };
+
+    if (userId) {
+      fetchProfile();
+      fetchUserProfile();
+    }
   }, [userId]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -111,6 +135,53 @@ export default function ProfileInformation() {
     } finally {
       setIsSubmitting(false);
       setTimeout(() => setSuccessMessage(''), 3000);
+    }
+  };
+
+  // Handle profile image upload
+  const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    // Validate file type
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+    if (!allowedTypes.includes(file.type)) {
+      toast.error('Invalid file type. Only JPEG, PNG, GIF, and WebP images are allowed.');
+      return;
+    }
+
+    // Validate file size (max 5MB)
+    const maxSize = 5 * 1024 * 1024; // 5MB
+    if (file.size > maxSize) {
+      toast.error('File too large. Maximum size is 5MB.');
+      return;
+    }
+
+    setIsUploadingImage(true);
+
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('userId', userId);
+
+      const response = await fetch('/api/upload-profile-image', {
+        method: 'POST',
+        body: formData,
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        setProfileImage(result.fileId);
+        toast.success('Profile image updated successfully!');
+      } else {
+        toast.error(result.error || 'Failed to upload image');
+      }
+    } catch (error) {
+      console.error('Error uploading image:', error);
+      toast.error('Failed to upload image');
+    } finally {
+      setIsUploadingImage(false);
     }
   };
 
@@ -225,7 +296,7 @@ export default function ProfileInformation() {
             <h1 className="text-xl sm:text-2xl font-semibold text-white tracking-tight">
               Profile Information
             </h1>
-            <p className="text-sm text-muted-light leading-relaxed">
+            <p className="text-[14px] text-muted-light leading-relaxed">
               Manage your account profile details.
             </p>
           </div>
@@ -234,13 +305,33 @@ export default function ProfileInformation() {
         {/* Profile Picture */}
         <div className="flex justify-start px-4 sm:px-6 lg:px-8 py-6 space-y-8">
           <div className="relative">
-            <UserAvatar name={fullName || username} email={email} size="xl" />
-            <button
-              className="absolute -bottom-2 -right-2 bg-primary-foreground border border-secondary-light rounded-full p-2 hover:bg-secondary-background transition-colors"
-              aria-label="Edit profile picture"
-            >
-              <img src="/images/img_icon_outline_pencil.svg" alt="" className="w-4 h-4" />
-            </button>
+            {profileImage ? (
+              <img
+                src={`/api/files/${profileImage}`}
+                alt="Profile"
+                className="w-24 h-24 rounded-full object-cover border-2 border-gray-200"
+                onError={(e) => {
+                  // Fallback to UserAvatar if image fails to load
+                  e.currentTarget.style.display = 'none';
+                }}
+              />
+            ) : (
+              <UserAvatar name={fullName || username} email={email} size="xl" />
+            )}
+            <label className="absolute -bottom-2 -right-2 bg-primary-foreground border border-secondary-light rounded-full p-2 hover:bg-secondary-background transition-colors cursor-pointer">
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleImageUpload}
+                disabled={isUploadingImage}
+                className="hidden"
+              />
+              {isUploadingImage ? (
+                <div className="w-4 h-4 border-2 border-gray-300 border-t-blue-600 rounded-full animate-spin"></div>
+              ) : (
+                <img src="/images/img_icon_outline_pencil.svg" alt="" className="w-4 h-4" />
+              )}
+            </label>
           </div>
         </div>
 
@@ -248,7 +339,7 @@ export default function ProfileInformation() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Username */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700 flex items-center">
+              <label className="text-[14px] font-medium text-gray-700 flex items-center">
                 Username
               </label>
               <div className="relative">
@@ -256,21 +347,21 @@ export default function ProfileInformation() {
                   type="text"
                   value={username}
                   disabled
-                  className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-600 cursor-not-allowed"
+                  className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-[16px] text-gray-600 cursor-not-allowed"
                 />
               </div>
             </div>
 
             {/* Email */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700 flex items-center">
+              <label className="text-[14px] font-medium text-gray-700 flex items-center">
                 Email Address
               </label>
               <div className="relative">
                 <input
                   type="email"
                   value={email}
-                  className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-600 cursor-not-allowed"
+                  className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-[16px] text-gray-600 cursor-not-allowed"
                   disabled
                 />
               </div>
@@ -278,7 +369,7 @@ export default function ProfileInformation() {
 
             {/* Job Title */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700 flex items-center">
+              <label className="text-[14px] font-medium text-gray-700 flex items-center">
                 Job Title
               </label>
               <input
@@ -286,20 +377,20 @@ export default function ProfileInformation() {
                 value={jobTitle}
                 onChange={(e) => setJobTitle(e.target.value)}
                 placeholder="e.g. Compliance Officer"
-                className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                className="w-full border border-gray-300 rounded-xl px-4 py-3 text-[16px] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
               />
             </div>
 
             {/* Phone Number */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700 flex items-center">
+              <label className="text-[14px] font-medium text-gray-700 flex items-center">
                 Phone Number
               </label>
               <div className="flex gap-3">
                 <select
                   value={countryCode}
                   onChange={handleCountryChange}
-                  className="border border-gray-300 rounded-xl px-3 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 min-w-[140px]"
+                  className="border border-gray-300 rounded-xl px-3 py-3 text-[16px] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 min-w-[140px]"
                 >
                   {countryCodes.map((c) => (
                     <option key={c.dial_code} value={c.dial_code}>
@@ -314,7 +405,7 @@ export default function ProfileInformation() {
                   placeholder="Enter phone number"
                   className={`flex-1 border ${
                     error ? 'border-red-300' : 'border-gray-300'
-                  } rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 ${
+                  } rounded-xl px-4 py-3 text-[16px] focus:outline-none focus:ring-2 ${
                     error ? 'focus:ring-red-500' : 'focus:ring-blue-500'
                   } focus:border-transparent transition-all duration-200`}
                 />
@@ -332,12 +423,12 @@ export default function ProfileInformation() {
           <div className="space-y-6">
             {/* Role */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">Your Role</label>
+              <label className="text-[14px] font-medium text-gray-700">Your Role</label>
               <div className="relative">
                 <select
                   value={role}
                   onChange={(e) => setRole(e.target.value)}
-                  className="appearance-none w-full border border-gray-300 rounded-xl px-4 py-3 text-sm cursor-pointer pr-10 bg-secondary focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                  className="appearance-none w-full border border-gray-300 rounded-xl px-4 py-3 text-[16px] cursor-pointer pr-10 bg-secondary focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
                   required
                 >
                   <option value="">Select your role</option>
@@ -352,12 +443,12 @@ export default function ProfileInformation() {
                   <ChevronDown className="w-5 h-5 text-gray-400" />
                 </div>
               </div>
-              <p className="text-xs text-gray-500">Used to personalize your dashboard and alerts</p>
+              <p className="text-[14px] text-gray-500">Used to personalize your dashboard and alerts</p>
             </div>
 
             {/* Focus Areas */}
             <div className="space-y-3">
-              <label className="text-sm font-medium text-gray-700">Focus Areas</label>
+              <label className="text-[14px] font-medium text-gray-700">Focus Areas</label>
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
                 {[
                   'AI',
@@ -370,7 +461,7 @@ export default function ProfileInformation() {
                 ].map((item) => (
                   <label
                     key={item}
-                    className={`flex items-center justify-center gap-2 px-4 py-3 rounded-xl border text-sm cursor-pointer transition-all duration-200 hover:scale-105 ${
+                    className={`flex items-center justify-center gap-2 px-4 py-3 rounded-xl border text-[14px] cursor-pointer transition-all duration-200 hover:scale-105 ${
                       focusAreas.includes(item)
                         ? 'bg-blue-50 text-blue-700 border-blue-200 shadow-sm'
                         : 'bg-secondary text-gray-700 border-gray-200 hover:bg-gray-50'
@@ -392,14 +483,14 @@ export default function ProfileInformation() {
                   </label>
                 ))}
               </div>
-              <p className="text-xs text-gray-500">
+              <p className="text-[14px] text-gray-500">
                 Select the regulatory domains that matter most to you
               </p>
             </div>
 
             {/* Jurisdictions */}
             <div className="space-y-3">
-              <label className="text-sm font-medium text-gray-700 flex items-center">
+              <label className="text-[14px] font-medium text-gray-700 flex items-center">
                 Jurisdictions
               </label>
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
@@ -429,11 +520,11 @@ export default function ProfileInformation() {
                       }}
                       className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
                     />
-                    <span className="text-sm text-gray-700">{item}</span>
+                    <span className="text-[14px] text-gray-700">{item}</span>
                   </label>
                 ))}
               </div>
-              <p className="text-xs text-gray-500">
+              <p className="text-[14px] text-gray-500">
                 Select the jurisdictions or regulators relevant to you
               </p>
             </div>
@@ -445,8 +536,8 @@ export default function ProfileInformation() {
               text={isSubmitting ? 'Saving...' : 'Save Changes'}
               type="submit"
               disabled={!isFormValid || isSubmitting}
-              className="px-8 py-3 bg-blue-600 hover:bg-blue-700 text-[#ffffff] font-semibold rounded-xl transition-all duration-200 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
-              text_font_size="text-sm"
+              className="px-8 py-3 bg-blue-600 hover:bg-blue-700 text-[#FFFFFF] font-semibold rounded-xl transition-all duration-200 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              text_font_size="text-[14px]"
               text_font_weight="font-semibold"
               fill_background_color="bg-blue-600"
               border_border_radius="rounded-xl"

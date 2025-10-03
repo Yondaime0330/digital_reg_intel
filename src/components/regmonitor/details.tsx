@@ -215,7 +215,7 @@ export default function Details() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-12">
         {/* Breadcrumb */}
         <nav className="mb-6 sm:mb-8" aria-label="Breadcrumb">
-          <div className="flex items-center text-xs sm:text-sm text-muted space-x-2">
+          <div className="flex items-center  sm:text-muted space-x-2">
             <Link
               href="/regmonitor"
               className="hover:text-gray-700 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 rounded"
@@ -263,7 +263,7 @@ export default function Details() {
                     </div>
 
                     {/* Updated Date */}
-                    <div className="flex items-center text-xs text-muted">
+                    <div className="flex items-center  text-muted">
                       <Image
                         src="/images/img_arrow_down.svg"
                         alt="Updated"
@@ -287,29 +287,29 @@ export default function Details() {
 
                 {/* Summary Section */}
                 <div className="space-y-2">
-                  <h2 className="text-sm font-medium text-gray-600">Summary</h2>
-                  <p className="text-base text-white leading-relaxed">
+                  <h2 className="text-lg font-medium text-white">Summary</h2>
+                  <p className="text-white leading-relaxed text-[16px] indent-4 text-justify">
                     {data?.summary || 'No summary available for this regulation.'}
                   </p>
-                </div>
+ x                </div>
 
                 {/* Tags Section - Responsive Grid */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 py-4">
                   {/* Domain Tags */}
                   <div className="space-y-2">
-                    <span className="text-sm font-medium text-gray-600">Domain</span>
+                    <span className="font-medium text-white text-[14px]">Domain</span>
                     <div className="flex flex-wrap gap-1.5">
                       {data?.tags && data.tags.length > 0 ? (
                         data.tags.map((tag: string, index: number) => (
                           <span
                             key={index}
-                            className="inline-flex items-center px-2.5 py-1 text-xs font-medium bg-green-50 text-green-700 border border-green-200 rounded-full"
+                            className="inline-flex  text-[14px] items-center px-2.5 py-1  font-medium bg-green-50 text-green-700 border border-green-200 rounded-full"
                           >
                             {tag}
                           </span>
                         ))
                       ) : (
-                        <span className="inline-flex items-center px-2.5 py-1 text-xs font-medium  text-gray-700 border border-gray-200 rounded-full">
+                        <span className="inline-flex  text-[14px] items-center px-2.5 py-1 font-medium  text-gray-700 border border-gray-200 rounded-full">
                           N/A
                         </span>
                       )}
@@ -318,9 +318,9 @@ export default function Details() {
 
                   {/* Jurisdiction */}
                   <div className="space-y-2">
-                    <span className="text-sm font-medium text-gray-600">Jurisdiction</span>
+                    <span className="font-medium text-white text-[14px]">Jurisdiction</span>
                     <div>
-                      <span className="inline-flex items-center px-2.5 py-1 text-xs font-medium bg-orange-50 text-orange-700 border border-orange-200 rounded-full">
+                      <span className="inline-flex items-center  text-[14px] px-2.5 py-1  font-medium bg-orange-50 text-orange-700 border border-orange-200 rounded-full">
                         {data?.jurisdiction || 'N/A'} {data?.jurisdictionFlag || ''}
                       </span>
                     </div>
@@ -328,19 +328,19 @@ export default function Details() {
 
                   {/* Agency */}
                   <div className="space-y-2">
-                    <span className="text-sm font-medium text-gray-600">Agency</span>
+                    <span className="font-medium text-white text-[14px]">Agency</span>
                     <div className="flex flex-wrap gap-1.5">
                       {data?.agencies && data.agencies.length > 0 ? (
                         data.agencies.map((agency: string, index: number) => (
                           <span
                             key={index}
-                            className="inline-flex items-center px-2.5 py-1 text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200 rounded-full"
+                            className="inline-flex items-center px-2.5 py-1  text-[14px] font-medium bg-blue-50 text-blue-700 border border-blue-200 rounded-full"
                           >
                             {agency}
                           </span>
                         ))
                       ) : (
-                        <span className="inline-flex items-center px-2.5 py-1 text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200 rounded-full">
+                        <span className="inline-flex items-center px-2.5 py-1  text-[14px] font-medium bg-blue-50 text-blue-700 border border-blue-200 rounded-full">
                           {data?.agency || 'N/A'}
                         </span>
                       )}
@@ -350,8 +350,8 @@ export default function Details() {
 
                 {/* Why This Matters Section */}
                 <div className="bg-secondary rounded-lg p-4 sm:p-6 border border-gray-200">
-                  <h3 className="text-sm font-medium text-white mb-3 italic">Why this matters?</h3>
-                  <p className="text-sm text-muted leading-relaxed">
+                  <h3 className="font-medium text-white mb-3 italic">Why this matters?</h3>
+                  <p className="text-muted leading-relaxed text-[16px] ">
                     {data?.why_this_matters || 'No additional information available.'}
                   </p>
                 </div>
@@ -359,10 +359,10 @@ export default function Details() {
                 {/* Action Buttons - Responsive Layout */}
                 <div className="flex flex-col justify-between sm:flex-row gap-3 pt-6 border-t border-gray-100">
                   <Button
-                    className={`flex-1 sm:flex-none ${
+                    className={`flex-1 sm:flex-none text-[14px] py-3${
                       data?.selected
-                        ? 'bg-red-600 hover:bg-red-700 text-white'
-                        : 'bg-blue-600 hover:bg-blue-700 text-white'
+                        ? 'bg-red-600 hover:bg-red-700 text-[#FFFFFF]'
+                        : 'bg-blue-600 hover:bg-blue-700 text-[#FFFFFF]'
                     }`}
                     onClick={handleAddToScorecard}
                   >
@@ -371,7 +371,7 @@ export default function Details() {
 
                   <Button
                     onClick={() => router.push('/regmonitor')}
-                    className="flex-1 sm:flex-none bg-white text-gray-700 border-gray-300 hover: focus:ring-gray-500"
+                    className="flex-1 sm:flex-none bg-white text-gray-700 border-gray-300 hover: focus:ring-gray-500 text-[14px] py-3"
                   >
                     ← Back to My Monitor
                   </Button>

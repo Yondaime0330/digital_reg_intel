@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
     }
 
     const user = await User.findById(userId)
-      .select('username email has_paid twofa_enabled created_at stripe_subscription_id')
+      .select('username email has_paid twofa_enabled created_at stripe_subscription_id profile_image')
       .lean()
       .exec();
 
@@ -27,11 +27,17 @@ export async function GET(request: NextRequest) {
 
     // Get metadata
     const metadata = await UserMetadata.findOne({ user_id: userId }).lean().exec();
-
-    return NextResponse.json({
+    
+    console.log('User found:', user);
+    console.log('Profile image in user:', user.profile_image);
+    
+    const responseData = {
       ...user,
       metadata,
-    });
+    };
+    
+    console.log('Response data:', responseData);
+    return NextResponse.json(responseData);
   } catch (error) {
     console.error('Error fetching profile:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });

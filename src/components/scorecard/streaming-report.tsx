@@ -74,7 +74,6 @@ export default function StreamingReport() {
 
   const generateScorecard = async () => {
     try {
-      console.log('Generating scorecard...');
       setIsLoading(true);
       setError(null);
 
@@ -100,7 +99,6 @@ export default function StreamingReport() {
         user: user.id,
       };
 
-      console.log('Request body:', requestBody);
 
       // Make API call to non-streaming endpoint
       const response = await fetch('https://api.digitalregintel.com/api/v1/scorecard', {
@@ -111,7 +109,6 @@ export default function StreamingReport() {
         body: JSON.stringify(requestBody),
       });
 
-      console.log('Response status:', response.status);
 
       if (!response.ok) {
         const errorText = await response.text();
@@ -120,7 +117,6 @@ export default function StreamingReport() {
       }
 
       const data = await response.json();
-      console.log('Scorecard response:', data);
 
       // Handle the response based on the example structure
       if (data.status === 'success' && data.result) {
@@ -198,7 +194,7 @@ export default function StreamingReport() {
             <p className="text-red-700">{error}</p>
             <Button
               onClick={handleBackToScorecard}
-              className="mt-4 bg-red-600 hover:bg-red-700 text-white"
+              className="mt-4 bg-red-600 hover:bg-red-700 text-[#FFFFFF]"
             >
               Back to Scorecard
             </Button>

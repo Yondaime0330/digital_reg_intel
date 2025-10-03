@@ -359,10 +359,10 @@ export default function Scorecard() {
   }
 
   return (
-    <section className="w-full max-w-[1440px] mx-auto flex flex-col gap-4 md:gap-6 px-4 sm:px-6 lg:px-8 py-4 md:py-6 lg:py-8">
+    <section className="w-full flex flex-col  px-6 md:px-8 lg:px-4 gap-[16px] max-w-[1080px] mx-auto  py-[70px] lg:py-[3%]">
       {/* Page Title */}
       <div className="flex flex-col gap-1 md:gap-2">
-        <h1 className="text-lg md:text-xl lg:text-2xl font-semibold text-white leading-tight">
+        <h1 className="leading-[0.95] tracking-[-0.02em] text-2xl sm:text-3xl md:text-4xl font-extrabold text-white">
           Compliance Readiness Scorecard
         </h1>
         <p className="text-sm md:text-base text-muted">
@@ -373,24 +373,22 @@ export default function Scorecard() {
       {/* Tab Navigation */}
       <div className="w-full flex flex-row justify-start items-center">
         <Button
-          className={`px-4 py-2 cursor-pointer text-[10px] gap-[5px] border-[1px] border-[#E3EAF0] font-normal transition-all  rounded-tr-[0px] rounded-br-[0px] hover:bg-white hover:text-black ${
-            activeTab === 'scorecard' ? 'bg-secondary text-black' : 'bg-[#f3f7fb] text-[#8494A4]'
-          }`}
+          className={`px-4 py-[12px] rounded-[30px] cursor-pointer  gap-[5px] border-[1px] border-[#E3EAF0] font-normal transition-all  rounded-tr-[0px] rounded-br-[0px] hover:bg-white hover:text-black ${activeTab === 'scorecard' ? 'bg-secondary text-black' : 'bg-[#f3f7fb] text-[#8494A4]'
+            }`}
           onClick={() => setActiveTab('scorecard')}
         >
           <Image src="/images/scorecard/search_book.svg" alt="Scorecards" width={16} height={16} />
-          <span className="hidden sm:inline">My Scorecards</span>
-          <span className="sm:hidden">Scorecards</span>
+          <span className="hidden sm:inline text-[14px]">My Scorecards</span>
+          <span className="sm:hidden text-[14px]">Scorecards</span>
         </Button>
         <Button
-          className={`px-4 py-2 cursor-pointer text-[10px] gap-[5px] border-[1px] border-[#E3EAF0] font-normal transition-all rounded-tl-[0px] rounded-bl-[0px] hover:bg-white hover:text-black ${
-            activeTab === 'report' ? 'bg-secondary text-black' : 'bg-[#f3f7fb] text-[#8494A4]'
-          }`}
+          className={`px-4 py-[12px] rounded-[30px] cursor-pointer  gap-[5px] border-[1px] border-[#E3EAF0] font-normal transition-all rounded-tl-[0px] rounded-bl-[0px] hover:bg-white hover:text-black ${activeTab === 'report' ? 'bg-secondary text-black' : 'bg-[#f3f7fb] text-[#8494A4]'
+            }`}
           onClick={() => setActiveTab('report')}
         >
           <Image src="/images/scorecard/book.svg" alt="Reports" width={16} height={16} />
-          <span className="hidden sm:inline">Regulation Report</span>
-          <span className="sm:hidden">Reports</span>
+          <span className="hidden sm:inline text-[14px]">Regulation Report</span>
+          <span className="sm:hidden text-[14px] ">Reports</span>
         </Button>
       </div>
 
@@ -402,7 +400,7 @@ export default function Scorecard() {
             <div className="flex-1 max-w-md">
               <Input
                 placeholder="Search scorecards..."
-                className="w-full text-sm pl-10"
+                className="w-full text-[14px] pl-10 py-3"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 leftElement={
@@ -412,7 +410,7 @@ export default function Scorecard() {
             </div>
             <Link
               href="/scorecard/assessment"
-              className="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-[#ffffff] text-xs md:text-sm font-medium px-4 py-2.5 rounded-lg transition-colors duration-200 whitespace-nowrap"
+              className="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-[#FFFFFF] font-medium px-4 py-2.5 rounded-[30px] transition-colors duration-200 whitespace-nowrap text-[13px] py-3"
             >
               <Image src="/images/play.svg" alt="Run assessment" width={16} height={16} />
               Run Readiness Scorecard
@@ -424,19 +422,19 @@ export default function Scorecard() {
             <table className="w-full">
               <thead className="bg-gray-50 border-b border-gray-200 bg-secondary">
                 <tr>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">
+                  <th className="px-4 py-3 text-left text-[14px] font-medium text-white uppercase tracking-wider">
                     SL.No
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">
+                  <th className="px-4 py-3 text-left text-[14px] font-medium text-white uppercase tracking-wider">
                     Name
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">
+                  <th className="px-4 py-3 text-left text-[14px] font-medium text-white uppercase tracking-wider">
                     Risk Level
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">
+                  <th className="px-4 py-3 text-left text-[14px] font-medium text-white uppercase tracking-wider">
                     Date & Time
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">
+                  <th className="px-4 py-3 text-left text-[14px]  font-medium text-white uppercase tracking-wider">
                     Actions
                   </th>
                 </tr>
@@ -445,39 +443,37 @@ export default function Scorecard() {
                 {paginatedReports.length > 0 ? (
                   paginatedReports.map((item, index) => (
                     <tr key={item.id} className="transition-colors duration-150">
-                      <td className="px-4 py-4 text-sm text-white">
+                      <td className="px-4 py-4 text-[16px] text-white">
                         {(currentPage - 1) * entriesPerPage + index + 1}
                       </td>
-                      <td className="px-4 py-4 text-sm text-white font-medium">
+                      <td className="px-4 py-4 text-[16px] text-white font-medium">
                         {item.company_name}
                       </td>
-                      <td className="px-4 py-4">
+                      <td className="px-4 py-4 text-[16px]">
                         <span
-                          className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium ${
-                            item.risk_level === 'Low'
-                              ? 'bg-green-100 text-green-800'
-                              : item.risk_level === 'Medium'
-                                ? 'bg-yellow-100 text-yellow-800'
-                                : item.risk_level === 'High'
-                                  ? 'bg-red-100 text-red-800'
-                                  : 'bg-gray-100 text-gray-800'
-                          }`}
+                          className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-[16px] font-medium ${item.risk_level === 'Low'
+                            ? 'bg-green-100 text-green-800'
+                            : item.risk_level === 'Medium'
+                              ? 'bg-yellow-100 text-yellow-800'
+                              : item.risk_level === 'High'
+                                ? 'bg-red-100 text-red-800'
+                                : 'bg-gray-100 text-gray-800'
+                            }`}
                         >
                           <div
-                            className={`w-2 h-2 rounded-full ${
-                              item.risk_level === 'Low'
-                                ? 'bg-green-500'
-                                : item.risk_level === 'Medium'
-                                  ? 'bg-yellow-500'
-                                  : item.risk_level === 'High'
-                                    ? 'bg-red-500'
-                                    : 'bg-gray-500'
-                            }`}
+                            className={`w-2 h-2 rounded-full ${item.risk_level === 'Low'
+                              ? 'bg-green-500'
+                              : item.risk_level === 'Medium'
+                                ? 'bg-yellow-500'
+                                : item.risk_level === 'High'
+                                  ? 'bg-red-500'
+                                  : 'bg-gray-500'
+                              }`}
                           />
                           {item.risk_level} Risk
                         </span>
                       </td>
-                      <td className="px-4 py-4 text-sm text-white">
+                      <td className="px-4 py-4 text-[16px] text-white">
                         {item.timestamp ? formatDate(item.timestamp) : 'N/A'}
                       </td>
                       <td className="px-4 py-4">
@@ -488,7 +484,7 @@ export default function Scorecard() {
                             height: 16,
                           }}
                           onClick={() => handleViewClick(item.id)}
-                          className="bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 text-sm px-3 py-1.5"
+                          className="bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 text-[16px] px-3 py-3"
                         >
                           View
                         </Button>
@@ -527,37 +523,35 @@ export default function Scorecard() {
                   <div key={item.id} className="bg-gray-50 rounded-lg p-4 space-y-3">
                     <div className="flex justify-between items-start">
                       <div>
-                        <p className="text-sm font-medium text-white">{item.company_name}</p>
-                        <p className="text-xs text-gray-500">
+                        <p className="text-[16px] font-medium text-white">{item.company_name}</p>
+                        <p className="text-[14px] text-gray-500">
                           #{(currentPage - 1) * entriesPerPage + index + 1}
                         </p>
                       </div>
                       <span
-                        className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${
-                          item.risk_level === 'Low'
-                            ? 'bg-green-100 text-green-800'
-                            : item.risk_level === 'Medium'
-                              ? 'bg-yellow-100 text-yellow-800'
-                              : item.risk_level === 'High'
-                                ? 'bg-red-100 text-red-800'
-                                : 'bg-gray-100 text-gray-800'
-                        }`}
+                        className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-[14px] font-medium ${item.risk_level === 'Low'
+                          ? 'bg-green-100 text-green-800'
+                          : item.risk_level === 'Medium'
+                            ? 'bg-yellow-100 text-yellow-800'
+                            : item.risk_level === 'High'
+                              ? 'bg-red-100 text-red-800'
+                              : 'bg-gray-100 text-gray-800'
+                          }`}
                       >
                         <div
-                          className={`w-1.5 h-1.5 rounded-full ${
-                            item.risk_level === 'Low'
-                              ? 'bg-green-500'
-                              : item.risk_level === 'Medium'
-                                ? 'bg-yellow-500'
-                                : item.risk_level === 'High'
-                                  ? 'bg-red-500'
-                                  : 'bg-gray-500'
-                          }`}
+                          className={`w-1.5 h-1.5 rounded-full ${item.risk_level === 'Low'
+                            ? 'bg-green-500'
+                            : item.risk_level === 'Medium'
+                              ? 'bg-yellow-500'
+                              : item.risk_level === 'High'
+                                ? 'bg-red-500'
+                                : 'bg-gray-500'
+                            }`}
                         />
                         {item.risk_level} Risk
                       </span>
                     </div>
-                    <div className="text-xs text-muted">
+                    <div className="text-[13px] text-muted">
                       {item.timestamp ? formatDate(item.timestamp) : 'N/A'}
                     </div>
                     <Button
@@ -567,7 +561,7 @@ export default function Scorecard() {
                         height: 16,
                       }}
                       onClick={() => handleViewClick(item.id)}
-                      className="w-full bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 text-sm"
+                      className="w-full bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 py-3 text-[14px]`"
                     >
                       View Details
                     </Button>
@@ -599,12 +593,12 @@ export default function Scorecard() {
           {/* Pagination Footer */}
           {filteredReports.length > 0 && (
             <div className="flex flex-col sm:flex-row justify-between items-center gap-3 px-4 md:px-6 py-4 border-t border-gray-100 text-xs md:text-sm text-muted">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 text-[14px]">
                 <span>Show</span>
                 <select
                   value={entriesPerPage}
                   onChange={handleEntriesChange}
-                  className="border border-gray-300 rounded-md px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="border border-gray-300 rounded-md px-2 py-1 text-[14px] focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
                   <option value="10">10</option>
                   <option value="12">12</option>
@@ -612,7 +606,7 @@ export default function Scorecard() {
                 </select>
                 <span>entries</span>
               </div>
-              <div>
+              <div className='text-[14px]'>
                 Showing {(currentPage - 1) * entriesPerPage + 1} to{' '}
                 {Math.min(currentPage * entriesPerPage, filteredReports.length)} of{' '}
                 {filteredReports.length} entries
@@ -631,7 +625,7 @@ export default function Scorecard() {
               <div className="flex-1 max-w-md">
                 <Input
                   placeholder="Search reports..."
-                  className="w-full text-sm pl-10"
+                  className="w-full text-[16px] pl-10"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   leftElement={
@@ -645,7 +639,7 @@ export default function Scorecard() {
                   width: 16,
                   height: 16,
                 }}
-                className="bg-white border border-blue-500 text-blue-600 hover:bg-blue-50 text-sm"
+                className="bg-white border border-blue-500 text-blue-600 hover:bg-blue-50 text-[14px]"
                 onClick={() => setFilterVisibility(!isShowFilter)}
               >
                 Filter
@@ -658,14 +652,14 @@ export default function Scorecard() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
                   {Object.entries(filterOptions).map(([label, options]) => (
                     <div key={label} className="relative ">
-                      <label className="block text-xs font-medium text-gray-700 mb-2">
+                      <label className="block text-[14px] font-medium text-gray-700 mb-2">
                         {label}
                       </label>
                       <div
                         className="relative w-full bg-secondary border border-gray-300 rounded-md px-3 py-2 cursor-pointer hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
                         onClick={(e) => toggleDropdown(label, e)}
                       >
-                        <span className="block text-sm text-white truncate">
+                        <span className="block text-[15px] text-white truncate">
                           {(() => {
                             const value = selectedFilters[label];
                             if (Array.isArray(value)) {
@@ -690,7 +684,7 @@ export default function Scorecard() {
                             {options === 'date-range' ? (
                               <div className="space-y-3">
                                 <div>
-                                  <label className="block text-xs font-medium text-gray-700 mb-1">
+                                  <label className="block text-[14px] font-medium text-gray-700 mb-1">
                                     From:
                                   </label>
                                   <input
@@ -708,7 +702,7 @@ export default function Scorecard() {
                                   />
                                 </div>
                                 <div>
-                                  <label className="block text-xs font-medium text-gray-700 mb-1">
+                                  <label className="block text-[14px] font-medium text-gray-700 mb-1">
                                     To:
                                   </label>
                                   <input
@@ -766,25 +760,22 @@ export default function Scorecard() {
               <table className="w-full">
                 <thead className="bg-secondary border-b border-gray-200 text-white">
                   <tr>
-                    <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider">
+                    <th className="px-4 py-3 text-left text-[15px] font-medium uppercase tracking-wider">
                       Name
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider">
-                      Urgency
-                    </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider">
+                    <th className="px-4 py-3 text-left text-[15px] font-medium uppercase tracking-wider">
                       Domain
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider">
+                    <th className="px-4 py-3 text-left text-[15px] font-medium uppercase tracking-wider">
                       Jurisdiction
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider">
+                    <th className="px-4 py-3 text-left text-[15px] font-medium uppercase tracking-wider">
                       Agency
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider">
-                      Updated Date
+                    <th className="px-4 py-3 text-left text-[15px] font-medium uppercase tracking-wider">
+                      Date
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider">
+                    <th className="px-4 py-3 text-left text-[15px] font-medium uppercase tracking-wider">
                       Actions
                     </th>
                   </tr>
@@ -802,8 +793,8 @@ export default function Scorecard() {
                               height={24}
                             />
                           </div>
-                          <p className="text-sm font-medium">No reports found</p>
-                          <p className="text-xs text-gray-400">
+                          <p className="text-[16px] font-medium">No reports found</p>
+                          <p className="text-[16px] text-gray-400">
                             Reports will appear here when available
                           </p>
                         </div>
@@ -821,8 +812,8 @@ export default function Scorecard() {
                               height={24}
                             />
                           </div>
-                          <p className="text-sm font-medium">No matching reports</p>
-                          <p className="text-xs text-gray-400">
+                          <p className="text-[16px] font-medium">No matching reports</p>
+                          <p className="text-[16px] text-gray-400">
                             Try adjusting your search or filters
                           </p>
                         </div>
@@ -831,53 +822,50 @@ export default function Scorecard() {
                   ) : (
                     paginatedData.map((item) => (
                       <tr key={item.id} className="transition-colors duration-150">
-                        <td className="px-4 py-4 text-sm text-white font-medium max-w-xs">
+                        <td className="px-4 py-4 text-[16px] text-white font-medium max-w-xs">
                           <div className="truncate" title={item.title}>
                             {item.title.length > 50
                               ? `${item.title.substring(0, 50)}...`
                               : item.title}
                           </div>
-                        </td>
-                        <td className="px-4 py-4">
                           <div className="flex items-center gap-2">
                             <div
-                              className={`w-2 h-2 rounded-full ${
-                                item.urgency_label.toLowerCase()?.includes('high')
-                                  ? 'bg-red-500'
-                                  : item.urgency_label.toLowerCase()?.includes('low')
-                                    ? 'bg-green-500'
-                                    : 'bg-yellow-500'
-                              }`}
+                              className={`w-2 h-2 rounded-full ${item.urgency_label.toLowerCase()?.includes('high')
+                                ? 'bg-red-500'
+                                : item.urgency_label.toLowerCase()?.includes('low')
+                                  ? 'bg-green-500'
+                                  : 'bg-yellow-500'
+                                }`}
                             />
-                            <span className="text-sm text-white">{item.urgency_label}</span>
+                            <span className="text-[16px] text-white">({item.urgency_label} Priority)</span>
                           </div>
                         </td>
-                        <td className="px-4 py-4 text-sm text-white">
+                        <td className="px-4 py-4 text-[16px] text-white">
                           {Array.isArray(item.keywords) ? (
                             <div className="flex flex-wrap gap-1">
                               {item.keywords.slice(0, 2).map((keyword, idx) => (
                                 <span
                                   key={idx}
-                                  className="px-2 py-0.5 text-xs rounded-full bg-[#28C76F1A] text-[#28C76F]"
+                                  className="px-2 py-0.5 text-[16px] rounded-full bg-[#28C76F1A] text-[#28C76F]"
                                 >
                                   {keyword}
                                 </span>
                               ))}
                               {item.keywords.length > 2 && (
-                                <span className="text-xs text-gray-400">
+                                <span className="text-[16px] text-gray-400">
                                   +{item.keywords.length - 2}
                                 </span>
                               )}
                             </div>
                           ) : (
-                            <span className="px-2 py-0.5 text-xs rounded-full bg-[#28C76F1A] text-[#28C76F]">
+                            <span className="px-2 py-0.5 text-[16px] rounded-full bg-[#28C76F1A] text-[#28C76F]">
                               {item.keywords || item.domain || 'N/A'}
                             </span>
                           )}
                         </td>
-                        <td className="px-4 py-4 text-sm text-white">{item.jurisdiction}</td>
-                        <td className="px-4 py-4 text-sm text-white">{item.agency}</td>
-                        <td className="px-4 py-4 text-sm text-white">
+                        <td className="px-4 py-4 text-[16px] text-white">{item.jurisdiction}</td>
+                        <td className="px-4 py-4 text-[16px] text-white">{item.agency}</td>
+                        <td className="px-4 py-4 text-[16px] text-white">
                           {new Date(item.updated_at).toLocaleDateString('en-GB', {
                             day: '2-digit',
                             month: '2-digit',
@@ -898,7 +886,7 @@ export default function Scorecard() {
                                 console.error('No regulation_id found for item:', item);
                               }
                             }}
-                            className="bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 text-sm px-3 py-1.5"
+                            className="bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 text-[16px] px-3 py-3"
                           >
                             View
                           </Button>
@@ -924,8 +912,8 @@ export default function Scorecard() {
                       />
                     </div>
                     <div>
-                      <p className="text-sm font-medium text-white">No reports found</p>
-                      <p className="text-xs text-gray-500 mt-1">
+                      <p className="text-[16px] font-medium text-white">No reports found</p>
+                      <p className="text-[16px] text-gray-500 mt-1">
                         Reports will appear here when available
                       </p>
                     </div>
@@ -943,8 +931,8 @@ export default function Scorecard() {
                       />
                     </div>
                     <div>
-                      <p className="text-sm font-medium text-white">No matching reports</p>
-                      <p className="text-xs text-gray-500 mt-1">
+                      <p className="text-[16px] font-medium text-white">No matching reports</p>
+                      <p className="text-[16px] text-gray-500 mt-1">
                         Try adjusting your search or filters
                       </p>
                     </div>
@@ -955,24 +943,23 @@ export default function Scorecard() {
                   {paginatedData.map((item) => (
                     <div key={item.id} className="bg-gray-50 rounded-lg p-4 space-y-3">
                       <div className="space-y-2">
-                        <h3 className="text-sm font-medium text-white line-clamp-2">
+                        <h3 className="text-[16px] font-medium text-white line-clamp-2">
                           {item.title}
                         </h3>
                         <div className="flex items-center gap-2">
                           <div
-                            className={`w-2 h-2 rounded-full ${
-                              item.urgency_label === 'High'
-                                ? 'bg-red-500'
-                                : item.urgency_label === 'Low'
-                                  ? 'bg-green-500'
-                                  : 'bg-yellow-500'
-                            }`}
+                            className={`w-2 h-2 rounded-full ${item.urgency_label === 'High'
+                              ? 'bg-red-500'
+                              : item.urgency_label === 'Low'
+                                ? 'bg-green-500'
+                                : 'bg-yellow-500'
+                              }`}
                           />
-                          <span className="text-xs text-muted">{item.urgency_label} Priority</span>
+                          <span className="text-[16px] text-muted">{item.urgency_label} Priority</span>
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs text-muted">
+                      <div className="flex flex-col gap-x-4 gap-y-2 text-[16px] text-muted">
                         <div>
                           <span className="font-medium">Domain:</span>{' '}
                           {Array.isArray(item.keywords) ? (
@@ -980,19 +967,19 @@ export default function Scorecard() {
                               {item.keywords.slice(0, 2).map((keyword, idx) => (
                                 <span
                                   key={idx}
-                                  className="px-2 py-0.5 text-xs rounded-full bg-[#28C76F1A] text-[#28C76F]"
+                                  className="px-2 py-0.5 text-[16px] rounded-full bg-[#28C76F1A] text-[#28C76F]"
                                 >
                                   {keyword}
                                 </span>
                               ))}
                               {item.keywords.length > 2 && (
-                                <span className="text-xs text-gray-400">
+                                <span className="text-[16px] text-gray-400">
                                   +{item.keywords.length - 2}
                                 </span>
                               )}
                             </span>
                           ) : (
-                            <span className="px-2 py-0.5 text-xs rounded-full bg-[#28C76F1A] text-[#28C76F]">
+                            <span className="px-2 py-0.5 text-[16px] rounded-full bg-[#28C76F1A] text-[#28C76F]">
                               {item.keywords || item.domain || 'N/A'}
                             </span>
                           )}
@@ -1026,7 +1013,7 @@ export default function Scorecard() {
                             console.error('No regulation_id found for item:', item);
                           }
                         }}
-                        className="w-full bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 text-sm"
+                        className="w-full bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 text-[16px]"
                       >
                         View Details
                       </Button>
@@ -1038,13 +1025,13 @@ export default function Scorecard() {
 
             {/* Pagination Footer */}
             {totalReportCount > 0 && (
-              <div className="flex flex-col sm:flex-row justify-between items-center gap-3 px-4 md:px-6 py-4 border-t border-gray-100 text-xs md:text-sm text-muted">
+              <div className="flex flex-col sm:flex-row justify-between items-center gap-3 px-4 md:px-6 py-4 border-t border-gray-100 text-[16px] text-muted">
                 <div className="flex items-center gap-2">
                   <span>Show</span>
                   <select
                     value={entriesPerPage}
                     onChange={handleEntriesChange}
-                    className="border border-gray-300 rounded-md px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="border border-gray-300 rounded-md px-2 py-1 text-[14px] focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
                     <option value="10">10</option>
                     <option value="12">12</option>

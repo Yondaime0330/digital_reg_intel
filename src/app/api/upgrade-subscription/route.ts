@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
       payment_method_types: ['card'],
       line_items: [
         {
-          price: priceId, // dynamic pricing
+          price: priceId === "monthly" ? process.env.MONTHLY_PRICE_ID! : process.env.YEARLY_PRICE_ID!, // dynamic pricing
           quantity: 1,
         },
       ],
@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
       },
       allow_promotion_codes: true,
       success_url: `${origin}/upgrade-payment-success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${origin}/dashboard/profile?canceled=true`,
+      cancel_url: `${origin}/profile-settings?page=subscription`,
     });
 
     return NextResponse.json({ url: session.url }, { status: 200 });

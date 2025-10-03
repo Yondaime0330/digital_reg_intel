@@ -20,8 +20,6 @@ export async function POST(request: NextRequest) {
     // 2. Send email with reset link
     // 3. Create reset password endpoint
 
-    console.log('Password reset requested for:', email);
-
     return NextResponse.json(
       { message: 'Password reset functionality not yet implemented' },
       { status: 501 }

@@ -4,7 +4,6 @@ import { Loader, ExternalLink, CreditCard, Calendar, CheckCircle } from 'lucide-
 import type { Stripe } from 'stripe';
 import Button from '../ui/Button';
 import toast from 'react-hot-toast';
-
 // Extended Invoice interface to include all necessary properties
 interface Invoice {
   id: string;
@@ -178,6 +177,7 @@ export default function Subscription() {
 
         if (data.subscription) {
           setSubscriptionData(data.subscription);
+          console.log('Received invoices:', data.invoices);
           setInvoices(data.invoices || []);
         } else {
           toast.error('No subscription found');
@@ -207,7 +207,7 @@ export default function Subscription() {
     );
   }
 
-  const handleUpgrade = async (selectedPriceId: string) => {
+  const handleUpgrade = async (plan: string) => {
     if (!email || !userId) {
       toast.error('User details missing');
       return;
@@ -218,7 +218,7 @@ export default function Subscription() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          priceId: selectedPriceId, // dynamic!
+          priceId: plan, // dynamic!
           userId: userId,
           email: email,
         }),
@@ -256,7 +256,7 @@ export default function Subscription() {
         setSubscriptionData(null);
 
         // Optional: clear any local/session state related to subscription
-        router.push('/chooseplan'); // Redirect user
+        // router.push('/chooseplan'); // Redirect user
       } else {
         setCancellationMessage('Failed to cancel the subscription.');
       }
@@ -272,7 +272,7 @@ export default function Subscription() {
       <div className="w-full mb-8">
         <div className="flex flex-col space-y-2">
           <h1 className="text-2xl sm:text-3xl font-bold text-white">Subscription & Billing</h1>
-          <p className="text-sm sm:text-base text-muted-light">
+          <p className="text-[14px] text-muted-light">
             Manage your subscription and billing details
           </p>
         </div>
@@ -280,11 +280,11 @@ export default function Subscription() {
       </div>
 
       {/* Main Content Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
+      <div className="w-full grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
         {/* Subscription Card */}
         <div className="bg-fifth border border-gray-200 rounded-2xl shadow-sm hover:shadow-md transition-shadow duration-200">
           <div className="p-5 sm:p-6 lg:p-8">
-            {subscriptionData ? (
+            {subscriptionData && !subscriptionData.cancel_at_period_end ? (
               <div className="space-y-5">
                 {/* Plan Header */}
                 <div className="text-center space-y-3">
@@ -298,7 +298,7 @@ export default function Subscription() {
                     </div>
                     <div className="text-sm text-muted">/{subscriptionData.interval}</div>
                   </div>
-                  <div className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
+                  <div className="inline-flex items-center px-2.5 py-1 rounded-full text-[16px] font-medium bg-blue-50 text-blue-700 border border-blue-200">
                     <CheckCircle className="w-3 h-3 mr-1" />
                     Active Plan
                   </div>
@@ -319,7 +319,7 @@ export default function Subscription() {
                       })}
                     </span>
                   </div>
-                  <div className="text-xs text-muted italic">
+                  <div className="text-[16px] text-muted italic">
                     Your plan will auto-renew monthly.
                   </div>
                 </div>
@@ -327,7 +327,7 @@ export default function Subscription() {
                 {/* Features */}
                 <div className="bg-secondary border border-gray-100 rounded-xl p-4 space-y-3">
                   <h3 className="text-sm font-semibold text-white">Descriptions</h3>
-                  <div className="space-y-2 text-xs sm:text-sm">
+                  <div className="space-y-2 text-[16px] sm:text-sm">
                     <div className="font-medium text-white">
                       Auto-renews monthly — cancel anytime
                     </div>
@@ -357,11 +357,11 @@ export default function Subscription() {
                         <li key={index} className="space-y-1">
                           <div className="flex items-start gap-2">
                             <CheckCircle className="w-3 h-3 text-green-500 mt-0.5 flex-shrink-0" />
-                            <div className="font-medium text-white leading-tight text-xs">
+                            <div className="font-medium text-white leading-tight text-[16px]">
                               {feature.title}
                             </div>
                           </div>
-                          <div className="text-xs text-muted-light ml-5 leading-relaxed">
+                          <div className="text-[14px] text-muted-light ml-5 leading-relaxed">
                             {feature.desc}
                           </div>
                         </li>
@@ -372,13 +372,13 @@ export default function Subscription() {
 
                 {/* Action Buttons */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <button
-                    className="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-[#fffff] px-4 py-2.5 rounded-xl text-sm font-medium transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                  {/* <button
+                    className="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-[#FFFFFF] px-4 py-2.5 rounded-xl text-sm font-medium transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
                     onClick={() => handleUpgrade(selectedPlanId)}
                   >
                     <CreditCard className="w-4 h-4" />
                     Upgrade Subscription
-                  </button>
+                  </button> */}
                   <button
                     className="flex items-center justify-center gap-2 border border-red-300 bg-secondary text-red-600 hover:bg-red-50 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
                     onClick={handleCancel}
@@ -388,21 +388,31 @@ export default function Subscription() {
                 </div>
               </div>
             ) : (
-              <div className="text-center py-12">
-                <div className="inline-flex items-center justify-center w-16 h-16 bg-red-50 rounded-full mb-4">
-                  <CreditCard className="w-8 h-8 text-red-500" />
+              <div className="text-center py-16">
+                <div className="inline-flex items-center justify-center w-20 h-20 bg-red-500/10 rounded-full mb-6 border border-red-500/20">
+                  <CreditCard className="w-10 h-10 text-red-400" />
                 </div>
-                <h3 className="text-lg font-semibold text-white mb-2">No Active Subscription</h3>
-                <p className="text-sm text-red-600 mb-6">
+                <h3 className="text-xl font-bold text-white mb-3">No Active Subscription</h3>
+                <p className="text-base text-red-400 mb-8 max-w-md mx-auto">
                   {cancellationMessage || 'No active subscription found.'}
                 </p>
-                <button
-                  className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200"
-                  onClick={() => handleUpgrade(selectedPlanId)}
-                >
-                  <CreditCard className="w-4 h-4" />
-                  Choose a Plan
-                </button>
+                <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                  <button
+                    className="inline-flex items-center gap-3 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-[#FFFFFF] px-6 py-4 rounded-2xl text-base font-semibold transition-all duration-300 hover:shadow-lg hover:scale-105"
+                    onClick={() => handleUpgrade("monthly")}
+                  >
+                    <CreditCard className="w-5 h-5" />
+                    Monthly Plan
+                  </button>
+
+                  <button
+                    className="inline-flex items-center gap-3 bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-[#FFFFFF] px-6 py-4 rounded-2xl text-base font-semibold transition-all duration-300 hover:shadow-lg hover:scale-105"
+                    onClick={() => handleUpgrade("yearly")}
+                  >
+                    <CreditCard className="w-5 h-5" />
+                    Yearly Plan
+                  </button>
+                </div>
               </div>
             )}
           </div>
@@ -448,7 +458,7 @@ export default function Subscription() {
                       {/* Status and View Invoice Button */}
                       <div className="flex items-center gap-2">
                         {/* Status - Light green rounded button */}
-                        <div className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-green-50 text-green-700 border border-green-200">
+                        <div className="inline-flex items-center px-2.5 py-1 rounded-full text-[16px] font-semibold bg-green-50 text-green-700 border border-green-200">
                           <CheckCircle className="w-3 h-3 mr-1" />
                           {invoice.status}
                         </div>
@@ -456,8 +466,24 @@ export default function Subscription() {
                         {/* View Invoice Button - White rounded button with gray border */}
                         {invoice.hosted_invoice_url && (
                           <button
-                            onClick={() => window.open(invoice.hosted_invoice_url, '_blank')}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 border border-gray-300 bg-secondary text-muted hover:bg-gray-50 rounded-lg text-xs font-medium transition-colors duration-200"
+                            onClick={() => {
+                              console.log('Invoice URL:', invoice.hosted_invoice_url);
+                              if (invoice.hosted_invoice_url) {
+                                try {
+                                  const newWindow = window.open(invoice.hosted_invoice_url, '_blank', 'noopener,noreferrer');
+                                  if (!newWindow) {
+                                    // Fallback if popup is blocked
+                                    window.location.href = invoice.hosted_invoice_url;
+                                  }
+                                } catch (error) {
+                                  console.error('Error opening invoice:', error);
+                                  toast.error('Unable to open invoice. Please try again.');
+                                }
+                              } else {
+                                toast.error('Invoice URL not available');
+                              }
+                            }}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 border border-gray-300 bg-secondary text-muted hover:bg-gray-50 rounded-lg text-[16px] font-medium transition-colors duration-200"
                           >
                             <ExternalLink className="w-3 h-3" />
                             View invoice
@@ -474,7 +500,7 @@ export default function Subscription() {
                   <CreditCard className="w-8 h-8 text-gray-400" />
                 </div>
                 <h3 className="text-sm font-medium text-white mb-1">No billing history</h3>
-                <p className="text-xs text-muted">
+                <p className="text-[16px] text-muted">
                   Your invoices will appear here once you have an active subscription.
                 </p>
               </div>

@@ -10,6 +10,7 @@ export interface IUser extends Document {
   stripe_customer_id?: string;
   stripe_subscription_id?: string;
   stripe_payment_method?: string;
+  profile_image?: string; // GridFS file ID for profile image
   created_at: Date;
   updated_at?: Date;
 }
@@ -25,6 +26,7 @@ const UserSchema = new Schema<IUser>(
     stripe_customer_id: String,
     stripe_subscription_id: String,
     stripe_payment_method: String,
+    profile_image: String, // GridFS file ID
     created_at: { type: Date, default: Date.now },
     updated_at: Date,
   },
