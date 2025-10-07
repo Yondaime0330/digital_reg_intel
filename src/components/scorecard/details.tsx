@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Loader2, ArrowLeft, CheckCircle, AlertTriangle, Info } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { logScorecardViewActivity } from '@/lib/activity-logger';
 
 // Simple Markdown renderer component for better display
 const MarkdownSection = ({ title, content }: { title: string; content: string | string[] }) => {
@@ -95,6 +96,10 @@ export default function ComplianceReport() {
         if (response.ok) {
           const reportData = await response.json();
           setReport(reportData);
+          // Log scorecard view activity
+          if (reportData && reportData.company_name) {
+            await logScorecardViewActivity(user.id, reportId, reportData.company_name);
+          }
         } else {
           const errorData = await response.json();
           setError(errorData.error || 'Failed to fetch report');
@@ -210,7 +215,7 @@ export default function ComplianceReport() {
                   <Info className="w-6 h-6 text-[#295FD8]" />
                   Executive Summary
                 </h2>
-                <MarkdownSection title="" content={report.result.risk_summary}  />
+                <MarkdownSection title="" content={report.result.risk_summary} />
               </div>
             )}
 

@@ -105,128 +105,9 @@ export default function FeaturesSection() {
       }, 300);
     }
   };
- 
+
   return (
     <section id="features" className="w-full relative">
-      <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 md:py-20 lg:py-24">
-        {/* Features Header */}
-        <div className="flex flex-col gap-3 sm:gap-4 md:gap-5 lg:gap-6 items-start w-full max-w-[1080px] mx-auto mb-8 sm:mb-10 md:mb-12 lg:mb-14">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-clash font-medium leading-tight sm:leading-tight md:leading-tight lg:leading-tight xl:leading-tight text-left">
-            <span className="bg-gradient-to-r from-[#295FD8] to-[#3FB1EA] bg-clip-text text-transparent font-[Clash Grotesk]">
-              DigitalRegIntel
-            </span>{' '}
-            <span className="text-gray-900">Features</span>
-          </h2>
-
-          {/* Feature Tabs */}
-          <div className="flex flex-col gap-3">
-            <div
-              className="flex flex-wrap gap-2 sm:gap-3 md:gap-4 w-full"
-              role="tablist"
-              aria-label="Feature tabs"
-            >
-              {tabs.map((tab) => (
-                <button
-                  key={tab.id}
-                  onClick={() => handleTabClick(tab.id)}
-                  role="tab"
-                  aria-selected={selectedTab === tab.id}
-                  className={`px-4 sm:px-5 md:px-6 lg:px-7 py-2 sm:py-2.5 md:py-3 rounded-2xl border border-solid transition-all duration-300 ${selectedTab === tab.id
-                      ? 'border-[#295FD8] bg-gradient-to-r from-[#295FD8]/20 to-[#3FB1EA]/20 text-[#295FD8] shadow-lg'
-                      : 'border-gray-300 bg-white/90 text-gray-700 hover:text-[#295FD8] hover:border-[#295FD8]/50 hover:bg-white'
-                    }`}
-                >
-                  <span className="text-xs sm:text-sm md:text-base font-dm font-semibold leading-tight text-center">
-                    {tab.label}
-                  </span>
-                </button>
-              ))}
-            </div>
-
-            {/* Tab Progress Indicators */}
-            <div className="flex gap-2 items-center">
-              {tabs.map((tab) => (
-                <button
-                  key={`indicator-${tab.id}`}
-                  onClick={() => handleTabClick(tab.id)}
-                  className={`h-1.5 rounded-full transition-all duration-300 ${selectedTab === tab.id
-                      ? 'w-8 bg-gradient-to-r from-[#295FD8] to-[#3FB1EA]'
-                      : 'w-2 bg-gray-400 hover:bg-gray-600'
-                    }`}
-                  aria-label={`Go to ${tab.label}`}
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Feature Content */}
-        <div
-          className={`flex flex-col lg:flex-row items-start w-full max-w-[1080px] mx-auto gap-8 sm:gap-10 md:gap-12 lg:gap-14 overflow-hidden transition-all duration-500 ${isTransitioning
-              ? 'opacity-0 transform translate-y-4'
-              : 'opacity-100 transform translate-y-0'
-            }`}
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
-        >
-          {/* Left Side - Image */}
-          <div className="w-full lg:w-[55%] max-w-[500px] sm:max-w-[550px] md:max-w-[600px] lg:max-w-none mx-auto lg:mx-0">
-            <img
-              src={currentTabContent.image}
-              alt={currentTabContent.imageAlt}
-              className="w-full h-auto object-contain rounded-lg shadow-xl transition-all duration-500"
-            />
-          </div>
-
-          {/* Right Side - Content */}
-          <div className="w-full lg:w-[45%] flex flex-col gap-8 sm:gap-10 md:gap-12 lg:gap-16 mt-0">
-            <div className="flex flex-col gap-3 sm:gap-4 md:gap-5">
-              {/* Subtitle Badge */}
-              {/* <span className="inline-block w-fit px-3 py-1 bg-gradient-to-r from-[#295FD8]/10 to-[#3FB1EA]/10 border border-[#295FD8]/30 rounded-full">
-                <span className="text-xs sm:text-sm font-dm font-semibold bg-gradient-to-r from-[#295FD8] to-[#3FB1EA] bg-clip-text text-transparent">
-                  {currentTabContent.subtitle}
-                </span>
-              </span> */}
-
-              <h3 className="text-gray-900 text-xl sm:text-2xl md:text-3xl lg:text-3xl font-clash font-medium leading-tight sm:leading-tight md:leading-tight lg:leading-tight text-left">
-                {currentTabContent.title}
-              </h3>
-
-              <p className="text-gray-700 text-sm sm:text-base md:text-lg font-dm font-medium leading-relaxed sm:leading-relaxed md:leading-relaxed text-left mb-4">
-                {currentTabContent.description}
-              </p>
-
-              {/* Feature List */}
-              <ul className="space-y-3">
-                {currentTabContent.features.map((feature, index) => (
-                  <li key={index} className="flex items-start gap-3">
-                    <svg
-                      className="w-5 h-5 mt-0.5 flex-shrink-0"
-                      fill="none"
-                      stroke="url(#gradient)"
-                      strokeWidth="2"
-                      viewBox="0 0 24 24"
-                    >
-                      <defs>
-                        <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#295FD8" />
-                          <stop offset="100%" stopColor="#3FB1EA" />
-                        </linearGradient>
-                      </defs>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                    </svg>
-                    <span className="text-gray-700 text-sm sm:text-base font-dm font-medium leading-relaxed">
-                      {feature}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Pricing Section */}
       <div className="w-full bg-gradient-to-r from-[#295FD8]/5 to-[#3FB1EA]/5 border-y border-gray-200">
         <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 md:py-20">
           <div className="text-center max-w-[800px] mx-auto">
@@ -299,6 +180,126 @@ export default function FeaturesSection() {
           </div>
         </div>
       </div>
+      
+      <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 md:py-20 lg:py-24">
+        {/* Features Header */}
+        <div className="flex flex-col gap-3 sm:gap-4 md:gap-5 lg:gap-6 items-start w-full max-w-[1080px] mx-auto mb-8 sm:mb-10 md:mb-12 lg:mb-14">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-clash font-medium leading-tight sm:leading-tight md:leading-tight lg:leading-tight xl:leading-tight text-left">
+            <span className="bg-gradient-to-r from-[#295FD8] to-[#3FB1EA] bg-clip-text text-transparent font-[Clash Grotesk]">
+              DigitalRegIntel
+            </span>{' '}
+            <span className="text-gray-900">Features</span>
+          </h2>
+
+          {/* Feature Tabs */}
+          <div className="flex flex-col gap-3">
+            <div
+              className="flex flex-wrap gap-2 sm:gap-3 md:gap-4 w-full"
+              role="tablist"
+              aria-label="Feature tabs"
+            >
+              {tabs.map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => handleTabClick(tab.id)}
+                  role="tab"
+                  aria-selected={selectedTab === tab.id}
+                  className={`px-4 sm:px-5 md:px-6 lg:px-7 py-2 sm:py-2.5 md:py-3 rounded-2xl border border-solid transition-all duration-300 ${selectedTab === tab.id
+                    ? 'border-[#295FD8] bg-gradient-to-r from-[#295FD8]/20 to-[#3FB1EA]/20 text-[#295FD8] shadow-lg'
+                    : 'border-gray-300 bg-white/90 text-gray-700 hover:text-[#295FD8] hover:border-[#295FD8]/50 hover:bg-white'
+                    }`}
+                >
+                  <span className="text-xs sm:text-sm md:text-base font-dm font-semibold leading-tight text-center">
+                    {tab.label}
+                  </span>
+                </button>
+              ))}
+            </div>
+
+            {/* Tab Progress Indicators */}
+            <div className="flex gap-2 items-center">
+              {tabs.map((tab) => (
+                <button
+                  key={`indicator-${tab.id}`}
+                  onClick={() => handleTabClick(tab.id)}
+                  className={`h-1.5 rounded-full transition-all duration-300 ${selectedTab === tab.id
+                    ? 'w-8 bg-gradient-to-r from-[#295FD8] to-[#3FB1EA]'
+                    : 'w-2 bg-gray-400 hover:bg-gray-600'
+                    }`}
+                  aria-label={`Go to ${tab.label}`}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Feature Content */}
+        <div
+          className={`flex flex-col lg:flex-row items-start w-full max-w-[1080px] mx-auto gap-8 sm:gap-10 md:gap-12 lg:gap-14 overflow-hidden transition-all duration-500 ${isTransitioning
+            ? 'opacity-0 transform translate-y-4'
+            : 'opacity-100 transform translate-y-0'
+            }`}
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+        >
+          {/* Left Side - Image */}
+          <div className="w-full lg:w-[55%] max-w-[500px] sm:max-w-[550px] md:max-w-[600px] lg:max-w-none mx-auto lg:mx-0">
+            <img
+              src={currentTabContent.image}
+              alt={currentTabContent.imageAlt}
+              className="w-full h-auto object-contain rounded-lg shadow-xl transition-all duration-500"
+            />
+          </div>
+
+          {/* Right Side - Content */}
+          <div className="w-full lg:w-[45%] flex flex-col gap-8 sm:gap-10 md:gap-12 lg:gap-16 mt-0">
+            <div className="flex flex-col gap-3 sm:gap-4 md:gap-5">
+              {/* Subtitle Badge */}
+              {/* <span className="inline-block w-fit px-3 py-1 bg-gradient-to-r from-[#295FD8]/10 to-[#3FB1EA]/10 border border-[#295FD8]/30 rounded-full">
+                <span className="text-xs sm:text-sm font-dm font-semibold bg-gradient-to-r from-[#295FD8] to-[#3FB1EA] bg-clip-text text-transparent">
+                  {currentTabContent.subtitle}
+                </span>
+              </span> */}
+
+              <h3 className="text-gray-900 text-xl sm:text-2xl md:text-3xl lg:text-3xl font-clash font-medium leading-tight sm:leading-tight md:leading-tight lg:leading-tight text-left">
+                {currentTabContent.title}
+              </h3>
+
+              <p className="text-gray-700 text-sm sm:text-base md:text-lg font-dm font-medium leading-relaxed sm:leading-relaxed md:leading-relaxed text-left mb-4">
+                {currentTabContent.description}
+              </p>
+
+              {/* Feature List */}
+              <ul className="space-y-3">
+                {currentTabContent.features.map((feature, index) => (
+                  <li key={index} className="flex items-start gap-3">
+                    <svg
+                      className="w-5 h-5 mt-0.5 flex-shrink-0"
+                      fill="none"
+                      stroke="url(#gradient)"
+                      strokeWidth="2"
+                      viewBox="0 0 24 24"
+                    >
+                      <defs>
+                        <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stopColor="#295FD8" />
+                          <stop offset="100%" stopColor="#3FB1EA" />
+                        </linearGradient>
+                      </defs>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                    <span className="text-gray-700 text-sm sm:text-base font-dm font-medium leading-relaxed">
+                      {feature}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
 
       {/* <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 md:py-24 lg:py-28">
         <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 md:gap-8 w-full max-w-[1080px] mx-auto px-1 sm:px-2">

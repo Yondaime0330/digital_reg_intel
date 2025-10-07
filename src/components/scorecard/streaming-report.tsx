@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import ReactMarkdown from 'react-markdown';
 import Image from 'next/image';
 import Button from '../ui/Button';
+import { logScorecardActivity, logScorecardCreateActivity, logScorecardViewActivity } from '@/lib/activity-logger';
 
 interface ScorecardData {
   _id?: string;
@@ -60,7 +61,8 @@ export default function StreamingReport() {
   useEffect(() => {
     const storedUser = localStorage.getItem('user');
     if (storedUser) {
-      setUser(JSON.parse(storedUser));
+      const userData = JSON.parse(storedUser);
+      setUser(userData);
     }
   }, []);
 
@@ -121,9 +123,31 @@ export default function StreamingReport() {
       // Handle the response based on the example structure
       if (data.status === 'success' && data.result) {
         setScorecardData(data.result);
+        // Log scorecard activity
+        if (user?.id && data.result?.result?.compliance_score !== undefined) {
+          const scorecardTitle = `Compliance Scorecard for ${parsedData.company || 'Company'} (${data.result.result.compliance_score}/10)`;
+          await logScorecardCreateActivity(
+            user.id,
+            data.result._id || 'unknown',
+            data.result.result.compliance_score,
+            data.result.result.risk_level || 'Unknown',
+            scorecardTitle
+          );
+        }
       } else if (data._id) {
         // Direct scorecard object
         setScorecardData(data);
+        // Log scorecard activity
+        if (user?.id && data.result?.compliance_score !== undefined) {
+          const scorecardTitle = `Compliance Scorecard for ${parsedData.company || 'Company'} (${data.result.compliance_score}/10)`;
+          await logScorecardCreateActivity(
+            user.id,
+            data._id,
+            data.result.compliance_score,
+            data.result.risk_level || 'Unknown',
+            scorecardTitle
+          );
+        }
       } else {
         throw new Error('Invalid response format');
       }

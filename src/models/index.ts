@@ -11,3 +11,5 @@ export { AlertPreference, type IAlertPreference } from './AlertPreference';
 export { AIAlertResult, type IAIAlertResult } from './AIAlertResult';
 export { RegulationRead, type IRegulationRead } from './RegulationRead';
 export { CompanyProfile, type ICompanyProfile } from './CompanyProfile';
+export { Notification, type INotification } from './Notification';
+export { UserActivity, type IUserActivity } from './UserActivity';

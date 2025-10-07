@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { ChevronDown } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import UserAvatar from '../common/UserAvatar';
+import { logSettingsActivity } from '@/lib/activity-logger';
 
 const countryCodes = [
   { name: 'India', dial_code: '+91', minLength: 10, maxLength: 10 },
@@ -124,6 +125,9 @@ export default function ProfileInformation() {
       if (res.ok) {
         setSuccessMessage('profile created successfully!');
         toast.success('profile created successfully!');
+        
+        // Log settings activity
+        await logSettingsActivity(userId, 'profile information');
       } else {
         setErrorMessage(data?.message || 'Failed to update profile.');
         toast.error(data?.message || 'Something went wrong, please try again.');

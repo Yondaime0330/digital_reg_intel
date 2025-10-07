@@ -32,12 +32,10 @@ export async function GET(
     const files = await bucket.find({ _id: objectId }).toArray();
     
     if (files.length === 0) {
-      console.log('File not found for ID:', fileId);
       return new NextResponse('File not found', { status: 404 });
     }
     
     const file = files[0];
-    console.log('Found file:', file.filename, 'Size:', file.length);
     
     // Create download stream
     const downloadStream = bucket.openDownloadStream(objectId);

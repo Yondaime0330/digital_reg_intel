@@ -6,6 +6,7 @@ import Link from 'next/link';
 import Button from '../ui/Button';
 import Image from 'next/image';
 import Loader from '../ui/Loader';
+import { logRegMonitorViewActivity, logRegMonitorSaveActivity, logRegMonitorRemoveActivity } from '@/lib/activity-logger';
 
 type CardData = {
   id: string;
@@ -72,6 +73,12 @@ export default function Details() {
 
         const regulationData = await response.json();
         setData(regulationData);
+        
+        // Log regulation view activity
+        if (user && regulationData?.title) {
+          const parsedUser = JSON.parse(user);
+          await logRegMonitorViewActivity(parsedUser.id, regulationData.id, regulationData.title);
+        }
       } catch (err) {
         console.error('Error fetching regulation:', err);
         setError(err instanceof Error ? err.message : 'An error occurred');
@@ -172,6 +179,19 @@ export default function Details() {
       if (response.ok) {
         // Update local state
         setData((prevData) => (prevData ? { ...prevData, selected: !isInScorecard } : null));
+        
+        // Log regulation save activity
+        if (user && data?.title) {
+          const parsedUser = JSON.parse(user);
+          await logRegMonitorSaveActivity(parsedUser.id, data.id, data.title);
+        }
+        
+        // Log regulation remove activity
+        if (user && data?.title && isInScorecard) {
+          const parsedUser = JSON.parse(user);
+          await logRegMonitorRemoveActivity(parsedUser.id, data.id, data.title);
+        }
+
         if (!isInScorecard) {
           // Only show popup when adding
           setShowPopup(true);

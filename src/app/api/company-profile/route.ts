@@ -43,12 +43,9 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const { userId, company_name, website, industry, company_size, jurisdiction } = body;
     
-    // Debug logging
-    console.log('Received jurisdiction:', jurisdiction, 'Type:', typeof jurisdiction);
     
     // Ensure jurisdiction is an array
     const jurisdictionArray = Array.isArray(jurisdiction) ? jurisdiction : [jurisdiction].filter(Boolean);
-    console.log('Processed jurisdiction array:', jurisdictionArray);
 
     // Check if the user already has a company profile
     const existingCompany = await CompanyProfile.findOne({ company_id: userId }).lean().exec();

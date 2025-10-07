@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Input } from '../ui/input';
 import Button from '../ui/Button';
 import toast from 'react-hot-toast';
+import { logSettingsActivity } from '@/lib/activity-logger';
 
 export default function CompanyProfile() {
   const [loading, setLoading] = useState(false);
@@ -95,6 +96,9 @@ export default function CompanyProfile() {
       if (res.ok) {
         setSuccessMessage('Company profile updated successfully!');
         toast.success('Company profile updated successfully!');
+        
+        // Log settings activity
+        await logSettingsActivity(userId, 'company profile');
       } else {
         setErrorMessage(data?.message || 'Failed to update company profile.');
         toast.error(data?.message || 'Something went wrong, please try again.');

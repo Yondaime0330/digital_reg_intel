@@ -134,8 +134,11 @@ export default function ROISection() {
       <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 md:py-24 lg:py-28">
         <div className="w-full max-w-[1080px] mx-auto">
           <h3 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold font-clash  mb-6 text-center">
-            Enhanced ROI-Based Pricing
+            Complete Regulatory Monitoring & Insights Platform — $225/month
           </h3>
+          <p className="text-center  text-base sm:text-lg md:text-xl text-gray-700 font-dm font-medium mb-8">
+            Less than 2 hours of compliance lawyer time.
+          </p>
           {/* ROI Breakdown */}
           <div className="mb-12 sm:mb-16">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 md:gap-10">
@@ -190,8 +193,7 @@ export default function ROISection() {
             </div>
           </div>
 
-          {/* Call to Action */}
-          <div className="text-center bg-gradient-to-r from-[#295FD8]/5 to-[#3FB1EA]/5 rounded-2xl sm:rounded-3xl p-8 sm:p-10 md:p-12 border border-[#295FD8]/20">
+          {/* <div className="text-center bg-gradient-to-r from-[#295FD8]/5 to-[#3FB1EA]/5 rounded-2xl sm:rounded-3xl p-8 sm:p-10 md:p-12 border border-[#295FD8]/20">
             <div className="max-w-[600px] mx-auto space-y-6">
               <h3 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-clash font-medium text-gray-900">
                 Start Saving Today
@@ -253,7 +255,7 @@ export default function ROISection() {
                 </div>
               </div>
             </div>
-          </div>
+          </div> */}
 
           <div className="flex flex-col md:flex-row items-center justify-center gap-8 sm:gap-10 md:gap-12 lg:gap-[50px] mt-12 sm:mt-16">
             {/* Yearly Plan */}

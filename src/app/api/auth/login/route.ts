@@ -80,6 +80,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Update last login date
+    await User.findByIdAndUpdate(user._id, { 
+      updated_at: new Date() 
+    });
+
     // Generate tokens
     const accessToken = generateAccessToken(user._id.toString(), user.email);
     const refreshToken = generateRefreshToken(user._id.toString(), user.email);
@@ -94,6 +99,7 @@ export async function POST(request: NextRequest) {
         has_paid: user.has_paid,
         twofa_enabled: user.twofa_enabled,
         created_at: user.created_at,
+        last_login: new Date().toISOString(),
       },
       session: {
         access_token: accessToken,

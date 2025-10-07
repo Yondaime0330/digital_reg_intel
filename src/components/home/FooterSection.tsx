@@ -19,15 +19,15 @@ export default function FooterSection() {
     }
   };
 
-  const scrollToCredibility = (): void => {
-    const credibilitySection = document.getElementById('credibility');
-    if (credibilitySection) {
-      credibilitySection.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start'
-      });
-    }
-  };
+  // const scrollToCredibility = (): void => {
+  //   const credibilitySection = document.getElementById('credibility');
+  //   if (credibilitySection) {
+  //     credibilitySection.scrollIntoView({
+  //       behavior: 'smooth',
+  //       block: 'start'
+  //     });
+  //   }
+  // };
 
   const scrollToPricing = (): void => {
     const pricingSection = document.getElementById('pricing');
@@ -234,7 +234,7 @@ export default function FooterSection() {
                 <h3 className="text-[16px] font-bold text-white mb-4">Quick Links</h3>
                 <div className="space-y-2">
                   {[
-                    { name: "Credibility", onclick: scrollToCredibility },
+                    // { name: "Credibility", onclick: scrollToCredibility },
                     { name: "Features", onclick: scrollToFeatures },
                     { name: "Pricing", onclick: scrollToPricing },
                     { name: "Investor", onclick: scrollToInvestor },

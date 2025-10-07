@@ -11,6 +11,7 @@ import { v4 as uuidv4 } from 'uuid';
 import Image from 'next/image';
 import { Clock } from 'lucide-react';
 import './index.css';
+import { logChatActivity, logChatRunActivity, logChatViewActivity } from '@/lib/activity-logger';
 
 interface SuggestedQuestion {
   id: string;
@@ -44,6 +45,7 @@ export default function RegIntelXPage() {
   const [showHero, setShowHero] = useState<boolean>(true);
   const [showHistory, setShowHistory] = useState<boolean>(false);
   const [user, setUser] = useState<any>(null);
+  const [userProfile, setUserProfile] = useState<any>(null);
   const [sessions, setSessions] = useState<Session[]>([]);
   const [currentSessionId, setCurrentSessionId] = useState<string | null>(null);
   const [currentSessionTitle, setCurrentSessionTitle] = useState('New Chat');
@@ -93,11 +95,9 @@ export default function RegIntelXPage() {
       },
       // Handle errors during streaming
       onError: (error) => {
-        console.error('Streaming error:', error);
       },
       // Add debugging
       onResponse: (response) => {
-        console.log('Response received:', response);
       },
     });
 
@@ -125,9 +125,25 @@ export default function RegIntelXPage() {
     const getUser = async () => {
       const storedUser = localStorage.getItem('user');
       if (storedUser) {
-        setUser(JSON.parse(storedUser));
+        const userData = JSON.parse(storedUser);
+        setUser(userData);
+        
+        // Fetch user profile data including profile image
+        try {
+          const token = localStorage.getItem('access_token');
+          const response = await fetch(`/api/user/profile?userId=${userData.id}`, {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          
+          if (response.ok) {
+            const profileData = await response.json();
+            setUserProfile(profileData);
+          }
+        } catch (error) {
+          console.error('Error fetching user profile:', error);
+        }
       } else {
-        setErrorMessage('Please log in to use RegIntelX.');
+        setErrorMessage('Please log in to use DigitalReg GPT.');
       }
     };
     getUser();
@@ -313,6 +329,9 @@ export default function RegIntelXPage() {
             metadata: null,
           }),
         });
+
+        // Log chat activity
+        await logChatActivity(user.id, sessionId, question);
       } catch (error) {
         console.error('Error saving user message:', error);
       }
@@ -369,6 +388,12 @@ export default function RegIntelXPage() {
         if (!response.ok) {
           console.error('Error saving user message');
         }
+
+        // Log chat activity
+        await logChatActivity(user.id, sessionId, textToSend);
+        
+        // Log chat run activity
+        // await logChatRunActivity(user.id, sessionId, textToSend);
       } catch (error) {
         console.error('Error saving user message:', error);
       }
@@ -438,6 +463,11 @@ export default function RegIntelXPage() {
 
       setMessages(formattedMessages); // Use setMessages from useChat hook
       setShowHero(false);
+      
+      // Log chat view activity
+      if (user?.id) {
+        await logChatViewActivity(user.id, sessionId, data[0].content);
+      }
     } catch (error) {
       setErrorMessage('Failed to load messages for this session. Please try again.');
       console.error('Error loading messages:', error);
@@ -610,7 +640,7 @@ export default function RegIntelXPage() {
                 ></div>
               </div>
               <span className="text-sm text-blue-600 font-medium">
-                RegIntelX is processing your request...
+                DigitalReg GPT is processing your request...
               </span>
             </div>
           </div>
@@ -625,7 +655,7 @@ export default function RegIntelXPage() {
               onKeyPress={handleKeyPress}
               placeholder={
                 isLoading
-                  ? 'Please wait while RegIntelX processes your request...'
+                  ? 'Please wait while DigitalReg GPT processes your request...'
                   : 'Ask a standalone question about a rule, risk or change...'
               }
               disabled={isLoading}
@@ -742,19 +772,32 @@ export default function RegIntelXPage() {
               <section className="flex flex-col gap-[8px] justify-center items-center w-full">
                 {/* Avatar */}
                 <div className="flex flex-col items-center">
-                  <Image
-                    src="/images/img_ellipse_6_80x80.png"
-                    alt="AI Agent Avatar"
-                    width={48}
-                    height={48}
-                    className="w-[48px] h-auto object-contain border-[3px] border-blue-500 rounded-[50px]"
-                  />
+                  {userProfile?.profile_image ? (
+                    <Image
+                      src={`/api/files/${userProfile.profile_image}`}
+                      alt="User Avatar"
+                      width={48}
+                      height={48}
+                      className="w-[48px] h-[48px] object-cover border-[3px] border-blue-500 rounded-[50px]"
+                      onError={(e) => {
+                        // Fallback to default avatar if image fails to load
+                        const target = e.currentTarget;
+                        target.src = "/images/img_ellipse_6_80x80.png";
+                      }}
+                    />
+                  ) : (
+                    <div className="w-[48px] h-[48px] bg-blue-500 rounded-[50px] flex items-center justify-center border-[3px] border-blue-500">
+                      <span className="font-semibold text-lg text-[#FFFFFF]">
+                        {userProfile?.username?.charAt(0)?.toUpperCase() || user?.username?.charAt(0)?.toUpperCase() || 'U'}
+                      </span>
+                    </div>
+                  )}
                   <div className="w-[4px] h-[30px] bg-blue-500"></div>
                 </div>
 
                 <div className="gap-[4px] flex flex-col">
                   <h1 className="text-lg sm:text-xl md:text-3xl font-semibold font-[24px] text-center text-white max-w-[620px]">
-                    RegIntelX — Your AI-powered regulatory intelligence agent
+                  DigitalReg GPT — Your AI-powered regulatory intelligence agent
                   </h1>
 
                   <p className="text-[16px] text-center text-muted-light ">
@@ -766,7 +809,7 @@ export default function RegIntelXPage() {
                 <div className="flex flex-row gap-1 justify-start items-center w-full  max-w-[700px] bg-background-main rounded-lg p-2 shadow-sm">
                   <Image src="/images/sparkles.png" alt="Sparkles" width={14} height={14} className="w-[14px] h-[14px]" />
                   <p className="font-medium text-left flex-1 text-[#3fb1ea] bg-secondary  text-[14px] text-justify">
-                    Trained on real filings — not scraped blog content — RegIntelX translates
+                    Trained on real filings — not scraped blog content — DigitalReg GPT translates
                     evolving rules into structured, actionable insights for founders, executives,
                     and investors navigating global compliance.
                   </p>

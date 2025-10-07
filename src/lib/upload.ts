@@ -3,9 +3,6 @@ import { GridFSBucket } from 'mongodb';
 
 // File upload utility using MongoDB GridFS
 export const uploadProfileImage = async (userId: string, file: File): Promise<string> => {
-  console.log("Uploading profile image...");
-  console.log("User ID:", userId);
-  console.log("File name:", file.name);
 
   try {
     // Connect to MongoDB
@@ -39,8 +36,6 @@ export const uploadProfileImage = async (userId: string, file: File): Promise<st
       });
       
       uploadStream.on('finish', () => {
-        console.log('Upload completed:', uploadStream.id);
-        console.log('File ID as string:', uploadStream.id.toString());
         // Return the file ID as the path
         resolve(uploadStream.id.toString());
       });
