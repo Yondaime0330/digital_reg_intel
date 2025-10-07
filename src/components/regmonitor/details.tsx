@@ -405,7 +405,7 @@ export default function Details() {
         <div style={styles.popup}>
           <div style={styles.icon}>✓</div>
           <h4 style={styles.title}>Congratulations!</h4>
-          <p style={styles.message}>Your Assessment has been saved to Compliance Scorecard!</p>
+          <p style={styles.message}>Your Assessment has been saved to DigitalReg Scorecard!</p>
         </div>
       )}
     </section>

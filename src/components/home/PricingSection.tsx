@@ -63,7 +63,7 @@ export default function PricingSection() {
   };
 
   const perks = [
-    'Instant Compliance Scorecard (worth $10K+)',
+    'Instant DigitalReg Scorecard (worth $10K+)',
     'Regulatory Intelligence GPT (RegIntelX)',
     'Monday Regulatory Intelligence Email',
     'Daily RegMonitor Feed',

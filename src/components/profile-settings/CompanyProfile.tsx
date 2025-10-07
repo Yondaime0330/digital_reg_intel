@@ -241,7 +241,7 @@ export default function CompanyProfile() {
                 required
                 aria-describedby="industry-help"
               >
-                <option value="">Select your industry</option>
+                <option value="" disabled hidden>Select your industry</option>
                 <option value="AI SaaS">AI SaaS</option>
                 <option value="Blockchain Infrastructure">Blockchain Infrastructure</option>
                 <option value="DeFi Protocol">DeFi Protocol</option>
@@ -267,7 +267,7 @@ export default function CompanyProfile() {
                 required
                 aria-describedby="company-size-help"
               >
-                <option value="">Select Employee Range</option>
+                <option value="" disabled hidden>Select Employee Range</option>
                 <option value="1-10">1 - 10 Employees</option>
                 <option value="11-50">11 - 50 Employees</option>
                 <option value="51-200">51 - 200 Employees</option>

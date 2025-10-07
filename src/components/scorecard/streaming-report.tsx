@@ -125,7 +125,7 @@ export default function StreamingReport() {
         setScorecardData(data.result);
         // Log scorecard activity
         if (user?.id && data.result?.result?.compliance_score !== undefined) {
-          const scorecardTitle = `Compliance Scorecard for ${parsedData.company || 'Company'} (${data.result.result.compliance_score}/10)`;
+          const scorecardTitle = `DigitalReg Scorecard for ${parsedData.company || 'Company'} (${data.result.result.compliance_score}/10)`;
           await logScorecardCreateActivity(
             user.id,
             data.result._id || 'unknown',
@@ -139,7 +139,7 @@ export default function StreamingReport() {
         setScorecardData(data);
         // Log scorecard activity
         if (user?.id && data.result?.compliance_score !== undefined) {
-          const scorecardTitle = `Compliance Scorecard for ${parsedData.company || 'Company'} (${data.result.compliance_score}/10)`;
+          const scorecardTitle = `DigitalReg Scorecard for ${parsedData.company || 'Company'} (${data.result.compliance_score}/10)`;
           await logScorecardCreateActivity(
             user.id,
             data._id,

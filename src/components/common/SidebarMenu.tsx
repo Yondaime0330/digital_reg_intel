@@ -68,20 +68,20 @@ const SidebarMenu = () => {
       href: '/scorecard',
       active: pathname === '/scorecard'
     },
-    {
-      id: 'alerts',
-      label: 'Alerts & Preferences',
-      iconName: 'bell',
-      href: '/alerts',
-      active: pathname === '/alerts'
-    },
-    {
-      id: 'resources',
-      label: 'Resources',
-      iconName: 'book',
-      href: '/resources',
-      active: pathname === '/resources'
-    },
+    // {
+    //   id: 'alerts',
+    //   label: 'Alerts & Preferences',
+    //   iconName: 'bell',
+    //   href: '/alerts',
+    //   active: pathname === '/alerts'
+    // },
+    // {
+    //   id: 'resources',
+    //   label: 'Resources',
+    //   iconName: 'book',
+    //   href: '/resources',
+    //   active: pathname === '/resources'
+    // },
     {
       id: 'notifications',
       label: 'Notifications',

@@ -142,7 +142,7 @@ export async function GET(request: NextRequest) {
     const formattedScorecards = scorecards.map(scorecard => ({
       id: scorecard._id.toString(),
       type: 'scorecard',
-      title: `Compliance Scorecard - ${scorecard.input.company || 'Company'}`,
+      title: `DigitalReg Scorecard - ${scorecard.input.company || 'Company'}`,
       summary: scorecard.result.risk_summary || '',
       company: scorecard.input.company || '',
       industry: scorecard.input.industry_focus || [],

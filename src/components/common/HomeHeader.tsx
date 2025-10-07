@@ -47,6 +47,13 @@ const UserAvatarComponent = memo(({
         <div className="absolute right-0 top-full mt-2 w-48 bg-[var(--bg-main)] border border-[var(--border-primary)] rounded-xl shadow-lg z-50">
           <div className="py-2">
             <Link
+              href="/dashboard"
+              className="block px-4 py-2 text-sm text-[var(--text-primary)] hover:bg-[var(--bg-card)] transition-colors"
+              onClick={() => setIsUserMenuOpen(false)}
+            >
+              Dashboard
+            </Link>
+            <Link
               href="/profile-settings?page=account"
               className="block px-4 py-2 text-sm text-[var(--text-primary)] hover:bg-[var(--bg-card)] transition-colors"
               onClick={() => setIsUserMenuOpen(false)}
@@ -255,11 +262,10 @@ const HomeHeader = ({
                     placeholder="Search..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className={`w-64 lg:w-80 px-4 py-2 pl-10 pr-4 text-sm bg-[var(--bg-card)] border rounded-full focus:outline-none focus:ring-2 focus:ring-[var(--primary-background)] focus:border-transparent text-[var(--text-primary)] placeholder-[var(--text-secondary)] ${
-                      searchQuery.length > 0 && searchQuery.length < 3 
-                        ? 'border-orange-300 focus:ring-orange-500' 
-                        : 'border-[var(--border-primary)]'
-                    }`}
+                    className={`w-64 lg:w-80 px-4 py-2 pl-10 pr-4 text-sm bg-[var(--bg-card)] border rounded-full focus:outline-none focus:ring-2 focus:ring-[var(--primary-background)] focus:border-transparent text-[var(--text-primary)] placeholder-[var(--text-secondary)] ${searchQuery.length > 0 && searchQuery.length < 3
+                      ? 'border-orange-300 focus:ring-orange-500'
+                      : 'border-[var(--border-primary)]'
+                      }`}
                   />
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-[var(--text-secondary)]" />
                   {searchQuery.length > 0 && searchQuery.length < 3 && (
@@ -326,11 +332,10 @@ const HomeHeader = ({
                     placeholder="Search..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className={`w-full px-4 py-2 pl-10 pr-4 text-sm bg-[var(--bg-card)] border rounded-full focus:outline-none focus:ring-2 focus:ring-[var(--primary-background)] focus:border-transparent text-[var(--text-primary)] placeholder-[var(--text-secondary)] ${
-                      searchQuery.length > 0 && searchQuery.length < 3 
-                        ? 'border-orange-300 focus:ring-orange-500' 
-                        : 'border-[var(--border-primary)]'
-                    }`}
+                    className={`w-full px-4 py-2 pl-10 pr-4 text-sm bg-[var(--bg-card)] border rounded-full focus:outline-none focus:ring-2 focus:ring-[var(--primary-background)] focus:border-transparent text-[var(--text-primary)] placeholder-[var(--text-secondary)] ${searchQuery.length > 0 && searchQuery.length < 3
+                      ? 'border-orange-300 focus:ring-orange-500'
+                      : 'border-[var(--border-primary)]'
+                      }`}
                   />
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-[var(--text-secondary)]" />
                   {searchQuery.length > 0 && searchQuery.length < 3 && (
@@ -392,9 +397,13 @@ const HomeHeader = ({
             {mounted && (
               isAuthenticated ? (
                 <div className="flex flex-col gap-2">
-                  <div className="flex items-center justify-between px-2 py-2">
-                    <span className="text-sm text-[var(--text-primary)]">Notifications</span>
-                  </div>
+                  <Link
+                    href="/dashboard"
+                    className="block px-2 py-2 text-sm text-[var(--text-primary)] hover:bg-[var(--bg-card)] transition-colors"
+                    onClick={() => setIsUserMenuOpen(false)}
+                  >
+                    Dashboard
+                  </Link>
                   <Link
                     href="/profile-settings?page=account"
                     className="block px-2 py-2 text-sm text-[var(--text-primary)] hover:bg-[var(--bg-card)] transition-colors"

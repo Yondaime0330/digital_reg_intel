@@ -236,7 +236,7 @@ export default function Dashboard() {
         console.error('Error fetching user activity:', errorData);
         // Fallback to mock data if API fails
         setRecentActivity([
-          { action: "Ran compliance scorecard", timestamp: "2 hours ago", link: "/scorecard" },
+          { action: "Ran DigitalReg Scorecard", timestamp: "2 hours ago", link: "/scorecard" },
           { action: "Viewed SEC crypto updates", timestamp: "4 hours ago", link: "/regmonitor" },
           { action: "Asked about AI Act compliance", timestamp: "Yesterday", link: "/regintelx" },
           { action: "Saved DeFi regulation query", timestamp: "2 days ago", link: "/regintelx" },
@@ -248,7 +248,7 @@ export default function Dashboard() {
       setActivityError('Network error. Showing sample data.');
       // Fallback to mock data
       setRecentActivity([
-        { action: "Ran compliance scorecard", timestamp: "2 hours ago", link: "/scorecard" },
+        { action: "Ran DigitalReg Scorecard", timestamp: "2 hours ago", link: "/scorecard" },
         { action: "Viewed SEC crypto updates", timestamp: "4 hours ago", link: "/regmonitor" },
         { action: "Asked about AI Act compliance", timestamp: "Yesterday", link: "/regintelx" },
         { action: "Saved DeFi regulation query", timestamp: "2 days ago", link: "/regintelx" },

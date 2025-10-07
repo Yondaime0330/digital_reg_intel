@@ -39,13 +39,13 @@ export default function FeaturesSection() {
         'Track rule changes across 21+ U.S. & EU agencies in real time',
         'Monday briefing emails — personalized for your sector and portfolio',
       ],
-      image: '/images/home/regmonitor_preview.png', // TODO: Replace with regmonitor_preview.png when available
+      image: '/images/home/regmonitor_preview.jpg', // TODO: Replace with regmonitor_preview.jpg when available
       imageAlt: 'Sample feed with filters and inbox alert',
     },
     {
       id: 'ai-agent',
       label: 'Get Clarity',
-      title: 'RegIntelX GPT',
+      title: 'DigitalReg GPT',
       subtitle: 'Get Clarity',
       description:
         'Transform complex regulations into clear business insights with our specialized AI.',
@@ -53,13 +53,13 @@ export default function FeaturesSection() {
         'Ask any question and get plain-English answers with business impact',
         'Every response cites official sources — powered by a model trained only on digital regulations, never a generic AI chatbot',
       ],
-      image: '/images/home/reggpt_preview.png',
+      image: '/images/home/reggpt_preview.jpg',
       imageAlt: 'Q&A card with SEC/MiCA source link',
     },
     {
       id: 'scorecard',
       label: 'Take Action',
-      title: 'Compliance Scorecard',
+      title: 'DigitalReg Scorecard',
       subtitle: 'Take Action',
       description:
         'Get instant compliance assessments and board-ready reports in minutes, not months.',
@@ -67,7 +67,7 @@ export default function FeaturesSection() {
         'Instant readiness checks with clear Low / Medium / High scores',
         'Board- and investor-ready compliance reports in minutes',
       ],
-      image: '/images/home/scorecard_preview.png', // TODO: Replace with scorecard_preview.png when available
+      image: '/images/home/scorecard_preview.jpg', // TODO: Replace with scorecard_preview.jpg when available
       imageAlt: 'Sample scorecard with color-coded risk levels',
     },
   ];
@@ -111,13 +111,13 @@ export default function FeaturesSection() {
       <div className="w-full bg-gradient-to-r from-[#295FD8]/5 to-[#3FB1EA]/5 border-y border-gray-200">
         <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 md:py-20">
           <div className="text-center max-w-[800px] mx-auto">
-            <h3 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-clash font-medium text-gray-900 mb-4">
+            <h3 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-clash font-medium text-gray-900">
               Everything You Need for{' '}
               <span className="bg-gradient-to-r from-[#295FD8] to-[#3FB1EA] bg-clip-text text-transparent">
                 $225/Month
               </span>
             </h3>
-            <p className="text-base sm:text-lg md:text-xl text-gray-700 font-dm font-medium mb-8">
+            <p className="text-base sm:text-lg md:text-xl text-gray-700 font-dm font-medium mb-6">
               Complete regulatory monitoring & insights platform
             </p>
             <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 md:gap-8">
@@ -265,9 +265,9 @@ export default function FeaturesSection() {
                 {currentTabContent.title}
               </h3>
 
-              <p className="text-gray-700 text-sm sm:text-base md:text-lg font-dm font-medium leading-relaxed sm:leading-relaxed md:leading-relaxed text-left mb-4">
+              {/* <p className="text-gray-700 text-sm sm:text-base md:text-lg font-dm font-medium leading-relaxed sm:leading-relaxed md:leading-relaxed text-left mb-4">
                 {currentTabContent.description}
-              </p>
+              </p> */}
 
               {/* Feature List */}
               <ul className="space-y-3">
@@ -308,7 +308,7 @@ export default function FeaturesSection() {
               $10K+
             </h4>
             <p className="text-xs sm:text-sm md:text-base font-dm font-medium leading-tight sm:leading-tight md:leading-tight text-center text-gray-700 mt-[-4px] mb-2 sm:mb-3">
-              compliance scorecard generated in minutes, not months
+              DigitalReg Scorecard generated in minutes, not months
             </p>
           </div>
           <div className="flex flex-col items-center w-full sm:w-[280px] md:w-[320px] lg:w-[338px] relative">

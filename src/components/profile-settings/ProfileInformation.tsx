@@ -435,7 +435,7 @@ export default function ProfileInformation() {
                   className="appearance-none w-full border border-gray-300 rounded-xl px-4 py-3 text-[16px] cursor-pointer pr-10 bg-secondary focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
                   required
                 >
-                  <option value="">Select your role</option>
+                  <option value="" disabled hidden>Select your role</option>
                   <option>Founder / CEO</option>
                   <option>Head of Legal</option>
                   <option>Compliance Officer</option>

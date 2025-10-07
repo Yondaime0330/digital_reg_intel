@@ -43,7 +43,7 @@ export const logScorecardActivity = async (userId: string, scorecardId: string, 
   await logActivity(
     userId,
     'scorecard',
-    `Ran compliance scorecard with score ${complianceScore}`,
+    `Ran DigitalReg Scorecard with score ${complianceScore}`,
     {
       scorecard_id: scorecardId,
       compliance_score: complianceScore,
@@ -101,7 +101,7 @@ export const logScorecardViewActivity = async (userId: string, scorecardId: stri
 };
 
 export const logScorecardCreateActivity = async (userId: string, scorecardId: string, complianceScore: number, riskLevel: string, title?: string) => {
-  const scorecardTitle = title || `Compliance Scorecard (${complianceScore}/10)`;
+  const scorecardTitle = title || `DigitalReg Scorecard (${complianceScore}/10)`;
   await logActivity(
     userId,
     'scorecard',
