@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect, useMemo, useCallback, memo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -365,7 +365,7 @@ export default function Dashboard() {
   // Debounced resize handler to prevent excessive re-renders
   useEffect(() => {
     let timeoutId: NodeJS.Timeout;
-    
+
     const handleResize = () => {
       clearTimeout(timeoutId);
       timeoutId = setTimeout(() => {
@@ -424,42 +424,12 @@ export default function Dashboard() {
   const strokeDasharray = useMemo(() => `${complianceScore * 2.51} 251`, [complianceScore]);
   const riskLevelText = useMemo(() => getRiskLevelText(riskLevel, highRiskAreas), [riskLevel, highRiskAreas, getRiskLevelText]);
 
-  // Memoized subcomponents
-  const SuggestedPrompts = memo(({ onPromptClick, loading }: { onPromptClick: (prompt: string) => void, loading: boolean }) => {
-    const prompts = [
-      'Latest SEC crypto changes?',
-      'Does the AI Act apply to DeFi?',
-      'EU MiCA compliance requirements?'
-    ];
-
-    return (
-      <div className="mb-6">
-        <h3 className="text-lg font-semibold text-white mb-4">Quick Start Questions</h3>
-        <div className="grid grid-cols-1 gap-3">
-          {prompts.map((prompt, index) => (
-            <button
-              key={index}
-              onClick={() => onPromptClick(prompt)}
-              className="group flex items-center gap-3 p-4 rounded-xl border border-slate-600/30 dark:border-gray-600/30 hover:border-blue-500/50 transition-all duration-200 backdrop-blur-sm"
-              disabled={loading}
-            >
-              <div className="w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0">
-                <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-                </svg>
-              </div>
-              <span className="text-[16px] font-medium transition-colors duration-200">{prompt}</span>
-              <svg className="w-4 h-4 text-slate-400 group-hover:text-white ml-auto transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
-            </button>
-          ))}
-        </div>
-      </div>
-    );
-  });
-
-  SuggestedPrompts.displayName = 'SuggestedPrompts';
+  // Memoized suggested prompts data
+  const suggestedPrompts = useMemo(() => [
+    'Latest SEC crypto changes?',
+    'Does the AI Act apply to DeFi?',
+    'EU MiCA compliance requirements?'
+  ], []);
 
   return (
     <section className="max-w-[1440px] mx-auto px-6 py-[70px] lg:py-[3%]">
@@ -501,21 +471,16 @@ export default function Dashboard() {
               </div>
             ) : (
               criticalUpdates.map((update, index) => (
-                <div key={index} className="border border-gray-200 rounded-xl p-3">
+                <div key={index} className="border border-gray-200 rounded-xl p-3" onClick={() => router.push('/regmonitor/details?id=' + update.id)}>
                   <div className="flex items-start justify-between mb-2">
                     <h3 className="text-[16px] font-semibold text-white flex-1 cursor-pointer" title={update.title}>{formatString(update.title)}</h3>
+                  </div>
+                  {/* <p className="text-[14px] text-gray-300 mb-3">{update.impact}</p> */}
+                  <div className='flex justify-between items-center'>
                     <span className={`px-2 py-1 rounded-full text-[13px] font-medium ${getSeverityColor(update.severity)}`}>
                       {update.severity}
                     </span>
-                  </div>
-                  {/* <p className="text-[14px] text-gray-300 mb-3">{update.impact}</p> */}
-                  <p className="text-[14px] text-gray-300 mb-3 italic">Effective {formatDate(update.updated_at, 'MMM d, yyyy')}</p>
-                  <div className="flex gap-2">
-                    <Button size="small"
-                      className='text-[13px] py-3'
-                      onClick={() => router.push('/regmonitor/details?id=' + update.id)}>
-                      View in Feed
-                    </Button>
+                    <p className="text-[14px] text-gray-300 mb-3 italic">Effective {formatDate(update.updated_at, 'MMM d, yyyy')}</p>
                   </div>
                 </div>
               ))
@@ -691,7 +656,7 @@ export default function Dashboard() {
         <div className="bg-secondary dark:bg-gray-800 rounded-[16px] p-6">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <h2 className="text-[20px] font-bold text-white">DigitalReg Monitor Preview</h2>
+              <h2 className="text-[20px] font-bold text-white">DigitalReg GPT Quick Query</h2>
             </div>
           </div>
 
@@ -708,7 +673,7 @@ export default function Dashboard() {
                 placeholder="Ask a regulatory question..."
                 value={chatbotQuery}
                 onChange={(e) => setChatbotQuery(e.target.value)}
-                className="w-full pl-12 pr-4 py-4 text-white placeholder-slate-400 rounded-xl border border-slate-600/50 dark:border-gray-600/50 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none transition-all duration-200 backdrop-blur-sm"
+                className="w-full pl-12 pr-4 py-4 text-white placeholder-slate-400 rounded-xl border border-slate-600/50 dark:border-gray-600/50 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none transition-all duration-200 "
                 disabled={loadingChatbot}
               />
               <Button
@@ -735,7 +700,7 @@ export default function Dashboard() {
 
           {/* Enhanced error message */}
           {chatbotError && (
-            <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-4 mb-6 backdrop-blur-sm">
+            <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-4 mb-6 ">
               <div className="flex items-center gap-3">
                 <div className="w-5 h-5 bg-red-500 rounded-full flex items-center justify-center">
                   <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
@@ -749,7 +714,7 @@ export default function Dashboard() {
 
           {/* Enhanced response area */}
           {loadingChatbot ? (
-            <div className="rounded-xl p-6 mb-6 backdrop-blur-sm border border-slate-600/30 dark:border-gray-600/30">
+            <div className="rounded-xl p-6 mb-6  border border-slate-600/30 dark:border-gray-600/30">
               <div className="flex items-center gap-4">
                 <div className="relative">
                   <div className="w-8 h-8 rounded-full flex items-center justify-center">
@@ -764,7 +729,7 @@ export default function Dashboard() {
               </div>
             </div>
           ) : chatbotResponse ? (
-            <div className="rounded-xl p-6 mb-6 backdrop-blur-sm border border-slate-600/30 dark:border-gray-600/30">
+            <div className="rounded-xl p-6 mb-6  border border-slate-600/30 dark:border-gray-600/30">
               <div className="flex items-start gap-4">
                 <div className="w-8 h-8 bg-gradient-to-r from-green-500 to-emerald-600 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
                   <svg className="w-4 h-4 text-[#FFFFFF]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -783,7 +748,7 @@ export default function Dashboard() {
               </div>
             </div>
           ) : (
-            <div className="rounded-xl p-6 mb-6 backdrop-blur-sm border border-slate-600/30 dark:border-gray-600/30">
+            <div className="rounded-xl p-6 mb-6  border border-slate-600/30 dark:border-gray-600/30">
               <div className="flex items-start gap-4">
                 <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
                   <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -801,7 +766,35 @@ export default function Dashboard() {
           )}
 
           {/* Enhanced suggested prompts */}
-          <SuggestedPrompts onPromptClick={handleSuggestedPrompt} loading={loadingChatbot} />
+          <div className="mb-6">
+            <h3 className="text-lg font-semibold text-white mb-4">Quick Start Questions</h3>
+            <div className="grid grid-cols-1 gap-3">
+              {suggestedPrompts && suggestedPrompts.length > 0 ? (
+                suggestedPrompts.map((prompt, index) => (
+                  <button
+                    key={index}
+                    onClick={() => handleSuggestedPrompt(prompt)}
+                    className="flex items-center cursor-pointer gap-3 p-4 rounded-xl border border-slate-600/30 dark:border-gray-600/30 hover:border-blue-500/50"
+                    disabled={loadingChatbot}
+                  >
+                    <div className="w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0">
+                      <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                      </svg>
+                    </div>
+                    <span className="text-[16px]  cursor-pointer font-medium transition-colors duration-200">{prompt}</span>
+                    <svg className="w-4 h-4 text-slate-400 group-hover:text-white ml-auto transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                    </svg>
+                  </button>
+                ))
+              ) : (
+                <div className="text-center py-4">
+                  <p className="text-gray-300">Loading suggested questions...</p>
+                </div>
+              )}
+            </div>
+          </div>
 
           {/* Enhanced CTA button */}
           <Button
