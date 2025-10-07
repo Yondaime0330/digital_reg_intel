@@ -160,6 +160,9 @@ export default function Notifications() {
                 setNotifications(prev =>
                     prev.map(notification => ({ ...notification, isRead: true }))
                 );
+                
+                // Dispatch custom event to update notification badge
+                window.dispatchEvent(new CustomEvent('notificationsUpdated'));
             } else {
                 throw new Error(data.error || 'Failed to mark notifications as read');
             }
@@ -212,6 +215,49 @@ export default function Notifications() {
         } catch (error) {
             console.error('Failed to update notification:', error);
             setError(error instanceof Error ? error.message : 'Failed to update notification');
+        }
+    };
+
+    const handleNotificationClick = async (notificationId: string): Promise<void> => {
+        try {
+            const user = localStorage.getItem('user');
+            const userId = user ? JSON.parse(user).id : '';
+            
+            const response = await fetch(`/api/notifications/${notificationId}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    userId,
+                    isRead: true
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const data = await response.json();
+            
+            if (data.success) {
+                // Update local state
+                setNotifications(prev =>
+                    prev.map(notification =>
+                        notification.id === notificationId
+                            ? { ...notification, isRead: true }
+                            : notification
+                    )
+                );
+                
+                // Dispatch custom event to update notification badge
+                window.dispatchEvent(new CustomEvent('notificationsUpdated'));
+            } else {
+                throw new Error(data.error || 'Failed to mark notification as read');
+            }
+        } catch (error) {
+            console.error('Failed to mark notification as read:', error);
+            setError(error instanceof Error ? error.message : 'Failed to mark notification as read');
         }
     };
 
@@ -448,7 +494,11 @@ export default function Notifications() {
                     <>
                         {
                             notifications.length > 0 ? notifications.map((item) => (
-                                <div key={item.id} className="bg-secondary flex flex-row justify-start items-start w-full bg-white rounded-lg border-b border-solid border-background-main p-[16px]">
+                                <div 
+                                    key={item.id} 
+                                    className="bg-secondary flex flex-row justify-start items-start w-full bg-white rounded-lg border-b border-solid border-background-main p-[16px] cursor-pointer hover:bg-gray-50 transition-colors"
+                                    onClick={() => !item.isRead && handleNotificationClick(item.id)}
+                                >
                                     <div className="flex justify-start items-start w-full rounded-[12px] p-[12px] gap-[15px]">
                                         <div className='relative'>
                                             {!item.isRead && (

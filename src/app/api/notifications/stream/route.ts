@@ -60,7 +60,7 @@ export async function GET(request: NextRequest) {
           } catch (error) {
             console.error('Error in notification stream:', error);
           }
-        }, 5000); // Check every 5 seconds
+        }, 10 * 60 * 1000); // Check every 10 minutes
 
         // Clean up interval when connection is closed
         request.signal.addEventListener('abort', () => {

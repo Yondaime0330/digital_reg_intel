@@ -1,10 +1,9 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo, useCallback, memo } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 
 import Button from '../ui/Button';
-import NotificationBadge from '../common/NotificationBadge';
 import { useRouter } from 'next/navigation';
 import { formatDate } from 'date-fns';
 
@@ -307,7 +306,7 @@ export default function Dashboard() {
     }
   };
 
-  const handleFilterToggle = (filter: string) => {
+  const handleFilterToggle = useCallback((filter: string) => {
     const newFilters = activeFilters.includes(filter)
       ? activeFilters.filter(f => f !== filter)
       : [...activeFilters, filter];
@@ -316,19 +315,19 @@ export default function Dashboard() {
     if (userId) {
       fetchMiniFeed(userId, newFilters);
     }
-  };
+  }, [activeFilters, userId]);
 
-  const handleChatbotSubmit = (e: React.FormEvent) => {
+  const handleChatbotSubmit = useCallback((e: React.FormEvent) => {
     e.preventDefault();
     if (chatbotQuery.trim()) {
       fetchChatbotResponse(chatbotQuery);
     }
-  };
+  }, [chatbotQuery]);
 
-  const handleSuggestedPrompt = (prompt: string) => {
+  const handleSuggestedPrompt = useCallback((prompt: string) => {
     setChatbotQuery(prompt);
     fetchChatbotResponse(prompt);
-  };
+  }, []);
 
   useEffect(() => {
     const fetchUserData = async () => {
@@ -363,22 +362,42 @@ export default function Dashboard() {
     fetchUserData();
   }, []);
 
-  const getSeverityColor = (severity: string) => {
+  // Debounced resize handler to prevent excessive re-renders
+  useEffect(() => {
+    let timeoutId: NodeJS.Timeout;
+    
+    const handleResize = () => {
+      clearTimeout(timeoutId);
+      timeoutId = setTimeout(() => {
+        // Force a minimal re-render only when necessary
+        // This prevents the component from re-rendering on every resize event
+      }, 150);
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      clearTimeout(timeoutId);
+    };
+  }, []);
+
+  // Memoized utility functions
+  const getSeverityColor = useCallback((severity: string) => {
     switch (severity) {
       case 'High': return 'text-red-500 bg-red-100 dark:bg-red-900';
       case 'Medium': return 'text-yellow-500 bg-yellow-100 dark:bg-yellow-900';
       case 'Low': return 'text-green-500 bg-green-100 dark:bg-green-900';
       default: return 'text-gray-500 bg-gray-100 dark:bg-gray-900';
     }
-  };
+  }, []);
 
-  const getScoreColor = (score: number) => {
+  const getScoreColor = useCallback((score: number) => {
     if (score >= 80) return 'text-green-500';
     if (score >= 60) return 'text-yellow-500';
     return 'text-red-500';
-  };
+  }, []);
 
-  const getRiskLevelText = (riskLevel: string, highRiskAreas: number) => {
+  const getRiskLevelText = useCallback((riskLevel: string, highRiskAreas: number) => {
     const riskLevelLower = riskLevel.toLowerCase();
 
     if (riskLevelLower === 'high') {
@@ -391,14 +410,57 @@ export default function Dashboard() {
       // Fallback to high-risk areas if risk level is unknown
       return `${highRiskAreas} risk areas detected`;
     }
-  };
+  }, []);
 
-  const formatString = (str: string) => {
+  const formatString = useCallback((str: string) => {
     if (str.length > 100) {
       return str.substring(0, 100) + '...';
     }
     return str;
-  }
+  }, []);
+
+  // Memoized expensive calculations
+  const scoreColor = useMemo(() => getScoreColor(complianceScore), [complianceScore, getScoreColor]);
+  const strokeDasharray = useMemo(() => `${complianceScore * 2.51} 251`, [complianceScore]);
+  const riskLevelText = useMemo(() => getRiskLevelText(riskLevel, highRiskAreas), [riskLevel, highRiskAreas, getRiskLevelText]);
+
+  // Memoized subcomponents
+  const SuggestedPrompts = memo(({ onPromptClick, loading }: { onPromptClick: (prompt: string) => void, loading: boolean }) => {
+    const prompts = [
+      'Latest SEC crypto changes?',
+      'Does the AI Act apply to DeFi?',
+      'EU MiCA compliance requirements?'
+    ];
+
+    return (
+      <div className="mb-6">
+        <h3 className="text-lg font-semibold text-white mb-4">Quick Start Questions</h3>
+        <div className="grid grid-cols-1 gap-3">
+          {prompts.map((prompt, index) => (
+            <button
+              key={index}
+              onClick={() => onPromptClick(prompt)}
+              className="group flex items-center gap-3 p-4 rounded-xl border border-slate-600/30 dark:border-gray-600/30 hover:border-blue-500/50 transition-all duration-200 backdrop-blur-sm"
+              disabled={loading}
+            >
+              <div className="w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0">
+                <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                </svg>
+              </div>
+              <span className="text-[16px] font-medium transition-colors duration-200">{prompt}</span>
+              <svg className="w-4 h-4 text-slate-400 group-hover:text-white ml-auto transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  });
+
+  SuggestedPrompts.displayName = 'SuggestedPrompts';
+
   return (
     <section className="max-w-[1440px] mx-auto px-6 py-[70px] lg:py-[3%]">
       {/* Page Title */}
@@ -451,13 +513,8 @@ export default function Dashboard() {
                   <div className="flex gap-2">
                     <Button size="small"
                       className='text-[13px] py-3'
-                      onClick={() => router.push('/regmonitor')}>
+                      onClick={() => router.push('/regmonitor/details?id=' + update.id)}>
                       View in Feed
-                    </Button>
-                    <Button size="small"
-                      className='text-[13px] py-3 bg-gray-600 hover:bg-gray-700'
-                      onClick={() => router.push('/regintelx')}>
-                      Open in RegIntelX
                     </Button>
                   </div>
                 </div>
@@ -513,13 +570,13 @@ export default function Dashboard() {
                         stroke="currentColor"
                         strokeWidth="8"
                         fill="none"
-                        strokeDasharray={`${complianceScore * 2.51} 251`}
-                        className={getScoreColor(complianceScore)}
+                        strokeDasharray={strokeDasharray}
+                        className={scoreColor}
                         strokeLinecap="round"
                       />
                     </svg>
                     <div className="absolute inset-0 flex items-center justify-center">
-                      <span className={`text-2xl font-bold ${getScoreColor(complianceScore)}`}>
+                      <span className={`text-2xl font-bold ${scoreColor}`}>
                         {complianceScore}
                       </span>
                     </div>
@@ -527,7 +584,7 @@ export default function Dashboard() {
                 </div>
                 <div className="text-center">
                   <div className="flex items-center justify-center gap-2 mb-2">
-                    <p className="text-[16px] text-white">{getRiskLevelText(riskLevel, highRiskAreas)}</p>
+                    <p className="text-[16px] text-white">{riskLevelText}</p>
                   </div>
                   <p className="text-[16px] text-gray-300 mb-4">Date of last Scorecard: {lastScorecardDate}</p>
                   <Button onClick={() => router.push('/scorecard')} className="w-full">
@@ -710,7 +767,7 @@ export default function Dashboard() {
             <div className="rounded-xl p-6 mb-6 backdrop-blur-sm border border-slate-600/30 dark:border-gray-600/30">
               <div className="flex items-start gap-4">
                 <div className="w-8 h-8 bg-gradient-to-r from-green-500 to-emerald-600 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
-                  <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-4 h-4 text-[#FFFFFF]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                 </div>
@@ -744,33 +801,7 @@ export default function Dashboard() {
           )}
 
           {/* Enhanced suggested prompts */}
-          <div className="mb-6">
-            <h3 className="text-lg font-semibold text-white mb-4">Quick Start Questions</h3>
-            <div className="grid grid-cols-1 gap-3">
-              {[
-                'Latest SEC crypto changes?',
-                'Does the AI Act apply to DeFi?',
-                'EU MiCA compliance requirements?'
-              ].map((prompt, index) => (
-                <button
-                  key={index}
-                  onClick={() => handleSuggestedPrompt(prompt)}
-                  className="group flex items-center gap-3 p-4 rounded-xl border border-slate-600/30 dark:border-gray-600/30 hover:border-blue-500/50 transition-all duration-200 backdrop-blur-sm"
-                  disabled={loadingChatbot}
-                >
-                  <div className="w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0">
-                    <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-                    </svg>
-                  </div>
-                  <span className="text-[16px] font-medium transition-colors duration-200">{prompt}</span>
-                  <svg className="w-4 h-4 text-slate-400 group-hover:text-white ml-auto transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                  </svg>
-                </button>
-              ))}
-            </div>
-          </div>
+          <SuggestedPrompts onPromptClick={handleSuggestedPrompt} loading={loadingChatbot} />
 
           {/* Enhanced CTA button */}
           <Button

@@ -28,8 +28,7 @@ export default function NotificationBadge({ className = '' }: NotificationBadgeP
 
         if (response.ok) {
           const data = await response.json();
-          setUnreadCount( 10);
-          // setUnreadCount(data.unreadCount || 0);
+          setUnreadCount(data.unreadCount || 0);
         } else {
           console.error('Failed to fetch notification count:', response.status);
           setUnreadCount(0);
@@ -43,6 +42,28 @@ export default function NotificationBadge({ className = '' }: NotificationBadgeP
     };
 
     fetchUnreadCount();
+
+    // Set up polling to refresh count every 30 seconds
+    const interval = setInterval(fetchUnreadCount, 30000);
+
+    // Listen for focus events to refresh when user returns to tab
+    const handleFocus = () => {
+      fetchUnreadCount();
+    };
+
+    // Listen for custom events when notifications are marked as read
+    const handleNotificationUpdate = () => {
+      fetchUnreadCount();
+    };
+
+    window.addEventListener('focus', handleFocus);
+    window.addEventListener('notificationsUpdated', handleNotificationUpdate);
+
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('focus', handleFocus);
+      window.removeEventListener('notificationsUpdated', handleNotificationUpdate);
+    };
   }, [userProfile?.id]);
 
   return (
