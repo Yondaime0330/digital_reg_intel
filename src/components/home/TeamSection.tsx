@@ -26,9 +26,6 @@ export default function TeamSection() {
       <div className="flex flex-col lg:flex-row gap-8 sm:gap-10 md:gap-12 lg:gap-16 xl:gap-20 justify-center items-stretch w-full max-w-[1080px] mx-auto">
         {/* Left Content */}
         <div className="flex flex-col gap-3 sm:gap-4 md:gap-5 lg:gap-6 w-full lg:w-1/2 justify-center">
-          <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-3xl xl:text-3xl font-clash font-medium leading-tight sm:leading-tight md:leading-tight lg:leading-tight xl:leading-tight text-left text-white">
-            Built By a Team That Understands Both Sides of Regulations
-          </h2>
           <ul className="space-y-3">
             {contents.map((item, index) => (
               <li key={index} className="flex items-start gap-3">
@@ -47,7 +44,7 @@ export default function TeamSection() {
                   </defs>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                 </svg>
-                <span className="text-gray-700 text-sm sm:text-base font-dm font-medium leading-relaxed">
+                <span className="text-gray-700 text-[16px] font-dm font-medium leading-relaxed">
                   {renderTextWithBold(item)}
                 </span>
               </li>

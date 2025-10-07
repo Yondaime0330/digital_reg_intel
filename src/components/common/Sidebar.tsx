@@ -41,8 +41,6 @@ const Sidebar = ({ className, isOpen = false, onToggle }: SidebarProps) => {
             
             if (response.ok) {
               const profileData = await response.json();
-              console.log('Profile data received:', profileData);
-              console.log('Profile image field:', profileData.profile_image);
               setProfileImage(profileData.profile_image || '');
             }
           } catch (error) {
@@ -57,7 +55,6 @@ const Sidebar = ({ className, isOpen = false, onToggle }: SidebarProps) => {
       }
     }
   }, []);
-console.log(profileImage, "image")
   const toggleMenu = () => {
     setMenuOpen(!menuOpen);
     if (onToggle) {

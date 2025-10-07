@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { User } from 'lucide-react';
 
@@ -14,11 +14,24 @@ import Preferences from "./Preferences"
 export default function ProfileSettingsPage() {
 	const searchParams = useSearchParams();
 	const pageParam = searchParams.get('page');
-	
-	const [activeTab, setActiveTab] = useState(
-		pageParam === 'subscription' ? 'Subscription & Billing' : 'Profile Information'
-	);
-	
+
+	const [activeTab, setActiveTab] = useState('Profile Information');
+
+	useEffect(() => {
+		switch (pageParam) {
+			case 'subscription':
+				setActiveTab('Subscription & Billing');
+				break;
+			case 'account':
+				setActiveTab('Profile Information');
+				break;
+			case 'preferences':
+				setActiveTab('Alert Preferences');
+				break;
+			default:
+				setActiveTab('Profile Information');
+		}
+	}, [pageParam])
 	return (
 		<section className="w-full flex flex-col  px-6 md:px-8 lg:px-4 gap-[16px] max-w-[1440px] mx-auto  py-[70px] lg:py-[3%]">
 			{/* Page Title */}

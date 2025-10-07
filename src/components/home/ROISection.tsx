@@ -134,8 +134,13 @@ export default function ROISection() {
       <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 md:py-24 lg:py-28">
         <div className="w-full max-w-[1080px] mx-auto">
           <h3 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold font-clash  mb-6 text-center">
-            Enhanced ROI-Based Pricing
+            Complete Regulatory Monitoring & Insights Platform — <span className="bg-gradient-to-r from-[#295FD8] to-[#3FB1EA] bg-clip-text text-transparent">
+              $225/Month
+            </span>
           </h3>
+          <p className="text-center  text-base sm:text-lg md:text-xl text-gray-700 font-dm font-medium mb-8">
+            Less than 2 hours of compliance lawyer time.
+          </p>
           {/* ROI Breakdown */}
           <div className="mb-12 sm:mb-16">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 md:gap-10">
@@ -147,26 +152,6 @@ export default function ROISection() {
                     animationDelay: `${index * 150}ms`,
                   }}
                 >
-                  {/* Visual Bar Chart */}
-                  <div className="mb-6">
-                    <div className="flex items-center justify-between mb-3">
-                      <span className="text-sm font-dm font-medium text-gray-600">
-                        Cost Savings
-                      </span>
-                      <span className="text-sm font-dm font-semibold text-gray-900">
-                        {item.percentage}%
-                      </span>
-                    </div>
-                    <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
-                      <div
-                        className={`h-full bg-gradient-to-r ${item.color} rounded-full transition-all duration-1000 ease-out`}
-                        style={{
-                          width: mounted ? `${animatedPercentages[item.id] || 0}%` : '0%',
-                        }}
-                      />
-                    </div>
-                  </div>
-
                   {/* Content */}
                   <div className="space-y-3">
                     <h4 className="text-lg sm:text-xl md:text-2xl font-clash font-medium text-gray-900 leading-tight">
@@ -190,8 +175,7 @@ export default function ROISection() {
             </div>
           </div>
 
-          {/* Call to Action */}
-          <div className="text-center bg-gradient-to-r from-[#295FD8]/5 to-[#3FB1EA]/5 rounded-2xl sm:rounded-3xl p-8 sm:p-10 md:p-12 border border-[#295FD8]/20">
+          {/* <div className="text-center bg-gradient-to-r from-[#295FD8]/5 to-[#3FB1EA]/5 rounded-2xl sm:rounded-3xl p-8 sm:p-10 md:p-12 border border-[#295FD8]/20">
             <div className="max-w-[600px] mx-auto space-y-6">
               <h3 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-clash font-medium text-gray-900">
                 Start Saving Today
@@ -253,89 +237,81 @@ export default function ROISection() {
                 </div>
               </div>
             </div>
-          </div>
+          </div> */}
 
-          <div className="flex flex-col md:flex-row items-center justify-center gap-8 sm:gap-10 md:gap-12 lg:gap-[50px] mt-12 sm:mt-16">
-            {/* Yearly Plan */}
-            <div className=" w-full flex flex-col items-center justify-center">
-              <div className="relative w-full max-w-[560px]">
-                {/* Save Badge - Starburst */}
-                <div className="absolute -top-[20%] -right-[5%] z-10">
-                  <img
-                    src={'/images/home/brand-new.png'}
-                    alt="Save 25%"
-                    className="w-20 sm:w-24 md:w-28 lg:w-[120px] h-20 sm:h-24 md:h-28 lg:h-[120px]"
+          {/* Compact Pricing Options */}
+          <div className=" mx-auto mt-12">
+            <div className="grid grid-cols-1 md:grid-cols-2  gap-6 sm:gap-8 md:gap-10">
+              {/* Yearly Plan - Recommended */}
+              <div className="relative bg-gradient-to-br from-[#295FD8] to-[#3FB1EA] rounded-xl p-8 text-white">
+                <div className="absolute -top-3 -right-3">
+                  <div className="bg-[#10B981] text-[#FFFFFF] font-bold px-3 py-1 rounded-full text-[14px]">
+                    SAVE $2,000/YEAR
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  <div>
+                    <h3 className="text-[25px] font-clash font-semibold text-[#FFFFFF]">Professional Yearly</h3>
+                    <p className="text-blue-100 text-[15px]">Best value for long-term savings</p>
+                  </div>
+
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-5xl font-clash font-bold text-[#FFFFFF]">$167</span>
+                    <span className="text-xl text-[#FFFFFF]">/month</span>
+                  </div>
+
+                  <Button
+                    text="SELECT YEARLY"
+                    className="w-full bg-white text-[#295FD8] hover:bg-gray-100 font-semibold py-3 px-6 rounded-lg transition-colors"
+                    onClick={() => handleSelectYearly()}
                   />
                 </div>
+              </div>
 
-                {/* Yearly Plan Card */}
-                <div className="relative w-full bg-[#191E2B] rounded-2xl sm:rounded-3xl lg:rounded-[16px] p-6 sm:p-7 md:p-8 lg:p-[32px] shadow-lg">
-                  <div className="flex flex-col gap-4 sm:gap-5 md:gap-6 lg:gap-[24px]">
-                    {/* Plan Title and Savings */}
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-[8px]">
-                      <h3 className="text-lg sm:text-xl md:text-2xl lg:text-[24px] font-clash font-medium text-[#FFFFFF]">
-                        Professional Yearly
-                      </h3>
-                      <span className="text-sm sm:text-base md:text-lg lg:text-[20px] font-clash font-medium text-[#3fb1ea]">
-                        (Save up to $2000 a year)
-                      </span>
-                    </div>
-
-                    {/* Price and Button */}
-                    <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 sm:gap-6">
-                      <div className="flex flex-col items-baseline gap-1 sm:gap-2 lg:gap-[8px]">
-                        <h4 className="text-4xl sm:text-5xl md:text-6xl lg:text-[64px] font-clash font-medium text-[#FFFFFF] leading-[1]">
-                          $167
-                        </h4>
-                        <span className="text-lg sm:text-xl md:text-2xl lg:text-[24px] font-clash font-medium text-[#FFFFFF]">
-                          /Month
-                        </span>
-                      </div>
-
-                      <Button
-                        text="SELECT YEARLY"
-                        className="text-xs sm:text-sm lg:text-[14px] font-semibold leading-tight text-center bg-[#ffffff] text-[#000000] hover:bg-[#ffffff] hover:text-[#000000] uppercase border-none rounded-2xl lg:rounded-[24px] px-6 sm:px-7 md:px-8 lg:px-[32px] py-2 sm:py-3 lg:py-[12px] w-auto"
-                        onClick={() => handleSelectYearly()}
-                      />
-                    </div>
+              {/* Monthly Plan */}
+              <div className="bg-white border-2 border-gray-200 rounded-xl p-8 hover:border-[#295FD8] transition-colors">
+                <div className="space-y-4">
+                  <div>
+                    <h3 className="text-[25px] font-clash font-semibold text-gray-900">Professional Monthly</h3>
+                    <p className="text-gray-600 text-[15px]">Flexible monthly billing</p>
                   </div>
+
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-5xl font-clash font-bold text-gray-900">$225</span>
+                    <span className="text-xl text-gray-600">/month</span>
+                  </div>
+
+                  <Button
+                    text="SELECT MONTHLY"
+                    className="w-full bg-[#295FD8] text-white hover:bg-[#1e40af] font-semibold py-3 px-6 rounded-lg transition-colors text-[#FFFFFF]"
+                    onClick={() => handleSelectMonthly()}
+                  />
                 </div>
               </div>
             </div>
 
-            {/* Monthly Plan */}
-            <div className="w-full flex flex-col items-center justify-center">
-              <div className="relative w-full max-w-[560px]">
-                <div className="w-full bg-main border-2 sm:border-3 md:border-4 border-[#295fd8] rounded-2xl sm:rounded-3xl lg:rounded-[16px] p-6 sm:p-7 md:p-8 lg:p-[32px] shadow-sm">
-                  <div className="flex flex-col gap-4 sm:gap-5 md:gap-6 lg:gap-[24px]">
-                    {/* Plan Title */}
-                    <h3 className="text-lg sm:text-xl md:text-2xl lg:text-[24px] font-clash font-medium text-white">
-                      Professional Monthly
-                    </h3>
-
-                    {/* Price and Button */}
-                    <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 sm:gap-6">
-                      <div className="flex flex-col items-baseline gap-1 sm:gap-2 lg:gap-[8px]">
-                        <h4 className="text-4xl sm:text-5xl md:text-6xl lg:text-[64px] font-clash font-medium text-white leading-[1]">
-                          $225
-                        </h4>
-                        <span className="text-base sm:text-lg md:text-xl lg:text-[20px] font-clash font-medium text-white">
-                          /Month
-                        </span>
-                      </div>
-
-                      <Button
-                        text="SELECT MONTHLY"
-                        className="text-xs sm:text-sm lg:text-[14px] font-semibold leading-tight text-center text-[var(--button-primary-text)] uppercase bg-[#295fd8] border-none rounded-2xl lg:rounded-[24px] px-6 sm:px-7 md:px-8 lg:px-[32px] py-2 sm:py-3 lg:py-[12px] w-auto "
-                        onClick={() => handleSelectMonthly()}
-                      />
-                    </div>
-                  </div>
-                </div>
+            {/* Trust indicators */}
+            <div className="flex flex-wrap items-center justify-center gap-6 mt-8 text-sm text-gray-600">
+              <div className="flex items-center gap-2">
+                <svg className="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                </svg>
+                <span>No credit card required</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <svg className="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                </svg>
+                <span>14-day free trial</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <svg className="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                </svg>
+                <span>30-day money-back guarantee</span>
               </div>
             </div>
-
-            {/* Disclaimer */}
           </div>
 
         </div>

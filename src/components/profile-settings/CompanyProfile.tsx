@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Input } from '../ui/input';
 import Button from '../ui/Button';
 import toast from 'react-hot-toast';
+import { logSettingsActivity } from '@/lib/activity-logger';
 
 export default function CompanyProfile() {
   const [loading, setLoading] = useState(false);
@@ -95,6 +96,9 @@ export default function CompanyProfile() {
       if (res.ok) {
         setSuccessMessage('Company profile updated successfully!');
         toast.success('Company profile updated successfully!');
+        
+        // Log settings activity
+        await logSettingsActivity(userId, 'company profile');
       } else {
         setErrorMessage(data?.message || 'Failed to update company profile.');
         toast.error(data?.message || 'Something went wrong, please try again.');
@@ -237,7 +241,7 @@ export default function CompanyProfile() {
                 required
                 aria-describedby="industry-help"
               >
-                <option value="">Select your industry</option>
+                <option value="" disabled hidden>Select your industry</option>
                 <option value="AI SaaS">AI SaaS</option>
                 <option value="Blockchain Infrastructure">Blockchain Infrastructure</option>
                 <option value="DeFi Protocol">DeFi Protocol</option>
@@ -263,7 +267,7 @@ export default function CompanyProfile() {
                 required
                 aria-describedby="company-size-help"
               >
-                <option value="">Select Employee Range</option>
+                <option value="" disabled hidden>Select Employee Range</option>
                 <option value="1-10">1 - 10 Employees</option>
                 <option value="11-50">11 - 50 Employees</option>
                 <option value="51-200">51 - 200 Employees</option>

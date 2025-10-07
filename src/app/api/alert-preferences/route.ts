@@ -72,6 +72,7 @@ export async function POST(request: NextRequest) {
       // 2. Call AI API
       let aiData: any;
       try {
+        
         const aiResponse = await fetch('https://digitalregintel.com/chat/alert-preferences/ans/', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -90,7 +91,6 @@ export async function POST(request: NextRequest) {
             ],
           }),
         });
-
         const contentType = aiResponse.headers.get('content-type');
         const aiResponseText = await aiResponse.text();
 

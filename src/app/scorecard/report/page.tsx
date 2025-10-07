@@ -3,7 +3,7 @@ import StreamingReport from 'components/scorecard/streaming-report';
 import Layout from 'components/Layout';
 
 export const metadata: Metadata = {
-  title: 'Compliance Scorecard Report',
+  title: 'DigitalReg Scorecard Report',
   description: 'View your compliance readiness scorecard report',
 };
 

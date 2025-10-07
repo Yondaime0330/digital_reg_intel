@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { ChevronDown } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import UserAvatar from '../common/UserAvatar';
+import { logSettingsActivity } from '@/lib/activity-logger';
 
 const countryCodes = [
   { name: 'India', dial_code: '+91', minLength: 10, maxLength: 10 },
@@ -124,6 +125,9 @@ export default function ProfileInformation() {
       if (res.ok) {
         setSuccessMessage('profile created successfully!');
         toast.success('profile created successfully!');
+        
+        // Log settings activity
+        await logSettingsActivity(userId, 'profile information');
       } else {
         setErrorMessage(data?.message || 'Failed to update profile.');
         toast.error(data?.message || 'Something went wrong, please try again.');
@@ -431,7 +435,7 @@ export default function ProfileInformation() {
                   className="appearance-none w-full border border-gray-300 rounded-xl px-4 py-3 text-[16px] cursor-pointer pr-10 bg-secondary focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
                   required
                 >
-                  <option value="">Select your role</option>
+                  <option value="" disabled hidden>Select your role</option>
                   <option>Founder / CEO</option>
                   <option>Head of Legal</option>
                   <option>Compliance Officer</option>

@@ -1,22 +1,25 @@
 'use client';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { twMerge } from 'tailwind-merge';
-import { ButtonHTMLAttributes, ReactNode, CSSProperties } from 'react';
+import { ButtonHTMLAttributes, ReactNode, CSSProperties, useState } from 'react';
 
 const buttonClasses = cva(
-  'inline-flex items-center justify-center font-medium transition-all duration-200  disabled:opacity-50 disabled:cursor-not-allowed',
+  'inline-flex items-center justify-center font-medium transition-all duration-300 ease-out disabled:opacity-50 disabled:cursor-not-allowed relative overflow-hidden group',
   {
     variants: {
       variant: {
-        primary: 'bg-button-primary-background text-button-primary-text hover:bg-blue-500/100 focus:ring-primary-background',
-        secondary: 'bg-button-secondary-background text-button-secondary-text hover:bg-secondary-light focus:ring-secondary-background',
-        outline: 'border-2 border-primary-background bg-transparent hover:bg-primary-light hover:bg-opacity-10 focus:ring-primary-background',
-        danger: 'bg-red-600 text-white hover:bg-red-700 focus:ring-red-500',
+        primary: 'bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-lg hover:shadow-xl hover:from-blue-700 hover:to-blue-800 focus:ring-4 focus:ring-blue-500/30 active:scale-95',
+        secondary: 'bg-gradient-to-r from-gray-100 to-gray-200 text-gray-800 shadow-md hover:shadow-lg hover:from-gray-200 hover:to-gray-300 focus:ring-4 focus:ring-gray-500/30 active:scale-95',
+        outline: 'border-2 border-blue-600 bg-transparent text-blue-600 hover:bg-blue-600 hover:text-white focus:ring-4 focus:ring-blue-500/30 active:scale-95',
+        danger: 'bg-gradient-to-r from-red-600 to-red-700 text-white shadow-lg hover:shadow-xl hover:from-red-700 hover:to-red-800 focus:ring-4 focus:ring-red-500/30 active:scale-95',
+        ghost: 'bg-transparent text-gray-700 hover:bg-gray-100 focus:ring-4 focus:ring-gray-500/30 active:scale-95',
+        gradient: 'bg-gradient-to-r from-purple-600 via-blue-600 to-cyan-600 text-white shadow-lg hover:shadow-xl focus:ring-4 focus:ring-purple-500/30 active:scale-95',
       },
       size: {
-        small: 'px-[16px] py-[6px]',
-        medium: ' px-[16px] py-[8px]',
-        large: 'px-[32px] py-[12px]',
+        small: 'px-4 py-2 text-sm rounded-lg',
+        medium: 'px-6 py-3 text-base rounded-xl',
+        large: 'px-8 py-4 text-lg rounded-2xl',
+        xl: 'px-10 py-5 text-xl rounded-2xl',
       },
     },
     defaultVariants: {
@@ -46,6 +49,12 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, VariantPr
   layout_width?: string;
   padding?: string;
   position?: string;
+  
+  // Modern button features
+  loading?: boolean;
+  ripple?: boolean;
+  icon?: ReactNode;
+  iconPosition?: 'left' | 'right';
   
   // Standard React props
   children?: ReactNode;
@@ -82,6 +91,12 @@ const Button = ({
   padding,
   position,
   
+  // Modern button features
+  loading = false,
+  ripple = true,
+  icon,
+  iconPosition = 'left',
+  
   // Standard React props
   variant,
   size,
@@ -94,6 +109,7 @@ const Button = ({
   rightImage,
   ...props
 }: ButtonProps) => {
+  const [ripples, setRipples] = useState<Array<{ id: number; x: number; y: number }>>([]);
   // Safe validation for optional parameters
   const hasValidTextTransform = text_text_transform && typeof text_text_transform === 'string' && text_text_transform.trim() !== ''
   const hasValidAlignSelf = layout_align_self && typeof layout_align_self === 'string' && layout_align_self.trim() !== ''
@@ -130,11 +146,35 @@ const Button = ({
     border_border_radius,
   ].filter(Boolean).join(' ')
 
+  const createRipple = (event: React.MouseEvent<HTMLButtonElement>) => {
+    if (!ripple) return;
+    
+    const button = event.currentTarget;
+    const rect = button.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    
+    const newRipple = {
+      id: Date.now(),
+      x,
+      y
+    };
+    
+    setRipples(prev => [...prev, newRipple]);
+    
+    // Remove ripple after animation
+    setTimeout(() => {
+      setRipples(prev => prev.filter(ripple => ripple.id !== newRipple.id));
+    }, 600);
+  };
+
   const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-    if (disabled) {
+    if (disabled || loading) {
       event.preventDefault()
       return
     }
+    
+    createRipple(event);
     
     if (typeof onClick === 'function') {
       onClick(event)
@@ -144,7 +184,7 @@ const Button = ({
   return (
     <button
       type={type}
-      disabled={disabled}
+      disabled={disabled || loading}
       onClick={handleClick}
       style={customStyles}
       className={twMerge(
@@ -153,9 +193,56 @@ const Button = ({
         optionalClasses,
         className
       )}
-      aria-disabled={disabled}
+      aria-disabled={disabled || loading}
       {...props}
     >
+      {/* Ripple effects */}
+      {ripples.map((ripple) => (
+        <span
+          key={ripple.id}
+          className="absolute pointer-events-none animate-ping"
+          style={{
+            left: ripple.x - 10,
+            top: ripple.y - 10,
+            width: 20,
+            height: 20,
+            borderRadius: '50%',
+            backgroundColor: 'rgba(255, 255, 255, 0.3)',
+            transform: 'scale(0)',
+            animation: 'ripple 0.6s linear',
+          }}
+        />
+      ))}
+      
+      {/* Loading spinner */}
+      {loading && (
+        <svg
+          className="animate-spin -ml-1 mr-2 h-4 w-4"
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+        >
+          <circle
+            className="opacity-25"
+            cx="12"
+            cy="12"
+            r="10"
+            stroke="currentColor"
+            strokeWidth="4"
+          />
+          <path
+            className="opacity-75"
+            fill="currentColor"
+            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+          />
+        </svg>
+      )}
+      
+      {/* Left icon or image */}
+      {(icon && iconPosition === 'left') && (
+        <span className="mr-2">{icon}</span>
+      )}
+      
       {leftImage && (
         <img 
           src={leftImage.src} 
@@ -165,7 +252,15 @@ const Button = ({
           className={`h-auto w-[${leftImage.width}]`}
         />
       )}
-      {children || text}
+      
+      {/* Button content */}
+      {!loading && (children || text)}
+      
+      {/* Right icon or image */}
+      {(icon && iconPosition === 'right') && (
+        <span className="ml-2">{icon}</span>
+      )}
+      
       {rightImage && (
         <img 
           src={rightImage.src} 
@@ -175,6 +270,16 @@ const Button = ({
           className="ml-2"
         />
       )}
+      
+      {/* Add CSS for ripple animation */}
+      <style jsx>{`
+        @keyframes ripple {
+          to {
+            transform: scale(4);
+            opacity: 0;
+          }
+        }
+      `}</style>
     </button>
   )
 }

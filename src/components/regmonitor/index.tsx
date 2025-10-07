@@ -6,6 +6,7 @@ import { useRouter, usePathname } from 'next/navigation';
 import Image from 'next/image';
 import Button from '../ui/Button';
 import Loader from '../ui/Loader';
+import { logRegMonitorSaveActivity, logRegMonitorRemoveActivity } from '@/lib/activity-logger';
 
 // Define types for the data items
 interface RegulationItem {
@@ -61,6 +62,7 @@ export default function Regmonitor() {
     try {
       const token = localStorage.getItem('access_token');
       const user = localStorage.getItem('user');
+
 
       // Build URL with pagination and filters
       const params = new URLSearchParams();
@@ -275,6 +277,16 @@ export default function Regmonitor() {
         setTimeout(() => {
           setShowPopup(false);
         }, 3000);
+        
+        // Log save activity
+        if (parsedUser?.id) {
+          await logRegMonitorSaveActivity(parsedUser.id, item.id, item.title);
+        }
+      } else {
+        // Log remove activity
+        if (parsedUser?.id) {
+          await logRegMonitorRemoveActivity(parsedUser.id, item.id, item.title);
+        }
       }
     } catch (err) {
       console.error('Error updating scorecard:', err);
@@ -624,11 +636,11 @@ export default function Regmonitor() {
                         Jurisdiction:{' '}
                         <span className="px-[6px] py-[2px] text-center rounded-full bg-[#FF9F431A] text-orange-600">
                           {item.jurisdiction}{' '}
-                          {item.jurisdictionFlag && (
+                          {/* {item.jurisdictionFlag && (
                             <span style={{ fontFamily: 'system-ui, -apple-system, sans-serif' }}>
                               {item.jurisdictionFlag}
                             </span>
-                          )}
+                          )} */}
                         </span>
                       </span>
                       <span className="text-[14px] text-muted flex flex-wrap items-center gap-1">
@@ -773,7 +785,7 @@ export default function Regmonitor() {
         <div style={styles.popup}>
           <div style={styles.icon}>✓</div>
           <h4 style={styles.title}>Congratulations!</h4>
-          <p style={styles.message}>Your Assessment has been saved to Compliance Scorecard!</p>
+          <p style={styles.message}>Your Assessment has been saved to DigitalReg Scorecard!</p>
         </div>
       )}
     </section>

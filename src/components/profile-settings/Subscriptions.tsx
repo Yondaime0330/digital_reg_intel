@@ -177,7 +177,6 @@ export default function Subscription() {
 
         if (data.subscription) {
           setSubscriptionData(data.subscription);
-          console.log('Received invoices:', data.invoices);
           setInvoices(data.invoices || []);
         } else {
           toast.error('No subscription found');
@@ -467,7 +466,6 @@ export default function Subscription() {
                         {invoice.hosted_invoice_url && (
                           <button
                             onClick={() => {
-                              console.log('Invoice URL:', invoice.hosted_invoice_url);
                               if (invoice.hosted_invoice_url) {
                                 try {
                                   const newWindow = window.open(invoice.hosted_invoice_url, '_blank', 'noopener,noreferrer');

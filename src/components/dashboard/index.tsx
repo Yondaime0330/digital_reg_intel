@@ -1,87 +1,337 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 
 import Button from '../ui/Button';
-import DashboardCards from './DashboardCards';
 import { useRouter } from 'next/navigation';
+import { formatDate } from 'date-fns';
 
-export default function ProfileSettingsPage() {
+export default function Dashboard() {
   const router = useRouter();
-  const [cards, setCards] = useState([
-    {
-      icon: '/images/dashboard/card1-icon.png',
-      count: 0,
-      label: 'of Compliance Readiness Scorecards',
-      border: 'border-[#edf3fc] dark:border-[#1e3a8a]',
-      darkBorder: 'dark:border-blue-800',
-    },
-    {
-      icon: '/images/dashboard/card2-icon.png',
-      count: 0,
-      label: 'of High Risk Areas Identified',
-      border: 'border-[#ffeff0] dark:border-[#7f1d1d]',
-      darkBorder: 'dark:border-red-800',
-    },
-    {
-      icon: '/images/dashboard/card3-icon.png',
-      count: 0,
-      label: 'of Medium Risk Areas Identified',
-      border: 'border-[#fff6ec] dark:border-[#92400e]',
-      darkBorder: 'dark:border-yellow-800',
-    },
-    {
-      icon: '/images/dashboard/card4-icon.png',
-      count: 0,
-      label: 'of Low Risk Areas Identified',
-      border: 'border-[#edfbf2] dark:border-[#14532d]',
-      darkBorder: 'dark:border-green-800',
-    },
-  ]);
   const [userName, setUserName] = useState<string>('');
   const [userId, setUserId] = useState<string | null>(null);
+  const [complianceScore, setComplianceScore] = useState(0);
+  const [lastScorecardDate, setLastScorecardDate] = useState('No scorecard found');
+  const [highRiskAreas, setHighRiskAreas] = useState(0);
+  const [riskLevel, setRiskLevel] = useState('Unknown');
+  const [complianceDataLoading, setComplianceDataLoading] = useState(false);
+  const [complianceDataError, setComplianceDataError] = useState<string | null>(null);
+  const [criticalUpdates, setCriticalUpdates] = useState<any[]>([]);
+  const [loadingChanges, setLoadingChanges] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  useEffect(() => {
-    const fetchDashboardStats = async () => {
-      try {
-        // Get current user from localStorage
-        const storedUser = localStorage.getItem('user');
-        if (!storedUser) {
-          console.error('No user found');
-          return;
-        }
+  // Mini feed state
+  const [miniFeedUpdates, setMiniFeedUpdates] = useState<any[]>([]);
+  const [loadingMiniFeed, setLoadingMiniFeed] = useState(false);
+  const [miniFeedError, setMiniFeedError] = useState<string | null>(null);
+  const [activeFilters, setActiveFilters] = useState<string[]>([]);
 
-        const user = JSON.parse(storedUser);
-        setUserId(user.id);
+  // User alerts state
+  const [userAlerts, setUserAlerts] = useState<any[]>([]);
+  const [loadingAlerts, setLoadingAlerts] = useState(false);
+  const [alertsError, setAlertsError] = useState<string | null>(null);
 
-        // Fetch dashboard stats directly
-        const token = localStorage.getItem('access_token');
-        const statsResponse = await fetch(`/api/dashboard/stats?userId=${user.id}`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+  // Recent activity state
+  const [recentActivity, setRecentActivity] = useState<any[]>([]);
+  const [loadingActivity, setLoadingActivity] = useState(false);
+  const [activityError, setActivityError] = useState<string | null>(null);
 
-        if (!statsResponse.ok) return;
+  // Chatbot state
+  const [chatbotQuery, setChatbotQuery] = useState('');
+  const [chatbotResponse, setChatbotResponse] = useState('');
+  const [chatbotSource, setChatbotSource] = useState('');
+  const [loadingChatbot, setLoadingChatbot] = useState(false);
+  const [chatbotError, setChatbotError] = useState<string | null>(null);
 
-        const stats = await statsResponse.json();
+  const fetchComplianceScore = async (userId: string) => {
+    try {
+      setComplianceDataLoading(true);
+      setComplianceDataError(null);
+      const token = localStorage.getItem('access_token');
 
-        setCards([
-          { ...cards[0], count: stats.total },
-          { ...cards[1], count: stats.high },
-          { ...cards[2], count: stats.medium },
-          { ...cards[3], count: stats.low },
-        ]);
-      } catch (error) {
-        console.error('Error fetching dashboard stats:', error);
+      const response = await fetch(`/api/dashboard/compliance-score?userId=${userId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setComplianceScore(data.complianceScore * 10 || 0);
+        setHighRiskAreas(data.highRiskAreas || 0);
+        setLastScorecardDate(data.lastScorecardDate || 'No scorecard found');
+        setRiskLevel(data.riskLevel || 'Unknown');
+        setComplianceDataError(null);
+      } else {
+        const errorData = await response.json();
+        setComplianceDataError(errorData.error || 'Failed to fetch compliance score');
+        console.error('Error fetching compliance score:', errorData);
+        // Keep default values on error
       }
-    };
+    } catch (error) {
+      console.error('Error fetching compliance score:', error);
+      setComplianceDataError('Network error. Using default values.');
+    } finally {
+      setComplianceDataLoading(false);
+    }
+  };
 
-    fetchDashboardStats();
+  const fetchRecentChanges = async (userId: string) => {
+    try {
+      setLoadingChanges(true);
+      setErrorMessage(null);
+      const token = localStorage.getItem('access_token');
+      const storedUser = localStorage.getItem('user');
+      const user = storedUser ? JSON.parse(storedUser) : null;
+      const lastLoginDate = user?.last_login || localStorage.getItem('lastLoginDate') || new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+
+      const response = await fetch(`/api/dashboard/recent-changes?userId=${userId}&lastLoginDate=${lastLoginDate}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setCriticalUpdates(data.changes || []);
+        setErrorMessage(null);
+      } else {
+        const errorData = await response.json();
+        setErrorMessage(errorData.error || 'Failed to fetch recent changes');
+        console.error('Error fetching recent changes:', errorData);
+        // Fallback to mock data if API fails
+        setCriticalUpdates([
+          {
+            title: "SEC custody rule finalized — impacts U.S. crypto exchanges",
+            severity: "High",
+            impact: "Effective Jan 2026",
+            cta: "View in Feed"
+          },
+          {
+            title: "EU AI Act implementation guidelines updated",
+            severity: "Medium",
+            impact: "Affects AI system classifications",
+            cta: "Open in RegIntelX"
+          }
+        ]);
+      }
+    } catch (error) {
+      console.error('Error fetching recent changes:', error);
+      setErrorMessage('Network error. Showing sample data.');
+      // Fallback to mock data
+      setCriticalUpdates([
+        {
+          title: "SEC custody rule finalized — impacts U.S. crypto exchanges",
+          severity: "High",
+          impact: "Effective Jan 2026",
+          cta: "View in Feed"
+        },
+        {
+          title: "EU AI Act implementation guidelines updated",
+          severity: "Medium",
+          impact: "Affects AI system classifications",
+          cta: "Open in RegIntelX"
+        }
+      ]);
+    } finally {
+      setLoadingChanges(false);
+    }
+  };
+
+  const fetchMiniFeed = async (userId: string, filters: string[] = []) => {
+    try {
+      setLoadingMiniFeed(true);
+      setMiniFeedError(null);
+      const token = localStorage.getItem('access_token');
+      const storedUser = localStorage.getItem('user');
+      const user = storedUser ? JSON.parse(storedUser) : null;
+      const lastLoginDate = user?.last_login || localStorage.getItem('lastLoginDate') || new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+
+
+      const filtersParam = filters.length > 0 ? filters.join(',') : '';
+      const response = await fetch(`/api/dashboard/mini-feed?userId=${userId}&lastLoginDate=${lastLoginDate}&filters=${filtersParam}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setMiniFeedUpdates(data.updates || []);
+        setMiniFeedError(null);
+      } else {
+        const errorData = await response.json();
+        setMiniFeedError(errorData.error || 'Failed to fetch mini feed');
+        console.error('Error fetching mini feed:', errorData);
+        // Fallback to mock data if API fails
+        setMiniFeedUpdates([
+          { title: "New SEC guidance on crypto custody", region: "U.S.", category: "Crypto", isNew: true },
+          { title: "EU MiCA regulation updates", region: "EU", category: "Crypto", isNew: true },
+          { title: "AI Act compliance requirements", region: "EU", category: "AI", isNew: false },
+          { title: "DeFi regulatory framework proposal", region: "U.S.", category: "DeFi", isNew: false },
+          { title: "Blockchain data protection rules", region: "EU", category: "Crypto", isNew: false }
+        ]);
+      }
+    } catch (error) {
+      console.error('Error fetching mini feed:', error);
+      setMiniFeedError('Network error. Showing sample data.');
+      // Fallback to mock data
+      setMiniFeedUpdates([
+        { title: "New SEC guidance on crypto custody", region: "U.S.", category: "Crypto", isNew: true },
+        { title: "EU MiCA regulation updates", region: "EU", category: "Crypto", isNew: true },
+        { title: "AI Act compliance requirements", region: "EU", category: "AI", isNew: false },
+        { title: "DeFi regulatory framework proposal", region: "U.S.", category: "DeFi", isNew: false },
+        { title: "Blockchain data protection rules", region: "EU", category: "Crypto", isNew: false }
+      ]);
+    } finally {
+      setLoadingMiniFeed(false);
+    }
+  };
+
+  const fetchUserAlerts = async (userId: string) => {
+    try {
+      setLoadingAlerts(true);
+      setAlertsError(null);
+      const token = localStorage.getItem('access_token');
+
+      const response = await fetch(`/api/dashboard/user-alerts?userId=${userId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setUserAlerts(data.alerts || []);
+        setAlertsError(null);
+      } else {
+        const errorData = await response.json();
+        setAlertsError(errorData.error || 'Failed to fetch user alerts');
+        console.error('Error fetching user alerts:', errorData);
+        // Fallback to mock data if API fails
+        setUserAlerts([
+          { topic: "Crypto Regulations", frequency: "Daily", nextAlert: "Tomorrow 9:00 AM" },
+          { topic: "AI Compliance", frequency: "Weekly", nextAlert: "Friday 2:00 PM" },
+          { topic: "DeFi Updates", frequency: "Daily", nextAlert: "Today 6:00 PM" }
+        ]);
+      }
+    } catch (error) {
+      console.error('Error fetching user alerts:', error);
+      setAlertsError('Network error. Showing sample data.');
+      // Fallback to mock data
+      setUserAlerts([
+        { topic: "Crypto Regulations", frequency: "Daily", nextAlert: "Tomorrow 9:00 AM" },
+        { topic: "AI Compliance", frequency: "Weekly", nextAlert: "Friday 2:00 PM" },
+        { topic: "DeFi Updates", frequency: "Daily", nextAlert: "Today 6:00 PM" }
+      ]);
+    } finally {
+      setLoadingAlerts(false);
+    }
+  };
+
+  const fetchUserActivity = async (userId: string) => {
+    try {
+      setLoadingActivity(true);
+      setActivityError(null);
+      const token = localStorage.getItem('access_token');
+
+      const response = await fetch(`/api/dashboard/user-activity?userId=${userId}&limit=5`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setRecentActivity(data.activities || []);
+        setActivityError(null);
+      } else {
+        const errorData = await response.json();
+        setActivityError(errorData.error || 'Failed to fetch user activity');
+        console.error('Error fetching user activity:', errorData);
+        // Fallback to mock data if API fails
+        setRecentActivity([
+          { action: "Ran DigitalReg Scorecard", timestamp: "2 hours ago", link: "/scorecard" },
+          { action: "Viewed SEC crypto updates", timestamp: "4 hours ago", link: "/regmonitor" },
+          { action: "Asked about AI Act compliance", timestamp: "Yesterday", link: "/regintelx" },
+          { action: "Saved DeFi regulation query", timestamp: "2 days ago", link: "/regintelx" },
+          { action: "Updated alert preferences", timestamp: "3 days ago", link: "/profile-settings" }
+        ]);
+      }
+    } catch (error) {
+      console.error('Error fetching user activity:', error);
+      setActivityError('Network error. Showing sample data.');
+      // Fallback to mock data
+      setRecentActivity([
+        { action: "Ran DigitalReg Scorecard", timestamp: "2 hours ago", link: "/scorecard" },
+        { action: "Viewed SEC crypto updates", timestamp: "4 hours ago", link: "/regmonitor" },
+        { action: "Asked about AI Act compliance", timestamp: "Yesterday", link: "/regintelx" },
+        { action: "Saved DeFi regulation query", timestamp: "2 days ago", link: "/regintelx" },
+        { action: "Updated alert preferences", timestamp: "3 days ago", link: "/profile-settings" }
+      ]);
+    } finally {
+      setLoadingActivity(false);
+    }
+  };
+
+  const fetchChatbotResponse = async (query: string) => {
+    if (!query.trim()) return;
+
+    try {
+      setLoadingChatbot(true);
+      setChatbotError(null);
+
+      const response = await fetch('https://api.digitalregintel.com/api/v1/assistant-simple', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          messages: [
+            {
+              role: 'user',
+              content: query
+            }
+          ]
+        })
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        if (data.status === 'success') {
+          setChatbotResponse(data.response);
+          setChatbotSource('DigitalReg API');
+        } else {
+          setChatbotError('Failed to get response from DigitalReg API');
+        }
+      } else {
+        setChatbotError('Failed to connect to DigitalReg API');
+      }
+    } catch (error) {
+      console.error('Error fetching chatbot response:', error);
+      setChatbotError('Network error. Please try again.');
+    } finally {
+      setLoadingChatbot(false);
+    }
+  };
+
+  const handleFilterToggle = useCallback((filter: string) => {
+    const newFilters = activeFilters.includes(filter)
+      ? activeFilters.filter(f => f !== filter)
+      : [...activeFilters, filter];
+
+    setActiveFilters(newFilters);
+    if (userId) {
+      fetchMiniFeed(userId, newFilters);
+    }
+  }, [activeFilters, userId]);
+
+  const handleChatbotSubmit = useCallback((e: React.FormEvent) => {
+    e.preventDefault();
+    if (chatbotQuery.trim()) {
+      fetchChatbotResponse(chatbotQuery);
+    }
+  }, [chatbotQuery]);
+
+  const handleSuggestedPrompt = useCallback((prompt: string) => {
+    setChatbotQuery(prompt);
+    fetchChatbotResponse(prompt);
   }, []);
 
   useEffect(() => {
     const fetchUserData = async () => {
       try {
-        // Get current user session
         const storedUser = localStorage.getItem('user');
         const session = storedUser ? { user: JSON.parse(storedUser) } : null;
         if (!session?.user?.id) {
@@ -90,18 +340,20 @@ export default function ProfileSettingsPage() {
         }
 
         const userId = session.user.id;
+        setUserId(userId);
 
-        // Fetch user profile data
-        const profileData = session.user;
-
-        if (!profileData) {
-          console.error('Error fetching user profile: no user data');
-          return;
+        if (session.user?.username) {
+          setUserName(session.user.username);
         }
 
-        if (profileData?.username) {
-          setUserName(profileData.username);
-        }
+        // Fetch compliance score, recent changes, mini feed, user alerts, and user activity for this user
+        await Promise.all([
+          fetchComplianceScore(userId),
+          fetchRecentChanges(userId),
+          fetchMiniFeed(userId),
+          fetchUserAlerts(userId),
+          fetchUserActivity(userId)
+        ]);
       } catch (error) {
         console.error('Error in fetchUserData:', error);
       }
@@ -110,84 +362,555 @@ export default function ProfileSettingsPage() {
     fetchUserData();
   }, []);
 
+  // Debounced resize handler to prevent excessive re-renders
+  useEffect(() => {
+    let timeoutId: NodeJS.Timeout;
+
+    const handleResize = () => {
+      clearTimeout(timeoutId);
+      timeoutId = setTimeout(() => {
+        // Force a minimal re-render only when necessary
+        // This prevents the component from re-rendering on every resize event
+      }, 150);
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      clearTimeout(timeoutId);
+    };
+  }, []);
+
+  // Memoized utility functions
+  const getSeverityColor = useCallback((severity: string) => {
+    switch (severity) {
+      case 'High': return 'text-red-500 bg-red-100 dark:bg-red-900';
+      case 'Medium': return 'text-yellow-500 bg-yellow-100 dark:bg-yellow-900';
+      case 'Low': return 'text-green-500 bg-green-100 dark:bg-green-900';
+      default: return 'text-gray-500 bg-gray-100 dark:bg-gray-900';
+    }
+  }, []);
+
+  const getScoreColor = useCallback((score: number) => {
+    if (score >= 80) return 'text-green-500';
+    if (score >= 60) return 'text-yellow-500';
+    return 'text-red-500';
+  }, []);
+
+  const getRiskLevelText = useCallback((riskLevel: string, highRiskAreas: number) => {
+    const riskLevelLower = riskLevel.toLowerCase();
+
+    if (riskLevelLower === 'high') {
+      return `${highRiskAreas} high-risk areas detected`;
+    } else if (riskLevelLower === 'moderate') {
+      return `${highRiskAreas} moderate-risk areas detected`;
+    } else if (riskLevelLower === 'low') {
+      return `${highRiskAreas} low-risk areas detected`;
+    } else {
+      // Fallback to high-risk areas if risk level is unknown
+      return `${highRiskAreas} risk areas detected`;
+    }
+  }, []);
+
+  const formatString = useCallback((str: string) => {
+    if (str.length > 100) {
+      return str.substring(0, 100) + '...';
+    }
+    return str;
+  }, []);
+
+  // Memoized expensive calculations
+  const scoreColor = useMemo(() => getScoreColor(complianceScore), [complianceScore, getScoreColor]);
+  const strokeDasharray = useMemo(() => `${complianceScore * 2.51} 251`, [complianceScore]);
+  const riskLevelText = useMemo(() => getRiskLevelText(riskLevel, highRiskAreas), [riskLevel, highRiskAreas, getRiskLevelText]);
+
+  // Memoized suggested prompts data
+  const suggestedPrompts = useMemo(() => [
+    'Latest SEC crypto changes?',
+    'Does the AI Act apply to DeFi?',
+    'EU MiCA compliance requirements?'
+  ], []);
+
   return (
-    <section className="flex flex-col lg:flex-row max-w-[1440px] mx-auto px-6 gap-[24px] py-[70px] lg:py-[3%]">
+    <section className="max-w-[1440px] mx-auto px-6 py-[70px] lg:py-[3%]">
       {/* Page Title */}
-      <div className="flex flex-col gap-[16px] ">
-        <h1 className="flex flex-wrap items-center text-xl font-semibold text-[30px] text-left text-white items-center gap-[6px]">
-          Hey {userName || 'User'} -{' '}
-          <span className="text-[20px] font-normal text-white">
-            here's what's happening with your activities today
-          </span>
+      <div className="mb-8">
+        <h1 className="text-[30px] font-semibold text-white mb-2">
+          Hey {userName || 'User'} - here's what's happening with your activities today
         </h1>
-        <div className="flex flex-col gap-[16px]">
-          <p className="text-[18px] font-bold text-white">Compliance Summary</p>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[16px]">
-          {cards.map((card, index) => (
-            <div
-              key={index}
-              className={`flex flex-col flex-1 items-center gap-[12px] px-[16px] py-[16px] bg-secondary dark:bg-gray-800 rounded-[16px] border-[3px] ${card.border} text-black dark:text-white`}
+      </div>
+
+      {/* Top Row - Hero Insights */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        {/* Today's Critical Updates */}
+        <div className="bg-secondary dark:bg-gray-800 rounded-[16px] p-6">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-[20px] font-bold text-white">Today's Critical Updates</h2>
+            {/* <Button
+              size="small"
+              className="text-[12px] py-2 px-3"
+              onClick={() => userId && fetchRecentChanges(userId)}
+              disabled={loadingChanges}
             >
-              <div className="flex w-full justify-between items-center">
-                <p className="text-[24px] font-bold text-white">{card.count}</p>
-                <Image src={card.icon} alt={card.label} width={32} height={32} />
+              {loadingChanges ? 'Refreshing...' : 'Refresh'}
+            </Button> */}
+          </div>
+          <div className="space-y-4">
+            {errorMessage && (
+              <div className="bg-yellow-100 dark:bg-yellow-900 border border-yellow-300 dark:border-yellow-700 rounded-lg p-3 mb-4">
+                <p className="text-yellow-800 dark:text-yellow-200 text-sm">{errorMessage}</p>
               </div>
-              <p className={`text-[14px] uppercase font-normal text-white`}>{card.label}</p>
-            </div>
-          ))}
+            )}
+            {loadingChanges ? (
+              <div className="text-center py-4">
+                <p className="text-gray-300">Loading recent changes...</p>
+              </div>
+            ) : criticalUpdates.length === 0 ? (
+              <div className="text-center py-4">
+                <p className="text-gray-300">No recent changes since your last login.</p>
+              </div>
+            ) : (
+              criticalUpdates.map((update, index) => (
+                <div key={index} className="border border-gray-200 rounded-xl p-3" onClick={() => router.push('/regmonitor/details?id=' + update.id)}>
+                  <div className="flex items-start justify-between mb-2">
+                    <h3 className="text-[16px] font-semibold text-white flex-1 cursor-pointer" title={update.title}>{formatString(update.title)}</h3>
+                  </div>
+                  {/* <p className="text-[14px] text-gray-300 mb-3">{update.impact}</p> */}
+                  <div className='flex justify-between items-center'>
+                    <span className={`px-2 py-1 rounded-full text-[13px] font-medium ${getSeverityColor(update.severity)}`}>
+                      {update.severity}
+                    </span>
+                    <p className="text-[14px] text-gray-300 mb-3 italic">Effective {formatDate(update.updated_at, 'MMM d, yyyy')}</p>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
         </div>
 
-        {/* Informational message below the cards */}
-        <div className="flex items-center bg-secondary dark:bg-gray-800 rounded-[16px] text-blue-800 dark:text-blue-300 px-[12px] py-[8px] text-[14px] gap-[12px] text-justify">
-          <Image src={'/images/dashboard/lamp.png'} alt={'lamp page'} width={32} height={32} />
-          Based on your latest compliance readiness scorecard. Update your profile or re-run your
-          compliance readiness scorecard for more accurate risk tracking.
-        </div>
-        <DashboardCards userId={userId} />
-      </div>
-      <div className="flex flex-row w-full flex-col sm:flex-row lg:flex-col gap-[16px] lg:max-w-[280px] items-start justify-between lg:justify-start w-full lg:w-auto">
-        <div className="flex flex-col lg:min-h-[270px] bg-secondary dark:bg-gray-800 px-[16px] py-[16px] rounded-[12px] bg-no-repeat bg-contain lg:bg-[url(/images/dashboard/welcome.png)]">
-          <div className="mt-auto">
-            <h1 className="text-[20px] font-bold text-black dark:text-white">
-              Welcome to Digital RegIntel
-            </h1>
-            <p className="text-[12px] text-white">
-              Track rule changes. Understand risks. Make faster, smarter compliance decisions —
-              powered by real-time AI.
-            </p>
+        {/* DigitalReg Compliance Score Snapshot */}
+        <div className="bg-secondary dark:bg-gray-800 rounded-[16px] p-6 flex flex-col">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-[20px] font-bold text-white">DigitalReg Compliance Score Snapshot</h2>
+            {/* <Button
+              size="small"
+              className="text-[12px] py-2 px-3"
+              onClick={() => userId && fetchComplianceScore(userId)}
+              disabled={complianceDataLoading}
+            >
+              {complianceDataLoading ? 'Refreshing...' : 'Refresh'}
+            </Button> */}
           </div>
-        </div>
-        <div className="w-full flex flex-col bg-secondary dark:bg-gray-800 px-[16px] py-[16px] rounded-[12px] gap-[16px]">
-          <Image src={'/images/dashboard/avatar1.png'} alt={'lamp page'} width={32} height={32} />
-          <div className="flex flex-col">
-            <h1 className="text-[16px] font-bold text-black dark:text-white">Ask RegIntelX</h1>
-            <p className="text-[13px] text-white">
-              Get real-time answers to your regulatory questions — anytime.
-            </p>
-          </div>
-          <div className="flex justify-between items-end">
-            <div className="flex flex-col">
-              <h1 className="text-[16px] font-bold text-black dark:text-white">Try:</h1>
-              <p className="text-[13px] text-white">• Latest SEC crypto changes?</p>
-              <p className="text-[13px] text-white">• Does the AI Act apply to DeFi?</p>
+
+          {complianceDataError && (
+            <div className="bg-yellow-100 dark:bg-yellow-900 border border-yellow-300 dark:border-yellow-700 rounded-lg p-3 mb-4">
+              <p className="text-yellow-800 dark:text-yellow-200 text-sm">{complianceDataError}</p>
             </div>
-            <Button onClick={() => router.push('/regintelx')} className='text-[14px] py-3'>Ask</Button>
+          )}
+
+          <div className='flex flex-1 flex-col justify-center items-center'>
+            {complianceDataLoading ? (
+              <div className="text-center py-8">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
+                <p className="text-gray-300">Loading compliance score...</p>
+              </div>
+            ) : (
+              <>
+                <div className="flex items-center justify-center mb-4">
+                  <div className="relative w-32 h-32">
+                    <svg className="w-32 h-32 transform -rotate-90" viewBox="0 0 100 100">
+                      <circle
+                        cx="50"
+                        cy="50"
+                        r="40"
+                        stroke="rgb(243 247 251)"
+                        strokeWidth="8"
+                        fill="none"
+                        className="text-gray-700 dark:text-gray-600"
+                      />
+                      <circle
+                        cx="50"
+                        cy="50"
+                        r="40"
+                        stroke="currentColor"
+                        strokeWidth="8"
+                        fill="none"
+                        strokeDasharray={strokeDasharray}
+                        className={scoreColor}
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <span className={`text-2xl font-bold ${scoreColor}`}>
+                        {complianceScore}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div className="text-center">
+                  <div className="flex items-center justify-center gap-2 mb-2">
+                    <p className="text-[16px] text-white">{riskLevelText}</p>
+                  </div>
+                  <p className="text-[16px] text-gray-300 mb-4">Date of last Scorecard: {lastScorecardDate}</p>
+                  <Button onClick={() => router.push('/scorecard')} className="w-full">
+                    {complianceScore === 0 && highRiskAreas === 0 ? 'Create your first Scorecard' : 'View full Scorecard'}
+                  </Button>
+                </div>
+              </>
+            )}
           </div>
         </div>
-        <div className="flex flex-col bg-secondary dark:bg-gray-800 px-[16px] py-[16px] rounded-[12px] gap-[16px]">
-          <Image src={'/images/dashboard/avatar2.png'} alt={'lamp page'} width={32} height={32} />
-          <div className="flex flex-col gap-[4px]">
-            <h1 className="text-[16px] font-bold text-black dark:text-white">
-              Compliance Readiness Scorecard
-            </h1>
-            <p className="text-[14px] text-white">
-              Get a personalized compliance roadmap based on your company's size, sector, and
-              product focus. Complete the compliance readiness scorecard to unco
-            </p>
+      </div>
+
+      {/* Middle Row - Interactive Modules */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        {/* DigitalReg Monitor Preview */}
+        <div className="bg-secondary dark:bg-gray-800 rounded-[16px] p-6">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2">
+              <h2 className="text-[20px] font-bold text-white">DigitalReg Monitor Preview</h2>
+            </div>
+            {/* <Button
+              size="small"
+              className="text-[12px] py-2 px-3"
+              onClick={() => userId && fetchMiniFeed(userId, activeFilters)}
+              disabled={loadingMiniFeed}
+            >
+              {loadingMiniFeed ? 'Refreshing...' : 'Refresh'}
+            </Button> */}
           </div>
-          <Button onClick={() => router.push('/scorecard/assessment')} className='text-[14px] py-3'>
-            Run Readliness Scorecard
+
+          {/* Filter chips */}
+          <div className="flex flex-wrap gap-2 mb-4">
+            {['U.S.', 'EU', 'AI', 'Crypto', 'DeFi'].map((filter) => (
+              <button
+                key={filter}
+                onClick={() => handleFilterToggle(filter)}
+                className={`px-3 py-1 text-sm rounded-full transition-colors border ${activeFilters.includes(filter)
+                  ? 'bg-blue-500 text-[#FFFFFF]'
+                  : 'hover:bg-gray-500 hover:text-[#FFFFFF] '
+                  }`}
+              >
+                {filter}
+              </button>
+            ))}
+          </div>
+
+          {/* Error message */}
+          {miniFeedError && (
+            <div className="bg-yellow-100 dark:bg-yellow-900 border border-yellow-300 dark:border-yellow-700 rounded-lg p-3 mb-4">
+              <p className="text-yellow-800 dark:text-yellow-200 text-sm">{miniFeedError}</p>
+            </div>
+          )}
+
+          {/* Mini feed */}
+          <div className="space-y-3 mb-4">
+            {loadingMiniFeed ? (
+              <div className="text-center py-4">
+                <p className="text-gray-300">Loading updates...</p>
+              </div>
+            ) : miniFeedUpdates.length === 0 ? (
+              <div className="text-center py-4">
+                <p className="text-gray-300">No updates found for the selected filters.</p>
+              </div>
+            ) : (
+              miniFeedUpdates.map((update, index) => (
+                <div
+                  key={index}
+                  onClick={() => router.push(`/regmonitor/details?id=${update.id}`)}
+                  className={`flex items-center justify-between p-3 border rounded-xl ${update.isNew ? 'border-green-400 bg-green-50 dark:bg-green-900/20' : 'border-gray-200'
+                    }`
+                  }
+                >
+                  <div className="flex-1">
+                    <p className="text-[16px] text-white cursor-pointer" title={update.title}>{formatString(update.title)}</p>
+                    <div className="flex items-center gap-2 mt-1 flex-wrap">
+                      <span className="text-[13px] text-gray-300">{update.region}</span>
+                      <span className="text-[13px] text-gray-300">•</span>
+                      <div className="flex items-center gap-1 flex-wrap">
+                        {update.keywords.map((_it: string, idx: number) => (
+                          <span
+                            key={idx}
+                            className="px-[6px] py-[2px] text-center rounded-full bg-[#28C76F1A] text-[#28C76F] text-[12px] whitespace-nowrap"
+                          >
+                            {_it}
+                          </span>
+                        ))}
+                      </div>
+                      {update.isNew && (
+                        <span className="text-[13px] text-green-400 font-medium">NEW</span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          <Button onClick={() => router.push('/regmonitor')} className="w-full">
+            View full Feed
+          </Button>
+        </div>
+
+        {/* DigitalReg GPT Quick Query */}
+        <div className="bg-secondary dark:bg-gray-800 rounded-[16px] p-6">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2">
+              <h2 className="text-[20px] font-bold text-white">DigitalReg GPT Quick Query</h2>
+            </div>
+          </div>
+
+          {/* Enhanced input form */}
+          <form onSubmit={handleChatbotSubmit} className="mb-6">
+            <div className="relative">
+              <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                <svg className="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </div>
+              <input
+                type="text"
+                placeholder="Ask a regulatory question..."
+                value={chatbotQuery}
+                onChange={(e) => setChatbotQuery(e.target.value)}
+                className="w-full pl-12 pr-4 py-4 text-white placeholder-slate-400 rounded-xl border border-slate-600/50 dark:border-gray-600/50 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none transition-all duration-200 "
+                disabled={loadingChatbot}
+              />
+              <Button
+                type="submit"
+                disabled={loadingChatbot || !chatbotQuery.trim()}
+                className="absolute right-2 top-2 bottom-2 px-6   text-[#FFFFFF] font-medium rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {loadingChatbot ? (
+                  <div className="flex items-center gap-2">
+                    <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
+                    {/* <span>Processing</span> */}
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <span>Ask</span>
+                    {/* <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                    </svg> */}
+                  </div>
+                )}
+              </Button>
+            </div>
+          </form>
+
+          {/* Enhanced error message */}
+          {chatbotError && (
+            <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-4 mb-6 ">
+              <div className="flex items-center gap-3">
+                <div className="w-5 h-5 bg-red-500 rounded-full flex items-center justify-center">
+                  <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                  </svg>
+                </div>
+                <p className="text-red-300 text-sm font-medium">{chatbotError}</p>
+              </div>
+            </div>
+          )}
+
+          {/* Enhanced response area */}
+          {loadingChatbot ? (
+            <div className="rounded-xl p-6 mb-6  border border-slate-600/30 dark:border-gray-600/30">
+              <div className="flex items-center gap-4">
+                <div className="relative">
+                  <div className="w-8 h-8 rounded-full flex items-center justify-center">
+                    <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
+                  </div>
+                  <div className="absolute -inset-1   rounded-full opacity-20 animate-pulse"></div>
+                </div>
+                <div>
+                  <p className="text-white font-medium">Analyzing your question...</p>
+                  <p className="text-slate-400 text-sm">Searching regulatory databases</p>
+                </div>
+              </div>
+            </div>
+          ) : chatbotResponse ? (
+            <div className="rounded-xl p-6 mb-6  border border-slate-600/30 dark:border-gray-600/30">
+              <div className="flex items-start gap-4">
+                <div className="w-8 h-8 bg-gradient-to-r from-green-500 to-emerald-600 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+                  <svg className="w-4 h-4 text-[#FFFFFF]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+                <div className="flex-1">
+                  <p className="text-white text-base leading-relaxed mb-3">{chatbotResponse}</p>
+                  <div className="flex items-center gap-2 text-xs text-slate-400">
+                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span>Source: {chatbotSource}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="rounded-xl p-6 mb-6  border border-slate-600/30 dark:border-gray-600/30">
+              <div className="flex items-start gap-4">
+                <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+                  <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                  </svg>
+                </div>
+                <div className="flex-1">
+                  <p className="text-[16px] leading-relaxed mb-2">
+                    Ask a regulatory question to get an instant AI-powered response from DigitalReg GPT.
+                  </p>
+                  <p className="text-slate-400 text-sm">Powered by advanced regulatory intelligence</p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Enhanced suggested prompts */}
+          <div className="mb-6">
+            <h3 className="text-lg font-semibold text-white mb-4">Quick Start Questions</h3>
+            <div className="grid grid-cols-1 gap-3">
+              {suggestedPrompts && suggestedPrompts.length > 0 ? (
+                suggestedPrompts.map((prompt, index) => (
+                  <button
+                    key={index}
+                    onClick={() => handleSuggestedPrompt(prompt)}
+                    className="flex items-center cursor-pointer gap-3 p-4 rounded-xl border border-slate-600/30 dark:border-gray-600/30 hover:border-blue-500/50"
+                    disabled={loadingChatbot}
+                  >
+                    <div className="w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0">
+                      <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                      </svg>
+                    </div>
+                    <span className="text-[16px]  cursor-pointer font-medium transition-colors duration-200">{prompt}</span>
+                    <svg className="w-4 h-4 text-slate-400 group-hover:text-white ml-auto transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                    </svg>
+                  </button>
+                ))
+              ) : (
+                <div className="text-center py-4">
+                  <p className="text-gray-300">Loading suggested questions...</p>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Enhanced CTA button */}
+          <Button
+            onClick={() => router.push('/regintelx')}
+            className="w-full text-[#FFFFFF] font-semibold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center gap-3"
+          >
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+            <span>View Full Analysis in RegIntelX</span>
+          </Button>
+        </div>
+      </div>
+
+      {/* Bottom Row - Personalization & Continuity */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Your Alerts */}
+        <div className="bg-secondary dark:bg-gray-800 rounded-[16px] p-6">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-[20px] font-bold text-white">Your Alerts</h2>
+            {/* <Button
+              size="small"
+              className="text-[12px] py-2 px-3"
+              onClick={() => userId && fetchUserAlerts(userId)}
+              disabled={loadingAlerts}
+            >
+              {loadingAlerts ? 'Refreshing...' : 'Refresh'}
+            </Button> */}
+          </div>
+
+          {alertsError && (
+            <div className="bg-yellow-100 dark:bg-yellow-900 border border-yellow-300 dark:border-yellow-700 rounded-lg p-3 mb-4">
+              <p className="text-yellow-800 dark:text-yellow-200 text-sm">{alertsError}</p>
+            </div>
+          )}
+
+          <div className="space-y-3 mb-4">
+            {loadingAlerts ? (
+              <div className="text-center py-4">
+                <p className="text-gray-300">Loading alerts...</p>
+              </div>
+            ) : userAlerts.length === 0 ? (
+              <div className="text-center py-4">
+                <p className="text-gray-300">No alerts configured. Set up your preferences to get started.</p>
+              </div>
+            ) : (
+              userAlerts.map((alert, index) => (
+                <div key={index} className={`flex items-center justify-between p-3 border rounded-xl ${alert.isNew ? 'border-green-400 bg-green-50 dark:bg-green-900/20' : 'border-gray-200'
+                  }`}>
+                  <div>
+                    <p className="text-[16px] text-white font-medium">{alert.topic}</p>
+                    <p className="text-[13px] text-gray-300">{alert.frequency} • {alert.nextAlert}</p>
+                    {alert.isNew && (
+                      <span className="text-[13px] text-green-400 font-medium">NEW</span>
+                    )}
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+          <Button onClick={() => router.push('/profile-settings')} className="w-full">
+            Edit Preferences
+          </Button>
+        </div>
+
+        {/* Recent Activity */}
+        <div className="bg-secondary dark:bg-gray-800 rounded-[16px] p-6">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-[20px] font-bold text-white">Recent Activity</h2>
+            {/* <Button
+              size="small"
+              className="text-[12px] py-2 px-3"
+              onClick={() => userId && fetchUserActivity(userId)}
+              disabled={loadingActivity}
+            >
+              {loadingActivity ? 'Refreshing...' : 'Refresh'}
+            </Button> */}
+          </div>
+
+          {activityError && (
+            <div className="bg-yellow-100 dark:bg-yellow-900 border border-yellow-300 dark:border-yellow-700 rounded-lg p-3 mb-4">
+              <p className="text-yellow-800 dark:text-yellow-200 text-sm">{activityError}</p>
+            </div>
+          )}
+
+          <div className="space-y-3 mb-4">
+            {loadingActivity ? (
+              <div className="text-center py-4">
+                <p className="text-gray-300">Loading recent activity...</p>
+              </div>
+            ) : recentActivity.length === 0 ? (
+              <div className="text-center py-4">
+                <p className="text-gray-300">No recent activity found. Start by running a scorecard or asking a question!</p>
+              </div>
+            ) : (
+              recentActivity.map((activity, index) => (
+                <div
+                  key={index}
+                  className="flex items-center justify-between p-3 border border-gray-200 rounded-xl cursor-pointer transition-colors"
+                  onClick={() => {
+                    if (activity.link) {
+                      router.push(activity.link);
+                    }
+                  }}
+                >
+                  <div className="flex-1">
+                    <p className="text-[16px] text-white  cursor-pointer" title={activity.action || activity.title}>{formatString(activity.action || activity.title)}</p>
+                    <p className="text-[13px] text-gray-300  cursor-pointer">{activity.timestamp}</p>
+                  </div>
+                  <span className="text-[13px] text-blue-400 hover:text-blue-300  cursor-pointer">→</span>
+                </div>
+              ))
+            )}
+          </div>
+          <Button onClick={() => router.push('/regintelx')} className="w-full">
+            View all activity
           </Button>
         </div>
       </div>

@@ -4,6 +4,7 @@ import Loader from '../ui/Loader';
 import { SwitchToggle } from '../ui/SwitchToggle';
 import Button from '../ui/Button';
 import toast from 'react-hot-toast';
+import { logSettingsActivity } from '@/lib/activity-logger';
 
 const domainOptions = [
   { value: 'ai', label: 'AI' },
@@ -294,6 +295,9 @@ export default function Preferences() {
             fontFamily: 'Inter, sans-serif',
           },
         });
+        
+        // Log settings activity
+        await logSettingsActivity(userId, 'alert preferences');
       } else {
         toast.error('Failed to save preferences.', {
           position: 'top-right',

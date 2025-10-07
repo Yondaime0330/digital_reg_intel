@@ -37,13 +37,13 @@ export default function FAQSection() {
       id: 'faq-3',
       question: 'Will this help with EU MiCA compliance?',
       answer:
-        'Yes. We track MiCA developments and implementation across EU member states, with business impact analysis and readiness scoring. RegIntelX GPT is trained on EU crypto regulations and can answer specific MiCA questions with cited sources.',
+        'Yes. We track MiCA developments and implementation across EU member states, with business impact analysis and readiness scoring. DigitalReg GPT is trained on EU crypto regulations and can answer specific MiCA questions with cited sources.',
     },
     {
       id: 'faq-4',
       question: 'Is this just ChatGPT with a wrapper?',
       answer:
-        'No. RegIntelX GPT is trained exclusively on verified U.S. & EU digital regulations. Every answer cites official sources and is updated daily — so you get authoritative insights, not generic AI guesses.',
+        'No. DigitalReg GPT is trained exclusively on verified U.S. & EU digital regulations. Every answer cites official sources and is updated daily — so you get authoritative insights, not generic AI guesses.',
     },
     {
       id: 'faq-5',

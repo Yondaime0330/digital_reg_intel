@@ -111,7 +111,6 @@ export default function ComplianceAssessment() {
         companyProfile = await companyResponse.json();
       }
     } catch (error) {
-      console.log('Company profile not found, using defaults');
     }
 
     return {
@@ -291,7 +290,7 @@ export default function ComplianceAssessment() {
               }`}
             >
               <ArrowLeft size={16} />
-              Previous
+              <span className="text-[#FFFFFF]">Previous</span>
             </button>
 
             {step === totalSteps - 1 ? (
@@ -301,13 +300,13 @@ export default function ComplianceAssessment() {
               >
                 {loading ? (
                   <>
-                    <span>Processing...</span>
+                    <span  className="text-[#FFFFFF]">Processing...</span>
                     <Loader />
                   </>
                 ) : (
                   <>
                     <CheckCircle size={18} className="text-[#FFFFFF]" />
-                    <span>Generate Compliance Summary</span>
+                    <span className="text-[#FFFFFF]">Generate Compliance Summary</span>
                   </>
                 )}
               </button>
@@ -325,7 +324,7 @@ export default function ComplianceAssessment() {
                     : 'bg-[#2A5BD7] text-[#FFFFFF] cursor-pointer'
                 }`}
               >
-                Next
+                <span className="text-[#FFFFFF]">Next</span>
                 <ArrowRight size={16} />
               </button>
             )}
