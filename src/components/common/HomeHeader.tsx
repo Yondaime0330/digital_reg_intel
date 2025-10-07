@@ -11,21 +11,23 @@ import { Menu, X, Search } from 'lucide-react';
 
 // Extracted UserAvatarComponent outside to prevent recreation on every render
 interface UserAvatarComponentProps {
-  userProfile: any;
-  profileImage: string;
   isUserMenuOpen: boolean;
   toggleUserMenu: () => void;
   handleLogout: () => void;
   setIsUserMenuOpen: (value: boolean) => void;
+  userName: string;
+  userEmail: string;
+  profileImage: string;
 }
 
 const UserAvatarComponent = memo(({
-  userProfile,
-  profileImage,
   isUserMenuOpen,
   toggleUserMenu,
   handleLogout,
-  setIsUserMenuOpen
+  setIsUserMenuOpen,
+  userName,
+  userEmail,
+  profileImage
 }: UserAvatarComponentProps) => {
   return (
     <div className="relative">
@@ -34,15 +36,9 @@ const UserAvatarComponent = memo(({
         className="flex items-center gap-2 p-1 rounded-full hover:bg-[var(--bg-card)]/50 transition-colors"
         aria-label="User menu"
       >
-        <UserAvatar
-          name={userProfile?.username}
-          email={userProfile?.email}
-          profileImage={profileImage}
-          size="md"
-          className="w-8 h-8 lg:w-9 lg:h-9"
-        />
+        <UserAvatar name={userName} email={userEmail} size="md" profileImage={profileImage} />
         <span className="hidden md:inline text-[var(--text-primary)] text-sm lg:text-base font-medium cursor-pointer">
-          {userProfile?.username || userProfile?.email?.split('@')[0] || 'User'}
+          {userName}
         </span>
       </button>
 
@@ -103,10 +99,15 @@ const HomeHeader = ({
   const router = useRouter();
   const { isAuthenticated, userProfile, logout } = useAuth();
   const [mounted, setMounted] = useState(false);
+
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+
+  const [userName, setUserName] = useState('User');
+  const [userEmail, setUserEmail] = useState('');
+  const [profileImage, setProfileImage] = useState<string>('');
 
   useEffect(() => {
     setMounted(true);
@@ -152,6 +153,40 @@ const HomeHeader = ({
 
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  useEffect(() => {
+    // Get user data from localStorage
+    const userData = localStorage.getItem('user');
+    if (userData) {
+      try {
+        const user = JSON.parse(userData);
+        setUserName(user.username || user.email || 'User');
+        setUserEmail(user.email || '');
+
+        // Fetch user profile with profile image
+        const fetchUserProfile = async () => {
+          try {
+            const token = localStorage.getItem('access_token');
+            const response = await fetch(`/api/user/profile?userId=${user.id}`, {
+              headers: { Authorization: `Bearer ${token}` },
+            });
+
+            if (response.ok) {
+              const profileData = await response.json();
+              setProfileImage(profileData.profile_image || '');
+            }
+          } catch (error) {
+            console.error('Error fetching user profile:', error);
+          }
+        };
+
+        fetchUserProfile();
+      } catch (error) {
+        console.error('Error parsing user data:', error);
+        setUserName('User');
+      }
+    }
   }, []);
 
   return (
@@ -234,12 +269,13 @@ const HomeHeader = ({
                   <NotificationBadge />
                   <div className="user-menu-container">
                     <UserAvatarComponent
-                      userProfile={userProfile}
-                      profileImage={userProfile?.profile_image || ''}
                       isUserMenuOpen={isUserMenuOpen}
                       toggleUserMenu={toggleUserMenu}
                       handleLogout={logout}
                       setIsUserMenuOpen={setIsUserMenuOpen}
+                      userName={userName}
+                      userEmail={userEmail}
+                      profileImage={profileImage}
                     />
                   </div>
                 </>
