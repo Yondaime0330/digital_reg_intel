@@ -354,14 +354,14 @@ export default function Dashboard() {
         <div className="bg-secondary dark:bg-gray-800 rounded-[16px] p-6">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-[20px] font-bold text-white">Today's Critical Updates</h2>
-            <Button
+            {/* <Button
               size="small"
               className="text-[12px] py-2 px-3"
               onClick={() => userId && fetchRecentChanges(userId)}
               disabled={loadingChanges}
             >
               {loadingChanges ? 'Refreshing...' : 'Refresh'}
-            </Button>
+            </Button> */}
           </div>
           <div className="space-y-4">
             {errorMessage && (
@@ -410,14 +410,14 @@ export default function Dashboard() {
         <div className="bg-secondary dark:bg-gray-800 rounded-[16px] p-6 flex flex-col">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-[20px] font-bold text-white">DigitalReg Compliance Score Snapshot</h2>
-            <Button
+            {/* <Button
               size="small"
               className="text-[12px] py-2 px-3"
               onClick={() => userId && fetchComplianceScore(userId)}
               disabled={complianceDataLoading}
             >
               {complianceDataLoading ? 'Refreshing...' : 'Refresh'}
-            </Button>
+            </Button> */}
           </div>
 
           {complianceDataError && (
@@ -488,14 +488,14 @@ export default function Dashboard() {
             <div className="flex items-center gap-2">
               <h2 className="text-[20px] font-bold text-white">DigitalReg Monitor Preview</h2>
             </div>
-            <Button
+            {/* <Button
               size="small"
               className="text-[12px] py-2 px-3"
               onClick={() => userId && fetchMiniFeed(userId, activeFilters)}
               disabled={loadingMiniFeed}
             >
               {loadingMiniFeed ? 'Refreshing...' : 'Refresh'}
-            </Button>
+            </Button> */}
           </div>
 
           {/* Filter chips */}
@@ -612,14 +612,14 @@ export default function Dashboard() {
         <div className="bg-secondary dark:bg-gray-800 rounded-[16px] p-6">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-[20px] font-bold text-white">Your Alerts</h2>
-            <Button
+            {/* <Button
               size="small"
               className="text-[12px] py-2 px-3"
               onClick={() => userId && fetchUserAlerts(userId)}
               disabled={loadingAlerts}
             >
               {loadingAlerts ? 'Refreshing...' : 'Refresh'}
-            </Button>
+            </Button> */}
           </div>
 
           {alertsError && (
@@ -661,14 +661,14 @@ export default function Dashboard() {
         <div className="bg-secondary dark:bg-gray-800 rounded-[16px] p-6">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-[20px] font-bold text-white">Recent Activity</h2>
-            <Button
+            {/* <Button
               size="small"
               className="text-[12px] py-2 px-3"
               onClick={() => userId && fetchUserActivity(userId)}
               disabled={loadingActivity}
             >
               {loadingActivity ? 'Refreshing...' : 'Refresh'}
-            </Button>
+            </Button> */}
           </div>
 
           {activityError && (
