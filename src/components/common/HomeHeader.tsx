@@ -134,12 +134,10 @@ const HomeHeader = ({
 
   const handleSearch = useCallback((e: React.FormEvent) => {
     e.preventDefault();
-    if (searchQuery.trim()) {
-      // You can implement search functionality here
-      console.log('Searching for:', searchQuery);
-      // Example: router.push(`/search?q=${encodeURIComponent(searchQuery)}`);
+    if (searchQuery.trim().length >= 3) {
+      router.push(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
     }
-  }, [searchQuery]);
+  }, [searchQuery, router]);
 
   // Close menus when clicking outside
   useEffect(() => {
@@ -257,9 +255,18 @@ const HomeHeader = ({
                     placeholder="Search..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-64 lg:w-80 px-4 py-2 pl-10 pr-4 text-sm bg-[var(--bg-card)] border border-[var(--border-primary)] rounded-full focus:outline-none focus:ring-2 focus:ring-[var(--primary-background)] focus:border-transparent text-[var(--text-primary)] placeholder-[var(--text-secondary)]"
+                    className={`w-64 lg:w-80 px-4 py-2 pl-10 pr-4 text-sm bg-[var(--bg-card)] border rounded-full focus:outline-none focus:ring-2 focus:ring-[var(--primary-background)] focus:border-transparent text-[var(--text-primary)] placeholder-[var(--text-secondary)] ${
+                      searchQuery.length > 0 && searchQuery.length < 3 
+                        ? 'border-orange-300 focus:ring-orange-500' 
+                        : 'border-[var(--border-primary)]'
+                    }`}
                   />
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-[var(--text-secondary)]" />
+                  {searchQuery.length > 0 && searchQuery.length < 3 && (
+                    <div className="absolute top-full left-0 mt-1 text-xs text-orange-600 whitespace-nowrap">
+                      Enter at least 3 characters
+                    </div>
+                  )}
                 </div>
               </form>
             </div>
@@ -319,9 +326,18 @@ const HomeHeader = ({
                     placeholder="Search..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full px-4 py-2 pl-10 pr-4 text-sm bg-[var(--bg-card)] border border-[var(--border-primary)] rounded-full focus:outline-none focus:ring-2 focus:ring-[var(--primary-background)] focus:border-transparent text-[var(--text-primary)] placeholder-[var(--text-secondary)]"
+                    className={`w-full px-4 py-2 pl-10 pr-4 text-sm bg-[var(--bg-card)] border rounded-full focus:outline-none focus:ring-2 focus:ring-[var(--primary-background)] focus:border-transparent text-[var(--text-primary)] placeholder-[var(--text-secondary)] ${
+                      searchQuery.length > 0 && searchQuery.length < 3 
+                        ? 'border-orange-300 focus:ring-orange-500' 
+                        : 'border-[var(--border-primary)]'
+                    }`}
                   />
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-[var(--text-secondary)]" />
+                  {searchQuery.length > 0 && searchQuery.length < 3 && (
+                    <div className="absolute top-full left-0 mt-1 text-xs text-orange-600 whitespace-nowrap">
+                      Enter at least 3 characters
+                    </div>
+                  )}
                 </div>
               </form>
             </div>

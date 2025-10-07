@@ -487,10 +487,6 @@ export default function Dashboard() {
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <h2 className="text-[20px] font-bold text-white">DigitalReg Monitor Preview</h2>
-              <NotificationBadge
-                count={miniFeedUpdates.filter(update => update.isNew).length}
-                className="ml-2"
-              />
             </div>
             <Button
               size="small"
