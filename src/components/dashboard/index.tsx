@@ -38,6 +38,13 @@ export default function Dashboard() {
   const [loadingActivity, setLoadingActivity] = useState(false);
   const [activityError, setActivityError] = useState<string | null>(null);
 
+  // Chatbot state
+  const [chatbotQuery, setChatbotQuery] = useState('');
+  const [chatbotResponse, setChatbotResponse] = useState('');
+  const [chatbotSource, setChatbotSource] = useState('');
+  const [loadingChatbot, setLoadingChatbot] = useState(false);
+  const [chatbotError, setChatbotError] = useState<string | null>(null);
+
   const fetchComplianceScore = async (userId: string) => {
     try {
       setComplianceDataLoading(true);
@@ -259,6 +266,47 @@ export default function Dashboard() {
     }
   };
 
+  const fetchChatbotResponse = async (query: string) => {
+    if (!query.trim()) return;
+
+    try {
+      setLoadingChatbot(true);
+      setChatbotError(null);
+
+      const response = await fetch('https://api.digitalregintel.com/api/v1/assistant-simple', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          messages: [
+            {
+              role: 'user',
+              content: query
+            }
+          ]
+        })
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        if (data.status === 'success') {
+          setChatbotResponse(data.response);
+          setChatbotSource('DigitalReg API');
+        } else {
+          setChatbotError('Failed to get response from DigitalReg API');
+        }
+      } else {
+        setChatbotError('Failed to connect to DigitalReg API');
+      }
+    } catch (error) {
+      console.error('Error fetching chatbot response:', error);
+      setChatbotError('Network error. Please try again.');
+    } finally {
+      setLoadingChatbot(false);
+    }
+  };
+
   const handleFilterToggle = (filter: string) => {
     const newFilters = activeFilters.includes(filter)
       ? activeFilters.filter(f => f !== filter)
@@ -268,6 +316,18 @@ export default function Dashboard() {
     if (userId) {
       fetchMiniFeed(userId, newFilters);
     }
+  };
+
+  const handleChatbotSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (chatbotQuery.trim()) {
+      fetchChatbotResponse(chatbotQuery);
+    }
+  };
+
+  const handleSuggestedPrompt = (prompt: string) => {
+    setChatbotQuery(prompt);
+    fetchChatbotResponse(prompt);
   };
 
   useEffect(() => {
@@ -542,19 +602,19 @@ export default function Dashboard() {
                 >
                   <div className="flex-1">
                     <p className="text-[16px] text-white cursor-pointer" title={update.title}>{formatString(update.title)}</p>
-                    <div className="flex items-center gap-2 mt-1">
+                    <div className="flex items-center gap-2 mt-1 flex-wrap">
                       <span className="text-[13px] text-gray-300">{update.region}</span>
                       <span className="text-[13px] text-gray-300">•</span>
-                      <span className="text-[13px] text-gray-300">{
-                        update.keywords.map((_it: string, idx: number) => (
+                      <div className="flex items-center gap-1 flex-wrap">
+                        {update.keywords.map((_it: string, idx: number) => (
                           <span
                             key={idx}
-                            className="px-[6px] py-[2px] ml-[2px] text-center rounded-full bg-[#28C76F1A] text-[#28C76F]"
+                            className="px-[6px] py-[2px] text-center rounded-full bg-[#28C76F1A] text-[#28C76F] text-[12px] whitespace-nowrap"
                           >
                             {_it}
                           </span>
-                        ))
-                      }</span>
+                        ))}
+                      </div>
                       {update.isNew && (
                         <span className="text-[13px] text-green-400 font-medium">NEW</span>
                       )}
@@ -572,36 +632,155 @@ export default function Dashboard() {
 
         {/* DigitalReg GPT Quick Query */}
         <div className="bg-secondary dark:bg-gray-800 rounded-[16px] p-6">
-          <h2 className="text-[20px] font-bold text-white mb-4">DigitalReg GPT Quick Query</h2>
-
-          <div className="mb-4">
-            <input
-              type="text"
-              placeholder="Ask a regulatory question…"
-              className="w-full p-3 dark:bg-gray-600 text-white rounded-lg border border-gray-600 focus:border-blue-500 focus:outline-none"
-            />
-          </div>
-
-          {/* Preview answer */}
-          <div className="dark:bg-gray-600 rounded-lg p-4 mb-4">
-            <p className="text-[16px] text-white mb-2">
-              The SEC's new custody rule requires crypto exchanges to implement enhanced security measures for customer assets...
-            </p>
-            <p className="text-[13px] text-gray-300">Source: SEC Release No. 34-98765</p>
-          </div>
-
-
-          {/* Suggested prompts */}
-          <div className="space-y-2">
-            <p className="text-[16px] text-gray-300">Suggested prompts:</p>
-            <div className="space-y-1">
-              <p className="text-[13px] text-gray-400">• Latest SEC crypto changes?</p>
-              <p className="text-[13px] text-gray-400">• Does the AI Act apply to DeFi?</p>
-              <p className="text-[13px] text-gray-400">• EU MiCA compliance requirements?</p>
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2">
+              <h2 className="text-[20px] font-bold text-white">DigitalReg Monitor Preview</h2>
             </div>
           </div>
-          <Button onClick={() => router.push('/regintelx')} className="w-full mb-4">
-            View full analysis in RegIntelX
+
+          {/* Enhanced input form */}
+          <form onSubmit={handleChatbotSubmit} className="mb-6">
+            <div className="relative">
+              <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                <svg className="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </div>
+              <input
+                type="text"
+                placeholder="Ask a regulatory question..."
+                value={chatbotQuery}
+                onChange={(e) => setChatbotQuery(e.target.value)}
+                className="w-full pl-12 pr-4 py-4 text-white placeholder-slate-400 rounded-xl border border-slate-600/50 dark:border-gray-600/50 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none transition-all duration-200 backdrop-blur-sm"
+                disabled={loadingChatbot}
+              />
+              <Button
+                type="submit"
+                disabled={loadingChatbot || !chatbotQuery.trim()}
+                className="absolute right-2 top-2 bottom-2 px-6   text-[#FFFFFF] font-medium rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {loadingChatbot ? (
+                  <div className="flex items-center gap-2">
+                    <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
+                    {/* <span>Processing</span> */}
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <span>Ask</span>
+                    {/* <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                    </svg> */}
+                  </div>
+                )}
+              </Button>
+            </div>
+          </form>
+
+          {/* Enhanced error message */}
+          {chatbotError && (
+            <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-4 mb-6 backdrop-blur-sm">
+              <div className="flex items-center gap-3">
+                <div className="w-5 h-5 bg-red-500 rounded-full flex items-center justify-center">
+                  <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                  </svg>
+                </div>
+                <p className="text-red-300 text-sm font-medium">{chatbotError}</p>
+              </div>
+            </div>
+          )}
+
+          {/* Enhanced response area */}
+          {loadingChatbot ? (
+            <div className="rounded-xl p-6 mb-6 backdrop-blur-sm border border-slate-600/30 dark:border-gray-600/30">
+              <div className="flex items-center gap-4">
+                <div className="relative">
+                  <div className="w-8 h-8 rounded-full flex items-center justify-center">
+                    <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
+                  </div>
+                  <div className="absolute -inset-1   rounded-full opacity-20 animate-pulse"></div>
+                </div>
+                <div>
+                  <p className="text-white font-medium">Analyzing your question...</p>
+                  <p className="text-slate-400 text-sm">Searching regulatory databases</p>
+                </div>
+              </div>
+            </div>
+          ) : chatbotResponse ? (
+            <div className="rounded-xl p-6 mb-6 backdrop-blur-sm border border-slate-600/30 dark:border-gray-600/30">
+              <div className="flex items-start gap-4">
+                <div className="w-8 h-8 bg-gradient-to-r from-green-500 to-emerald-600 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+                  <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+                <div className="flex-1">
+                  <p className="text-white text-base leading-relaxed mb-3">{chatbotResponse}</p>
+                  <div className="flex items-center gap-2 text-xs text-slate-400">
+                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span>Source: {chatbotSource}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="rounded-xl p-6 mb-6 backdrop-blur-sm border border-slate-600/30 dark:border-gray-600/30">
+              <div className="flex items-start gap-4">
+                <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+                  <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                  </svg>
+                </div>
+                <div className="flex-1">
+                  <p className="text-[16px] leading-relaxed mb-2">
+                    Ask a regulatory question to get an instant AI-powered response from DigitalReg GPT.
+                  </p>
+                  <p className="text-slate-400 text-sm">Powered by advanced regulatory intelligence</p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Enhanced suggested prompts */}
+          <div className="mb-6">
+            <h3 className="text-lg font-semibold text-white mb-4">Quick Start Questions</h3>
+            <div className="grid grid-cols-1 gap-3">
+              {[
+                'Latest SEC crypto changes?',
+                'Does the AI Act apply to DeFi?',
+                'EU MiCA compliance requirements?'
+              ].map((prompt, index) => (
+                <button
+                  key={index}
+                  onClick={() => handleSuggestedPrompt(prompt)}
+                  className="group flex items-center gap-3 p-4 rounded-xl border border-slate-600/30 dark:border-gray-600/30 hover:border-blue-500/50 transition-all duration-200 backdrop-blur-sm"
+                  disabled={loadingChatbot}
+                >
+                  <div className="w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0">
+                    <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                    </svg>
+                  </div>
+                  <span className="text-[16px] font-medium transition-colors duration-200">{prompt}</span>
+                  <svg className="w-4 h-4 text-slate-400 group-hover:text-white ml-auto transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Enhanced CTA button */}
+          <Button
+            onClick={() => router.push('/regintelx')}
+            className="w-full text-[#FFFFFF] font-semibold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center gap-3"
+          >
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+            <span>View Full Analysis in RegIntelX</span>
           </Button>
         </div>
       </div>

@@ -133,7 +133,7 @@ export default function SearchPage() {
             <div className="flex items-start justify-between mb-3">
                 <div className="flex items-center gap-2">
                     <FileText className="w-5 h-5 text-blue-600" />
-                    <span className="text-sm font-medium text-gray-600">{result.source}</span>
+                    <span className="text-[16px] font-medium text-gray-600">{result.source}</span>
                     {result.matter && (
                         <span className={`px-2 py-1 rounded-full text-xs font-medium ${getMatterColor(result.matter)}`}>
                             {result.matter}
@@ -152,12 +152,12 @@ export default function SearchPage() {
                 )}
             </div>
 
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 line-clamp-2">
+            <h3 className="text-[20px] font-semibold text-gray-900 mb-2 line-clamp-2">
                 {result.title}
             </h3>
 
             {result.summary && (
-                <p className="text-gray-600 text-sm mb-3 line-clamp-3">
+                <p className="text-gray-600 text-[16px] mb-3 line-clamp-3">
                     {result.summary}
                 </p>
             )}
@@ -175,7 +175,7 @@ export default function SearchPage() {
                 ))}
             </div>
 
-            <div className="flex items-center justify-between text-sm text-gray-500">
+            <div className="flex items-center justify-between text-[16px] text-gray-500">
                 <div className="flex items-center gap-4">
                     {result.date && (
                         <div className="flex items-center gap-1">
@@ -202,7 +202,7 @@ export default function SearchPage() {
             <div className="flex items-start justify-between mb-3">
                 <div className="flex items-center gap-2">
                     <BarChart3 className="w-5 h-5 text-green-600" />
-                    <span className="text-sm font-medium text-gray-600">Scorecard</span>
+                    <span className="text-[16px] font-medium text-gray-600">Scorecard</span>
                     {result.riskLevel && (
                         <span className={`px-2 py-1 rounded-full text-xs font-medium ${getRiskLevelColor(result.riskLevel)}`}>
                             {result.riskLevel}
@@ -211,26 +211,26 @@ export default function SearchPage() {
                 </div>
             </div>
 
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">
+            <h3 className="text-[20px] font-semibold text-gray-900 mb-2">
                 {result.title}
             </h3>
 
             {result.summary && (
-                <p className="text-gray-600 text-sm mb-3 line-clamp-3">
+                <p className="text-gray-600 text-[16px] mb-3 line-clamp-3">
                     {result.summary}
                 </p>
             )}
 
             <div className="grid grid-cols-2 gap-4 mb-3">
                 <div>
-                    <span className="text-sm text-gray-500">Compliance Score</span>
+                    <span className="text-[16px] text-gray-500">Compliance Score</span>
                     <div className="text-2xl font-bold text-green-600">
                         {(result.complianceScore || 0) * 10}%
                     </div>
                 </div>
                 {/* <div>
-                    <span className="text-sm text-gray-500">Urgency Level</span>
-                    <div className="text-lg font-semibold text-gray-900">
+                    <span className="text-[16px] text-gray-500">Urgency Level</span>
+                    <div className="text-[20px] font-semibold text-gray-900">
                         {result.urgencyLevel || 'N/A'}
                     </div>
                 </div> */}
@@ -249,7 +249,7 @@ export default function SearchPage() {
                 ))}
             </div>
 
-            <div className="flex items-center justify-between text-sm text-gray-500">
+            <div className="flex items-center justify-between text-[16px] text-gray-500">
                 <div className="flex items-center gap-1">
                     <Building2 className="w-4 h-4" />
                     <span>{result.company}</span>
@@ -269,7 +269,7 @@ export default function SearchPage() {
             <div className="flex items-start justify-between mb-3">
                 <div className="flex items-center gap-2">
                     <FileText className="w-5 h-5 text-purple-600" />
-                    <span className="text-sm font-medium text-gray-600">Selected Regulation</span>
+                    <span className="text-[16px] font-medium text-gray-600">Selected Regulation</span>
                     {result.matter && (
                         <span className={`px-2 py-1 rounded-full text-xs font-medium ${getMatterColor(result.matter)}`}>
                             {result.matter}
@@ -288,12 +288,12 @@ export default function SearchPage() {
                 )}
             </div>
 
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 line-clamp-2">
+            <h3 className="text-[20px] font-semibold text-gray-900 mb-2 line-clamp-2">
                 {result.title}
             </h3>
 
             {result.summary && (
-                <p className="text-gray-600 text-sm mb-3 line-clamp-3">
+                <p className="text-gray-600 text-[16px] mb-3 line-clamp-3">
                     {result.summary}
                 </p>
             )}
@@ -311,7 +311,7 @@ export default function SearchPage() {
                 ))}
             </div>
 
-            <div className="flex items-center justify-between text-sm text-gray-500">
+            <div className="flex items-center justify-between text-[16px] text-gray-500">
                 <div className="flex items-center gap-4">
                     {result.date && (
                         <div className="flex items-center gap-1">
@@ -352,7 +352,7 @@ export default function SearchPage() {
                             <div className="flex gap-2 mb-6">
                                 <button
                                     onClick={() => setSelectedCategory('all')}
-                                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${selectedCategory === 'all'
+                                    className={`px-4 py-2 rounded-lg text-[14px] font-medium transition-colors ${selectedCategory === 'all'
                                         ? 'bg-blue-600 text-[#FFFFFF]'
                                         : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50'
                                         }`}
@@ -361,7 +361,7 @@ export default function SearchPage() {
                                 </button>
                                 <button
                                     onClick={() => setSelectedCategory('scorecards')}
-                                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${selectedCategory === 'scorecards'
+                                    className={`px-4 py-2 rounded-lg text-[14px] font-medium transition-colors ${selectedCategory === 'scorecards'
                                         ? 'bg-blue-600 text-[#FFFFFF]'
                                         : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50'
                                         }`}
@@ -371,7 +371,7 @@ export default function SearchPage() {
 
                                 <button
                                     onClick={() => setSelectedCategory('regulations')}
-                                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${selectedCategory === 'regulations'
+                                    className={`px-4 py-2 rounded-lg text-[14px] font-medium transition-colors ${selectedCategory === 'regulations'
                                         ? 'bg-blue-600 text-[#FFFFFF]'
                                         : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50'
                                         }`}
@@ -381,7 +381,7 @@ export default function SearchPage() {
 
                                 <button
                                     onClick={() => setSelectedCategory('selections')}
-                                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${selectedCategory === 'selections'
+                                    className={`px-4 py-2 rounded-lg text-[14px] font-medium transition-colors ${selectedCategory === 'selections'
                                         ? 'bg-blue-600 text-[#FFFFFF]'
                                         : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50'
                                         }`}
@@ -396,7 +396,7 @@ export default function SearchPage() {
                                         placeholder="Search regulations, scorecards, and more..."
                                         value={searchQuery}
                                         onChange={(e) => setSearchQuery(e.target.value)}
-                                        className="w-full px-4 py-3 pl-12 pr-4 text-sm bg-[#FFFFFF] border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                        className="w-full px-4 py-3 pl-12 pr-4 text-[16px] bg-[#FFFFFF] border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                     />
                                     <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
                                 </div>
@@ -427,7 +427,7 @@ export default function SearchPage() {
                 {results && results.results.total === 0 && !loading && (
                     <div className="text-center py-12">
                         <Search className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                        <h3 className="text-lg font-medium text-gray-900 mb-2">No results found</h3>
+                        <h3 className="text-[20px] font-medium text-gray-900 mb-2">No results found</h3>
                         <p className="text-gray-600">
                             Try adjusting your search terms or browse our categories above.
                         </p>
@@ -482,7 +482,7 @@ export default function SearchPage() {
                 {!results && !loading && !error && (
                     <div className="text-center py-12">
                         <Search className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                        <h3 className="text-lg font-medium text-gray-900 mb-2">Start your search</h3>
+                        <h3 className="text-[20px] font-medium text-gray-900 mb-2">Start your search</h3>
                         <p className="text-gray-600">
                             Enter at least 3 characters to search through regulations and scorecards.
                         </p>

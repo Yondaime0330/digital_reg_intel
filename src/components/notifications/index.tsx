@@ -36,108 +36,201 @@ export default function Notifications() {
     const [notifications, setNotifications] = useState<NotificationItem[]>([]);
     const [activeFilter, setActiveFilter] = useState<keyof NotificationFilters>('all');
     const [loading, setLoading] = useState(true);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [totalPages, setTotalPages] = useState(1);
+    const [error, setError] = useState<string | null>(null);
+    const [unreadCount, setUnreadCount] = useState(0);
+    const [isConnected, setIsConnected] = useState(false);
 
     useEffect(() => {
         loadNotifications();
-    }, []);
+        setupRealTimeUpdates();
+        
+        // Cleanup on unmount
+        return () => {
+            if (eventSource) {
+                eventSource.close();
+            }
+        };
+    }, [activeFilter, currentPage]);
+
+    let eventSource: EventSource | null = null;
+
+    const setupRealTimeUpdates = () => {
+        const user = localStorage.getItem('user');
+        const userId = user ? JSON.parse(user).id : '';
+        
+        if (eventSource) {
+            eventSource.close();
+        }
+
+        eventSource = new EventSource(`/api/notifications/stream?userId=${userId}`);
+        
+        eventSource.onopen = () => {
+            setIsConnected(true);
+            console.log('Connected to notification stream');
+        };
+
+        eventSource.onmessage = (event) => {
+            try {
+                const data = JSON.parse(event.data);
+                
+                if (data.type === 'notification_update') {
+                    setUnreadCount(data.unreadCount);
+                    
+                    // If there's a new notification and we're on the first page, refresh
+                    if (data.latestNotification && currentPage === 1) {
+                        loadNotifications();
+                    }
+                }
+            } catch (error) {
+                console.error('Error parsing SSE data:', error);
+            }
+        };
+
+        eventSource.onerror = (error) => {
+            console.error('SSE connection error:', error);
+            setIsConnected(false);
+        };
+    };
 
     const loadNotifications = async (): Promise<void> => {
         try {
-            // Simulate API call
-            setTimeout(() => {
-                setNotifications([
-                    {
-                        id: '1',
-                        type: 'regulatory',
-                        title: 'New Regulatory is out ready to get informations about UNIX directory tree hierarchy... and add it on to your Assessment',
-                        description: 'Commission Delegated Regulation (EU) 2025/300 of 10 October 2024 supplementing Regulation (EU) 2023/1114 of the European Parliament and of the Council with regard to regulatory technical standards on information to be exchanged between competent authorities',
-                        timestamp: 'Today at 9:42 AM',
-                        isRead: false,
-                        hasAction: true,
-                        actionText: 'Add to Assessment',
-                        actionCompleted: false,
-                        category: 'all'
-                    },
-                    {
-                        id: '2',
-                        type: 'scorecard',
-                        title: 'Compliance Readiness Scorecards is goin hight reaching to 10+',
-                        description: '',
-                        timestamp: 'Last Wednesday at 9:42 AM',
-                        isRead: false,
-                        category: 'all'
-                    },
-                    {
-                        id: '3',
-                        type: 'assessment',
-                        title: 'New Assessment is coming, suitable to you filters.',
-                        description: 'Commission Delegated Regulation (EU) 2025/300 of 10 October 2024 supplementing Regulation (EU) 2023/1114 of the European Parliament and of the Council with regard to regulatory technical standards on information to be exchanged between competent authorities',
-                        timestamp: 'Last Wednesday at 9:42 AM',
-                        isRead: true,
-                        hasAction: true,
-                        actionText: 'Added to Assessment',
-                        actionCompleted: true,
-                        category: 'all'
-                    },
-                    {
-                        id: '4',
-                        type: 'assessment',
-                        title: 'New Assessment is coming, suitable to you filters.',
-                        description: '',
-                        timestamp: 'Last Wednesday at 9:42 AM',
-                        isRead: true,
-                        attachment: {
-                            name: 'EY_review.pdf',
-                            size: '2mb',
-                            type: 'pdf'
-                        },
-                        category: 'all'
-                    },
-                    {
-                        id: '5',
-                        type: 'assessment',
-                        title: 'New Assessment is coming, suitable to you filters.',
-                        description: 'Compare the regulatory risk in the U.S. vs EU for token issuers.',
-                        timestamp: 'Last Wednesday at 9:42 AM',
-                        isRead: true,
-                        hasAction: true,
-                        actionText: 'Add to Assessment',
-                        actionCompleted: false,
-                        category: 'all'
-                    }
-                ]);
-                setLoading(false);
-            }, 1000);
+            setLoading(true);
+            setError(null);
+
+            // Get user ID from localStorage or session
+            const user = localStorage.getItem('user');
+            const userId = user ? JSON.parse(user).id : '';
+            const params = new URLSearchParams({
+                userId,
+                category: activeFilter,
+                page: currentPage.toString(),
+                limit: '10'
+            });
+
+            const response = await fetch(`/api/notifications?${params}`);
+            
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const data = await response.json();
+            
+            if (data.success) {
+                setNotifications(data.notifications);
+                setTotalPages(data.pagination.totalPages);
+            } else {
+                throw new Error(data.error || 'Failed to load notifications');
+            }
         } catch (error) {
             console.error('Failed to load notifications:', error);
+            setError(error instanceof Error ? error.message : 'Failed to load notifications');
+            // Fallback to empty array on error
+            setNotifications([]);
+        } finally {
             setLoading(false);
         }
     };
 
-    const handleMarkAllAsRead = (): void => {
-        setNotifications(prev =>
-            prev.map(notification => ({ ...notification, isRead: true }))
-        );
+    const handleMarkAllAsRead = async (): Promise<void> => {
+        try {
+            const user = localStorage.getItem('user');
+            const userId = user ? JSON.parse(user).id : '';
+            
+            const response = await fetch('/api/notifications/mark-all-read', {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    userId,
+                    category: activeFilter
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const data = await response.json();
+            
+            if (data.success) {
+                // Update local state
+                setNotifications(prev =>
+                    prev.map(notification => ({ ...notification, isRead: true }))
+                );
+            } else {
+                throw new Error(data.error || 'Failed to mark notifications as read');
+            }
+        } catch (error) {
+            console.error('Failed to mark notifications as read:', error);
+            setError(error instanceof Error ? error.message : 'Failed to mark notifications as read');
+        }
     };
 
     const handleFilterChange = (filter: keyof NotificationFilters): void => {
         setActiveFilter(filter);
+        setCurrentPage(1); // Reset to first page when changing filter
     };
 
-    const handleActionClick = (notificationId: string): void => {
-        setNotifications(prev =>
-            prev.map(notification =>
-                notification.id === notificationId
-                    ? { ...notification, actionCompleted: true, actionText: 'Added to Assessment' }
-                    : notification
-            )
-        );
+    const handleActionClick = async (notificationId: string): Promise<void> => {
+        try {
+            const user = localStorage.getItem('user');
+            const userId = user ? JSON.parse(user).id : '';
+            
+            const response = await fetch(`/api/notifications/${notificationId}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    userId,
+                    actionCompleted: true,
+                    actionText: 'Added to Assessment'
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const data = await response.json();
+            
+            if (data.success) {
+                // Update local state
+                setNotifications(prev =>
+                    prev.map(notification =>
+                        notification.id === notificationId
+                            ? { ...notification, actionCompleted: true, actionText: 'Added to Assessment' }
+                            : notification
+                    )
+                );
+            } else {
+                throw new Error(data.error || 'Failed to update notification');
+            }
+        } catch (error) {
+            console.error('Failed to update notification:', error);
+            setError(error instanceof Error ? error.message : 'Failed to update notification');
+        }
     };
 
-    const filteredNotifications = notifications.filter(notification => {
-        if (activeFilter === 'all') return true;
-        return notification.category === activeFilter;
-    });
+    // Pagination handlers
+    const handleNextPage = () => {
+        if (currentPage < totalPages) {
+            setCurrentPage(prev => prev + 1);
+        }
+    };
+
+    const handlePrevPage = () => {
+        if (currentPage > 1) {
+            setCurrentPage(prev => prev - 1);
+        }
+    };
+
+    const handleRefresh = () => {
+        loadNotifications();
+    };
 
     const renderNotificationContent = (notification: NotificationItem) => {
 
@@ -239,20 +332,44 @@ export default function Notifications() {
         <section className="w-full flex flex-col  px-6 md:px-8 lg:px-4 gap-[16px] max-w-[1080px] mx-auto  py-[70px] lg:py-[3%]">
             {/* Page Title */}
             <div className="flex flex-row flex-wrap justify-between items-center w-full">
-                <h1 className="leading-[0.95] tracking-[-0.02em] text-2xl sm:text-3xl md:text-4xl font-extrabold text-white">
-                    Notifications
-                </h1>
-                <Button
-                    className={`px-4 py-3 cursor-pointer text-[14px] gap-[5px] border-[1px] border-[#E3EAF0] font-normal transition-all hover:bg-white text-black bg-white`}
-                    leftImage={{
-                        src: "/images/scorecard/search_book.svg",
-                        width: 10,
-                        height: 10
-                    }}
-                    size={'small'}
-                >
-                    Mark All as Read
-                </Button>
+                <div className="flex items-center gap-3">
+                    <h1 className="leading-[0.95] tracking-[-0.02em] text-2xl sm:text-3xl md:text-4xl font-extrabold text-white">
+                        Notifications
+                    </h1>
+                    {unreadCount > 0 && (
+                        <span className="bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-full">
+                            {unreadCount}
+                        </span>
+                    )}
+                    <div className={`w-2 h-2 rounded-full ${isConnected ? 'bg-green-500' : 'bg-red-500'}`} 
+                         title={isConnected ? 'Connected' : 'Disconnected'} />
+                </div>
+                <div className="flex gap-2">
+                    <Button
+                        className={`px-4 py-3 cursor-pointer text-[14px] gap-[5px] border-[1px] border-[#E3EAF0] font-normal transition-all hover:bg-white text-black bg-white`}
+                        leftImage={{
+                            src: "/images/scorecard/search_book.svg",
+                            width: 10,
+                            height: 10
+                        }}
+                        size={'small'}
+                        onClick={handleMarkAllAsRead}
+                    >
+                        Mark All as Read
+                    </Button>
+                    <Button
+                        className={`px-4 py-3 cursor-pointer text-[14px] gap-[5px] border-[1px] border-[#E3EAF0] font-normal transition-all hover:bg-white text-black bg-white`}
+                        leftImage={{
+                            src: "/images/img_search.svg",
+                            width: 10,
+                            height: 10
+                        }}
+                        size={'small'}
+                        onClick={handleRefresh}
+                    >
+                        Refresh
+                    </Button>
+                </div>
             </div>
 
             <div className="w-full flex flex-row justify-start items-center">
@@ -309,6 +426,18 @@ export default function Notifications() {
             </div>
 
             <div className="flex flex-col justify-start items-center w-full gap-[8px]">
+                {error && (
+                    <div className="w-full bg-red-50 border border-red-200 rounded-lg p-4 mb-4">
+                        <p className="text-red-600 text-sm">{error}</p>
+                        <Button
+                            className="mt-2 px-3 py-1 text-xs bg-red-100 hover:bg-red-200 text-red-700"
+                            onClick={handleRefresh}
+                        >
+                            Try Again
+                        </Button>
+                    </div>
+                )}
+                
                 {loading ? (
                     <div className="flex flex-col  gap-[8px] w-full bg-secondary">
                         {[...Array(4)].map((_, i) => (
@@ -318,14 +447,16 @@ export default function Notifications() {
                 ) : (
                     <>
                         {
-                            filteredNotifications.length > 0 ? filteredNotifications.map((item) => (
-                                <div className="bg-secondary flex flex-row justify-start items-start w-full bg-white rounded-lg border-b border-solid border-background-main p-[16px]">
+                            notifications.length > 0 ? notifications.map((item) => (
+                                <div key={item.id} className="bg-secondary flex flex-row justify-start items-start w-full bg-white rounded-lg border-b border-solid border-background-main p-[16px]">
                                     <div className="flex justify-start items-start w-full rounded-[12px] p-[12px] gap-[15px]">
                                         <div className='relative'>
-                                            <div className='absolute bg-blue-500 w-[10px] h-[10px] rounded-[10px] -left-[10px] -top-[10px]'></div>
+                                            {!item.isRead && (
+                                                <div className='absolute bg-blue-500 w-[10px] h-[10px] rounded-[10px] -left-[10px] -top-[10px]'></div>
+                                            )}
                                             <Image
                                                 src="/images/notifications/alram.png"
-                                                alt="Unread indicator"
+                                                alt="Notification indicator"
                                                 width={32}
                                                 height={32}
                                             />
@@ -333,8 +464,41 @@ export default function Notifications() {
                                         {renderNotificationContent(item)}
                                     </div>
                                 </div>
-                            )) : "No result "
+                            )) : (
+                                <div className="w-full text-center py-8 text-gray-500">
+                                    No notifications found
+                                </div>
+                            )
                         }
+                        
+                        {/* Pagination Controls */}
+                        {totalPages > 1 && (
+                            <div className="flex justify-center items-center gap-4 mt-6">
+                                <Button
+                                    className={`px-4 py-2 text-sm border border-gray-300 rounded hover:bg-gray-50 ${
+                                        currentPage === 1 ? 'opacity-50 cursor-not-allowed' : ''
+                                    }`}
+                                    onClick={handlePrevPage}
+                                    disabled={currentPage === 1}
+                                >
+                                    Previous
+                                </Button>
+                                
+                                <span className="text-sm text-gray-600">
+                                    Page {currentPage} of {totalPages}
+                                </span>
+                                
+                                <Button
+                                    className={`px-4 py-2 text-sm border border-gray-300 rounded hover:bg-gray-50 ${
+                                        currentPage === totalPages ? 'opacity-50 cursor-not-allowed' : ''
+                                    }`}
+                                    onClick={handleNextPage}
+                                    disabled={currentPage === totalPages}
+                                >
+                                    Next
+                                </Button>
+                            </div>
+                        )}
                     </>
                 )}
             </div>
