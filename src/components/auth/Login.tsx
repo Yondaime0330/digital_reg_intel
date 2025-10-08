@@ -250,7 +250,7 @@ export default function Login() {
                 {[
                   {
                     emoji: '/images/auth/bullet1.png',
-                    title: 'RegIntelX',
+                    title: 'DigitalRegIntel',
                     desc: '24/7 AI advisor for your toughest regulatory questions.',
                   },
                   {

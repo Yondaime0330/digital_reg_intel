@@ -56,7 +56,7 @@ export default function TeamSection() {
         <div className="w-full lg:w-[48%] flex justify-center lg:justify-end items-center">
           <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl p-6 sm:p-8 shadow-lg border border-blue-100">
             <div className="text-center mb-6">
-              <h3 className="text-lg font-semibold text-gray-800 mb-2">Trusted by Leading Agencies</h3>
+              {/* <h3 className="text-lg font-semibold text-gray-800 mb-2">Trusted by Leading Agencies</h3> */}
               <p className="text-[16px] text-gray-600">Real-time monitoring across major regulatory bodies</p>
             </div>
             <div className="grid grid-cols-2 gap-6 sm:gap-8 w-full max-w-[500px]">

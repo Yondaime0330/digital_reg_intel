@@ -4,12 +4,6 @@ import Image from 'next/image';
 import Button from '@/components/ui/Button';
 import { useRouter } from 'next/navigation';
 
-interface StatCard {
-  value: string;
-  label: string;
-  description: string;
-}
-
 interface TeamMember {
   name: string;
   role: string;
@@ -26,23 +20,6 @@ export default function AboutUsSection() {
     setMounted(true);
   }, []);
 
-  const stats: StatCard[] = [
-    {
-      value: '500+',
-      label: 'Regulations Tracked',
-      description: 'Real-time monitoring across 21+ agencies'
-    },
-    {
-      value: '95%',
-      label: 'Accuracy Rate',
-      description: 'AI-powered analysis with human oversight'
-    },
-    {
-      value: '15s',
-      label: 'Average Response',
-      description: 'From complex regulation to clear insights'
-    }
-  ];
 
   const teamMembers: TeamMember[] = [
     {
@@ -76,7 +53,7 @@ export default function AboutUsSection() {
         </svg>
       ),
       title: 'Accuracy First',
-      description: 'Every insight is verified against official sources and cross-checked by our regulatory experts.'
+      description: 'Every insight is grounded in verified data from official U.S. and EU sources and reviewed by regulatory experts.'
     },
     {
       icon: (
@@ -85,7 +62,7 @@ export default function AboutUsSection() {
         </svg>
       ),
       title: 'Speed Matters',
-      description: 'Get ahead of regulatory changes before they impact your business with real-time monitoring.'
+      description: 'Technology moves fast. So should compliance. We monitor and surface rule changes in real time—so your team never falls behind.'
     },
     {
       icon: (
@@ -94,7 +71,17 @@ export default function AboutUsSection() {
         </svg>
       ),
       title: 'Human Expertise',
-      description: 'Our AI is trained by regulatory professionals who understand the nuances of compliance.'
+      description: 'AI built by regulatory professionals who understand the nuance behind every rule, policy, and enforcement trend.'
+    },
+    {
+      icon: (
+        <svg className="w-8 h-8 text-[#FFFFFF]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+        </svg>
+      ),
+      title: 'Clarity Always',
+      description: 'We turn dense, fragmented regulations into clear business intelligence—so you can act, not interpret.'
     }
   ];
 
@@ -111,30 +98,20 @@ export default function AboutUsSection() {
               DigitalRegIntel
             </span>
           </h2>
-          <p className="text-lg sm:text-xl md:text-2xl text-gray-700 font-dm font-medium leading-relaxed mb-8">
-            We're on a mission to make regulatory compliance accessible, affordable, and actionable for every business.
-          </p>
-          <p className="text-base sm:text-lg text-gray-600 font-dm leading-relaxed max-w-3xl mx-auto">
-            Founded by former SEC attorneys and AI researchers, DigitalRegIntel transforms complex regulations into clear business insights. 
-            We believe every company deserves access to the same regulatory intelligence that Fortune 500 companies pay millions for.
-          </p>
-        </div>
-
-        {/* Stats Section */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 mb-16">
-          {stats.map((stat, index) => (
-            <div key={index} className="text-center p-6 sm:p-8 bg-gradient-to-br from-[#295FD8]/5 to-[#3FB1EA]/5 rounded-2xl border border-gray-200">
-              <div className="text-3xl sm:text-4xl md:text-5xl font-clash font-bold text-gray-900 mb-2">
-                {stat.value}
-              </div>
-              <div className="text-lg sm:text-xl font-dm font-semibold text-gray-800 mb-2">
-                {stat.label}
-              </div>
-              <div className="text-sm sm:text-base text-gray-600 font-dm">
-                {stat.description}
-              </div>
-            </div>
-          ))}
+          <div className=" text-left text-justify" >
+            <p className="text-[16px] sm:text-lg text-gray-600 font-dm leading-relaxed max-w-3xl mx-auto mb-6">
+              Technology is moving faster than regulators can adapt. Across AI, Crypto, and DeFi, agencies are racing to respond—but the process is fragmented, opaque, and increasingly high-stakes for digital businesses.
+            </p>
+            <p className="text-[16px] sm:text-lg text-gray-600 font-dm leading-relaxed max-w-3xl mx-auto mb-6">
+              <b>DigitalRegIntel</b> gives companies the visibility to identify regulatory risk early, make informed decisions, and keep growing with confidence.
+            </p>
+            <p className="text-[16px] sm:text-lg text-gray-600 font-dm leading-relaxed max-w-3xl mx-auto">
+              Founded by technology, policy, and operational leaders with experience across global regulation and enterprise software, DigitalRegIntel monitors and analyzes rulemaking across 20+ U.S. and EU agencies—turning complex legal changes into clear, timely business intelligence.
+            </p>
+            <p className="text-[16px] sm:text-lg text-gray-600 font-dm leading-relaxed max-w-3xl mx-auto mt-4">
+              From startups to Fortune 500 enterprises, we help organizations replace slow, manual compliance tracking with real-time regulatory foresight—so they can move faster, stay compliant, and stay competitive.
+            </p>
+          </div>
         </div>
 
         {/* Mission & Vision */}
@@ -149,8 +126,7 @@ export default function AboutUsSection() {
               <h3 className="text-xl sm:text-2xl font-clash font-semibold text-gray-900">Our Mission</h3>
             </div>
             <p className="text-gray-700 font-dm leading-relaxed">
-              To democratize access to regulatory intelligence by combining cutting-edge AI with deep regulatory expertise, 
-              making compliance accessible to businesses of all sizes.
+              To make regulatory intelligence fast, transparent, and actionable—so every business in the digital economy can identify risk early and make informed decisions to stay ahead of an ever-changing market.
             </p>
           </div>
 
@@ -165,8 +141,7 @@ export default function AboutUsSection() {
               <h3 className="text-xl sm:text-2xl font-clash font-semibold text-gray-900">Our Vision</h3>
             </div>
             <p className="text-gray-700 font-dm leading-relaxed">
-              A world where regulatory compliance is proactive, not reactive—where businesses can anticipate and adapt to 
-              regulatory changes before they become costly surprises.
+              A world where regulatory compliance keeps pace with innovation—where companies anticipate and adapt to global rule changes before they become costly problems.
             </p>
           </div>
         </div>
@@ -176,7 +151,7 @@ export default function AboutUsSection() {
           <h3 className="text-2xl sm:text-3xl md:text-4xl font-clash font-semibold text-gray-900 text-center mb-12">
             Our Values
           </h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
             {values.map((value, index) => (
               <div key={index} className="text-center p-6 sm:p-8 bg-white border border-gray-200 rounded-2xl hover:shadow-lg transition-all duration-300">
                 <div className="w-16 h-16 bg-gradient-to-r from-[#295FD8] to-[#3FB1EA] rounded-2xl flex items-center justify-center mx-auto mb-4 text-white">
