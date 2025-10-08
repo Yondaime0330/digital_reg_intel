@@ -10,6 +10,7 @@ interface ROIItem {
   description: string;
   color: string;
   percentage: number;
+  comment: string;
 }
 
 export default function ROISection() {
@@ -50,6 +51,7 @@ export default function ROISection() {
       description: 'per month',
       color: 'from-[#295FD8] to-[#3FB1EA]',
       percentage: 95,
+      comment: "Automated cross-agency rule tracking across U.S. & EU"
     },
     {
       id: 'consultant-fees',
@@ -58,6 +60,7 @@ export default function ROISection() {
       description: 'per engagement',
       color: 'from-[#10B981] to-[#34D399]',
       percentage: 100,
+      comment: "Instant insight without $400/hour retainers"
     },
     {
       id: 'enforcement-penalties',
@@ -66,6 +69,7 @@ export default function ROISection() {
       description: 'potential fines',
       color: 'from-[#F59E0B] to-[#FBBF24]',
       percentage: 100,
+      comment: "Catch high-risk rule changes before they become a costly problem"
     },
     {
       id: 'executive-time',
@@ -74,6 +78,7 @@ export default function ROISection() {
       description: 'every month',
       color: 'from-[#8B5CF6] to-[#A78BFA]',
       percentage: 85,
+      comment: "Stay ahead of regulatory changes with automated insights for leadership teams"
     },
   ];
 
@@ -131,18 +136,18 @@ export default function ROISection() {
 
   return (
     <section className="w-full relative bg-gradient-to-b from-white to-gray-50/50" id="pricing">
-      <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 md:py-24 lg:py-28">
+      <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 md:py-14 lg:py-16">
         <div className="w-full max-w-[1080px] mx-auto">
           <h3 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold font-clash  mb-6 text-center">
             Complete Regulatory Monitoring & Insights Platform — <span className="bg-gradient-to-r from-[#295FD8] to-[#3FB1EA] bg-clip-text text-transparent">
-              $225/Month
+              $395/Month
             </span>
           </h3>
-          <p className="text-center  text-base sm:text-lg md:text-xl text-gray-700 font-dm font-medium mb-8">
-            Less than 2 hours of compliance lawyer time.
+          <p className="text-center  text-base sm:text-lg md:text-xl text-gray-700 font-dm font-medium mb-6">
+            Less than 3 hours of compliance lawyer time.
           </p>
           {/* ROI Breakdown */}
-          <div className="mb-12 sm:mb-16">
+          <div className="mb-8 sm:mb-10">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 md:gap-10">
               {roiItems.map((item, index) => (
                 <div
@@ -166,6 +171,9 @@ export default function ROISection() {
                         {item.description}
                       </span>
                     </div>
+                    <p className="text-base sm:text-lg text-gray-600 font-dm font-medium">
+                      {item.comment}
+                    </p>
                   </div>
 
                   {/* Hover Effect Gradient Border */}
@@ -240,13 +248,13 @@ export default function ROISection() {
           </div> */}
 
           {/* Compact Pricing Options */}
-          <div className=" mx-auto mt-12">
+          <div className=" mx-auto mt-8">
             <div className="grid grid-cols-1 md:grid-cols-2  gap-6 sm:gap-8 md:gap-10">
               {/* Yearly Plan - Recommended */}
               <div className="relative bg-gradient-to-br from-[#295FD8] to-[#3FB1EA] rounded-xl p-8 text-white">
                 <div className="absolute -top-3 -right-3">
                   <div className="bg-[#10B981] text-[#FFFFFF] font-bold px-3 py-1 rounded-full text-[14px]">
-                    SAVE $2,000/YEAR
+                    SAVE 20%(SAVE $840)
                   </div>
                 </div>
 
@@ -257,7 +265,7 @@ export default function ROISection() {
                   </div>
 
                   <div className="flex items-baseline gap-2">
-                    <span className="text-5xl font-clash font-bold text-[#FFFFFF]">$167</span>
+                    <span className="text-5xl font-clash font-bold text-[#FFFFFF]">$325</span>
                     <span className="text-xl text-[#FFFFFF]">/month</span>
                   </div>
 
@@ -278,7 +286,7 @@ export default function ROISection() {
                   </div>
 
                   <div className="flex items-baseline gap-2">
-                    <span className="text-5xl font-clash font-bold text-gray-900">$225</span>
+                    <span className="text-5xl font-clash font-bold text-gray-900">$395</span>
                     <span className="text-xl text-gray-600">/month</span>
                   </div>
 
@@ -293,12 +301,6 @@ export default function ROISection() {
 
             {/* Trust indicators */}
             <div className="flex flex-wrap items-center justify-center gap-6 mt-8 text-sm text-gray-600">
-              <div className="flex items-center gap-2">
-                <svg className="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                </svg>
-                <span>No credit card required</span>
-              </div>
               <div className="flex items-center gap-2">
                 <svg className="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />

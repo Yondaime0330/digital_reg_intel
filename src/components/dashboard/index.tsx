@@ -471,7 +471,7 @@ export default function Dashboard() {
               </div>
             ) : (
               criticalUpdates.map((update, index) => (
-                <div key={index} className="border border-gray-200 rounded-xl p-3" onClick={() => router.push('/regmonitor/details?id=' + update.id)}>
+                <div key={index} className="border border-gray-200 rounded-xl cursor-pointer p-3" onClick={() => router.push('/regmonitor/details?id=' + update.id)}>
                   <div className="flex items-start justify-between mb-2">
                     <h3 className="text-[16px] font-semibold text-white flex-1 cursor-pointer" title={update.title}>{formatString(update.title)}</h3>
                   </div>
@@ -618,7 +618,7 @@ export default function Dashboard() {
                 <div
                   key={index}
                   onClick={() => router.push(`/regmonitor/details?id=${update.id}`)}
-                  className={`flex items-center justify-between p-3 border rounded-xl ${update.isNew ? 'border-green-400 bg-green-50 dark:bg-green-900/20' : 'border-gray-200'
+                  className={`flex items-center justify-between p-3 border rounded-xl cursor-pointer ${update.isNew ? 'border-green-400 bg-green-50 dark:bg-green-900/20' : 'border-gray-200'
                     }`
                   }
                 >

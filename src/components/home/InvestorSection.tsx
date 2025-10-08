@@ -23,10 +23,10 @@ export default function InvestorSection() {
             </div>
 
             <div className="w-full bg-gradient-to-r from-[#295FD8]/5 to-[#3FB1EA]/5 border-y border-gray-200 ">
-                <div className="w-full max-w-[1080px] mx-auto  flex flex-col items-center justify-center lg:px-8 py-12 sm:py-16 md:py-20">
+                <div className="w-full max-w-[1080px] mx-auto  flex flex-col items-center justify-center lg:px-8 py-8 sm:py-10 md:py-12">
                     {/* Section Header */}
-                    <div className="mb-1 sm:mb-2 md:mb-3">
-                        <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-clash font-semibold text-gray-900 mb-4 sm:mb-6 leading-tight text-center">
+                    <div className="mb-1 sm:mb-2">
+                        <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-clash font-semibold text-gray-900 mb-3 sm:mb-4 leading-tight text-center">
                             Essential for Fundraising &<br className="hidden sm:block" /> Due Diligence
                         </h2>
                     </div>

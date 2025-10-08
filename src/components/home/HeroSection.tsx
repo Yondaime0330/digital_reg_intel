@@ -52,6 +52,16 @@ export default function HeroSection() {
     }
   }, []);
 
+  const scrollToAbout = useCallback((): void => {
+    const aboutSection = document.getElementById('about');
+    if (aboutSection) {
+      aboutSection.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
+    }
+  }, []);
+
   const scrollToFAQ = useCallback((): void => {
     const faqSection = document.getElementById('faq');
     if (faqSection) {
@@ -73,6 +83,7 @@ export default function HeroSection() {
           {/* Navigation */}
           <HomeHeader 
             scrollToFeatures={scrollToFeatures}
+            scrollToAbout={scrollToAbout}
             scrollToPricing={scrollToPricing}
             scrollToInvestor={scrollToInvestor}
             scrollToFAQ={scrollToFAQ}
@@ -160,7 +171,7 @@ export default function HeroSection() {
               >
                 START 14-DAY TRIAL
               </Button>
-              <span className="hidden sm:inline text-white text-xs sm:text-sm md:w-[50%]">
+              <span className="hidden sm:inline text-white text-[15px] md:w-[50%]">
                 Get 30-second summaries of regulatory changes that impact your revenue, fundraising, and product launches — with deadlines, risk levels, and next steps.
               </span>
             </div>
@@ -169,11 +180,11 @@ export default function HeroSection() {
       </div>
       {/* Background Computer Image with Responsive Masking */}
       <div className="absolute w-full h-full bottom-0">
-        <img
+        {/* <img
           src="/images/home/play.png"
           alt="Computer"
           className="absolute w-[50%] lg:w-[47%] h-auto right-[10%] bottom-0 z-[99]"
-        />
+        /> */}
         <img
           src="/images/home/computer.png"
           alt="Computer"
