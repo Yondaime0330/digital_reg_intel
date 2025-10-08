@@ -90,6 +90,7 @@ const UserAvatarComponent = memo(({
 
 interface HomeHeaderProps {
   scrollToFeatures?: () => void;
+  scrollToAbout?: () => void;
   scrollToPricing?: () => void;
   scrollToInvestor?: () => void;
   scrollToFAQ?: () => void;
@@ -98,6 +99,7 @@ interface HomeHeaderProps {
 
 const HomeHeader = ({
   scrollToFeatures,
+  scrollToAbout,
   scrollToPricing,
   scrollToInvestor,
   scrollToFAQ,
@@ -247,6 +249,14 @@ const HomeHeader = ({
                 FAQ
               </button>
             )}
+            {scrollToAbout && (
+              <button
+                onClick={scrollToAbout}
+                className="text-[var(--text-primary)] text-sm xl:text-base hover:opacity-80 transition-opacity cursor-pointer"
+              >
+                About
+              </button>
+            )}
           </nav>
 
 
@@ -389,6 +399,17 @@ const HomeHeader = ({
                 className="px-2 py-2 text-sm text-[var(--text-primary)] bg-[var(--bg-main)] rounded-md transition-colors text-left w-full"
               >
                 FAQ
+              </button>
+            )}
+            {scrollToAbout && (
+              <button
+                onClick={() => {
+                  scrollToAbout();
+                  setIsMenuOpen(false);
+                }}
+                className="px-2 py-2 text-sm text-[var(--text-primary)] bg-[var(--bg-main)] rounded-md transition-colors text-left w-full"
+              >
+                About
               </button>
             )}
             <div className="h-px bg-[var(--border-primary)] my-2"></div>

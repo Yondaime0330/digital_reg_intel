@@ -69,11 +69,9 @@ export async function GET(request: NextRequest) {
       if (jurisdictionFilters.length > 0) {
         filterQuery.source = { $in: jurisdictionFilters };
       }
-console.log(categoryFilters, "cate")
       if (categoryFilters.length > 0) {
         filterQuery.$or = categoryFilters;
       }
-      console.log(filterQuery, "filterQuery")
     }
     // Apply user preference filters
     // if (alertPreferences) {

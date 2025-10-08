@@ -2,6 +2,7 @@
 // import Header from '../common/Header';
 import HeroSection from './HeroSection';
 import FeaturesSection from './FeaturesSection';
+import AboutUsSection from './AboutUsSection';
 import TeamSection from './TeamSection';
 import ComparisonSection from './ComparisonSection';
 import PricingSection from './PricingSection';
@@ -23,6 +24,7 @@ export default function HomePage() {
       {/* <ComparisonSection />
       <PricingSection /> */}
       <FAQSection />
+      <AboutUsSection />
       <FooterSection />
     </main>
   )

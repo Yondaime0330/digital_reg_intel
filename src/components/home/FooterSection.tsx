@@ -59,6 +59,16 @@ export default function FooterSection() {
     }
   };
 
+  const scrollToAbout = (): void => {
+    const aboutSection = document.getElementById('about');
+    if (aboutSection) {
+      aboutSection.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
+    }
+  };
+
   return (
     <section className="w-full p-2 sm:p-3 md:p-4 lg:p-5">
       {/* Main Footer Card */}
@@ -66,9 +76,9 @@ export default function FooterSection() {
         {/* Dark mode overlay */}
         <div className="absolute inset-0 bg-black/80 rounded-3xl opacity-0 dark:opacity-100 transition-opacity duration-300"></div>
         {/* Main Content */}
-        <div className="relative z-10 flex flex-col gap-[50px]">
+        <div className="relative z-10 flex flex-col gap-[30px]">
           {/* Top Section - Newsletter Signup */}
-          <div className="mb-2 md:mb-3 lg:mb-5">
+          <div className="mb-1 md:mb-2 lg:mb-3">
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 lg:gap-8">
               {/* Left Content */}
               <div className="flex-1">
@@ -163,11 +173,11 @@ export default function FooterSection() {
           </div>
 
           {/* Bottom Section - Company Info and Links */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
             {/* Left Column - Company Info */}
             <div>
               {/* Logo and Tagline */}
-              <div className="mb-8">
+              <div className="mb-6">
                 <div className="flex items-center mb-4">
                   <img
                     src="/images/sidebar-logo.png"
@@ -183,7 +193,7 @@ export default function FooterSection() {
             </div>
 
             {/* Right Column - Contact and Links */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               {/* Contact Section */}
               <div>
                 <h3 className="text-[18px] font-bold text-white mb-4">Contact</h3>
@@ -238,7 +248,8 @@ export default function FooterSection() {
                     { name: "Features", onclick: scrollToFeatures },
                     { name: "Pricing", onclick: scrollToPricing },
                     { name: "Investor", onclick: scrollToInvestor },
-                    { name: "FAQ", onclick: scrollToFAQ },  
+                    { name: "FAQ", onclick: scrollToFAQ },
+                    { name: "About", onclick: scrollToAbout },
                   ].map((link, index) => (
                     <a
                       key={index}

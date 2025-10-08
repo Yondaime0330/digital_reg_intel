@@ -109,16 +109,16 @@ export default function FeaturesSection() {
   return (
     <section id="features" className="w-full relative">
       <div className="w-full bg-gradient-to-r from-[#295FD8]/5 to-[#3FB1EA]/5 border-y border-gray-200">
-        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 md:py-20">
+        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 md:py-12">
           <div className="text-center max-w-[800px] mx-auto">
             <h3 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-clash font-medium text-gray-900">
-              Everything You Need for{' '}
+              Everything You Need to Stay Ahead of Regulation{' '}
               <span className="bg-gradient-to-r from-[#295FD8] to-[#3FB1EA] bg-clip-text text-transparent">
-                $225/Month
+                $395/Month
               </span>
             </h3>
-            <p className="text-base sm:text-lg md:text-xl text-gray-700 font-dm font-medium mb-6">
-              Complete regulatory monitoring & insights platform
+            <p className="text-base sm:text-lg md:text-xl text-gray-700 font-dm font-medium mb-6 italic">
+              Track AI, Crypto & DeFi rules before they cost you.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 md:gap-8">
               <div className="flex items-center gap-2">
@@ -181,9 +181,9 @@ export default function FeaturesSection() {
         </div>
       </div>
       
-      <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 md:py-20 lg:py-24">
+      <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 md:py-12 lg:py-14">
         {/* Features Header */}
-        <div className="flex flex-col gap-3 sm:gap-4 md:gap-5 lg:gap-6 items-start w-full max-w-[1080px] mx-auto mb-8 sm:mb-10 md:mb-12 lg:mb-14">
+        <div className="flex flex-col gap-3 sm:gap-4 md:gap-5 lg:gap-6 items-start w-full max-w-[1080px] mx-auto mb-6 sm:mb-8 md:mb-10 lg:mb-12">
           <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-clash font-medium leading-tight sm:leading-tight md:leading-tight lg:leading-tight xl:leading-tight text-left">
             <span className="bg-gradient-to-r from-[#295FD8] to-[#3FB1EA] bg-clip-text text-transparent font-[Clash Grotesk]">
               DigitalRegIntel
@@ -235,7 +235,7 @@ export default function FeaturesSection() {
 
         {/* Feature Content */}
         <div
-          className={`flex flex-col lg:flex-row items-start w-full max-w-[1080px] mx-auto gap-8 sm:gap-10 md:gap-12 lg:gap-14 overflow-hidden transition-all duration-500 ${isTransitioning
+          className={`flex flex-col lg:flex-row items-start w-full max-w-[1080px] mx-auto gap-6 sm:gap-8 md:gap-10 lg:gap-12 overflow-hidden transition-all duration-500 ${isTransitioning
             ? 'opacity-0 transform translate-y-4'
             : 'opacity-100 transform translate-y-0'
             }`}
@@ -252,7 +252,7 @@ export default function FeaturesSection() {
           </div>
 
           {/* Right Side - Content */}
-          <div className="w-full lg:w-[45%] flex flex-col gap-8 sm:gap-10 md:gap-12 lg:gap-16 mt-0">
+          <div className="w-full lg:w-[45%] flex flex-col gap-6 sm:gap-8 md:gap-10 lg:gap-12 mt-0">
             <div className="flex flex-col gap-3 sm:gap-4 md:gap-5">
               {/* Subtitle Badge */}
               {/* <span className="inline-block w-fit px-3 py-1 bg-gradient-to-r from-[#295FD8]/10 to-[#3FB1EA]/10 border border-[#295FD8]/30 rounded-full">

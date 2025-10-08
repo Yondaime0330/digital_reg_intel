@@ -97,17 +97,17 @@ export default function FAQSection() {
   const rightColumnFAQs = faqData.slice(5);
 
   return (
-    <section id="faq" className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-[60px] sm:py-[80px] lg:py-[100px]">
-      <div className="flex flex-col gap-[24px] sm:gap-[32px] lg:gap-[38px] items-start w-full max-w-[1080px] mx-auto">
+    <section id="faq" className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-[40px] sm:py-[50px] lg:py-[60px]">
+      <div className="flex flex-col gap-[16px] sm:gap-[20px] lg:gap-[24px] items-start w-full max-w-[1080px] mx-auto">
         {/* Section Title */}
         <h2 className="text-[24px] sm:text-[32px] md:text-[40px] lg:text-[48px] xl:text-[56px] font-clash font-medium leading-[30px] sm:leading-[40px] md:leading-[50px] lg:leading-[60px] xl:leading-[69px] text-left text-white">
           Frequently Asked Questions
         </h2>
 
         {/* FAQ Grid */}
-        <div className="flex flex-col lg:flex-row gap-[12px] sm:gap-[14px] lg:gap-[16px] items-start w-full">
+        <div className="flex flex-col lg:flex-row gap-[8px] sm:gap-[10px] lg:gap-[12px] items-start w-full">
           {/* Left Column */}
-          <div className="flex flex-col gap-[12px] sm:gap-[14px] lg:gap-[16px] w-full lg:w-1/2">
+          <div className="flex flex-col gap-[8px] sm:gap-[10px] lg:gap-[12px] w-full lg:w-1/2">
             {leftColumnFAQs.map((faq) => {
               const isExpanded = expandedItems.has(faq.id);
               return (
@@ -158,7 +158,7 @@ export default function FAQSection() {
           </div>
 
           {/* Right Column */}
-          <div className="flex flex-col gap-[12px] sm:gap-[14px] lg:gap-[16px] w-full lg:w-1/2">
+          <div className="flex flex-col gap-[8px] sm:gap-[10px] lg:gap-[12px] w-full lg:w-1/2">
             {rightColumnFAQs.map((faq) => {
               const isExpanded = expandedItems.has(faq.id);
               return (

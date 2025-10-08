@@ -24,8 +24,6 @@ export async function GET(request: NextRequest) {
       .lean()
       .exec();
     
-    console.log('Retrieved activities:', activities);
-    console.log('First activity metadata:', activities[0]?.metadata);
 
     // Transform activities for frontend
     const transformedActivities = activities.map((activity: any) => ({
@@ -67,7 +65,6 @@ function formatTimestamp(date: Date | string): string {
 }
 
 function getActivityLink(actionType: string, metadata: any): string {
-  console.log(metadata)
   switch (actionType) {
     case 'scorecard':
       return metadata?.scorecard_id ? `/scorecard/details?id=${metadata.scorecard_id}` : '/scorecard';
