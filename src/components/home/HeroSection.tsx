@@ -55,10 +55,13 @@ export default function HeroSection() {
   const scrollToAbout = useCallback((): void => {
     const aboutSection = document.getElementById('about');
     if (aboutSection) {
+      console.log('Scrolling to about section:', aboutSection);
       aboutSection.scrollIntoView({
         behavior: 'smooth',
         block: 'start'
       });
+    } else {
+      console.log('About section not found');
     }
   }, []);
 
