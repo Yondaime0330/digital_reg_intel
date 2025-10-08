@@ -3,10 +3,74 @@ import { useState } from 'react';
 
 export default function FooterSection() {
   const [email, setEmail] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Handle newsletter signup logic here
+    
+    if (!email) {
+      alert('Please enter a valid email address');
+      return;
+    }
+
+    // Validate email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      alert('Please enter a valid email address');
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      // Handle newsletter signup logic here
+      const encodedEmail = encodeURIComponent(email);
+      const url = `https://digitalregintel.substack.com/subscribe?email=${encodedEmail}`;
+      
+      // Method 1: Try window.open first
+      const newWindow = window.open(url, '_blank', 'noopener,noreferrer');
+      
+      // Method 2: If popup is blocked, use direct navigation
+      if (!newWindow || newWindow.closed || typeof newWindow.closed == 'undefined') {
+        // Create a temporary link and programmatically click it
+        const link = document.createElement('a');
+        link.href = url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.style.display = 'none';
+        document.body.appendChild(link);
+        
+        // Trigger the click
+        link.click();
+        
+        // Clean up
+        setTimeout(() => {
+          if (document.body.contains(link)) {
+            document.body.removeChild(link);
+          }
+        }, 100);
+      }
+      
+      // Method 3: Fallback - direct window location change
+      setTimeout(() => {
+        if (!newWindow || newWindow.closed || typeof newWindow.closed == 'undefined') {
+          // Last resort: open in current window
+          window.location.href = url;
+        }
+      }, 500);
+      
+      // Show success message with better UX
+      alert(`✅ Redirecting to subscription page for ${email}...`);
+      
+      // Clear the form
+      setEmail('');
+      
+    } catch (error) {
+      console.error('Error with newsletter signup:', error);
+      alert('❌ There was an error. Please try again or visit https://digitalregintel.substack.com directly.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const scrollToFeatures = (): void => {
@@ -163,9 +227,24 @@ export default function FooterSection() {
                   />
                   <button
                     type="submit"
-                    className="flex-[1] px-4 py-3 bg-blue-600 hover:bg-blue-700 text-[var(--button-primary-text)] font-semibold rounded-[50px] transition-all duration-200 whitespace-nowrap text-sm shadow-sm hover:shadow-md"
+                    disabled={isSubmitting}
+                    className={`flex-[1] px-4 py-3 font-semibold rounded-[50px] transition-all duration-200 whitespace-nowrap text-sm shadow-sm hover:shadow-md ${
+                      isSubmitting 
+                        ? 'bg-gray-400 cursor-not-allowed text-gray-200' 
+                        : 'bg-blue-600 hover:bg-blue-700 text-[#FFFFFF]'
+                    }`}
                   >
-                    GET THE BRIEF
+                    {isSubmitting ? (
+                      <span className="flex items-center justify-center gap-2">
+                        <svg className="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
+                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        Redirecting...
+                      </span>
+                    ) : (
+                      'GET THE BRIEF'
+                    )}
                   </button>
                 </form>
               </div>
