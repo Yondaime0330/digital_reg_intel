@@ -1,6 +1,8 @@
 import React from 'react';
-import '../styles/index.css';
 import { AuthProvider } from '../lib/context/User.context';
+import Script from "next/script"; 
+
+import '../styles/index.css';
 
 export const viewport = {
   width: 'device-width',
@@ -37,6 +39,27 @@ export default function RootLayout({
   const themeInitScript = `(() => {try {const root = document.documentElement;root.classList.remove('dark');localStorage.setItem('theme', 'light');} catch (_) {}})();`;
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        <Script
+          id="swan-tracking"
+          strategy="afterInteractive"
+          dangerouslySetInnerHTML={{
+            __html: `(function () {
+              var w = window;
+              var swan = (w.swan = w.swan || []);
+              if (swan.isLoaded) return;
+              swan.isLoaded = true;
+              swan.pk = 'cme8y6ne20005l7056qlayl5l';
+              var script = document.createElement('script');
+              script.type = 'text/javascript';
+              script.async = true;
+              script.src = 'https://script.getswan.com?pk=cme8y6ne20005l7056qlayl5l';
+              var head = document.getElementsByTagName('head')[0];
+              head.appendChild(script);
+            })();`,
+          }}
+          />
+      </head>
       <body>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <AuthProvider>{children}</AuthProvider>
