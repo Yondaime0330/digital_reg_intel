@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { connectToDatabase } from '@/lib/mongodb';
+import { connectToMongoDB } from '@/lib/mongodb';
 import { AlertPreference } from '@/models/AlertPreference';
 
 export async function GET(request: NextRequest) {
@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'User ID is required' }, { status: 400 });
     }
 
-    await connectToDatabase();
+    await connectToMongoDB();
 
     const preferences = await AlertPreference.findOne({ user_id: userId });
     
@@ -54,7 +54,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'User ID is required' }, { status: 400 });
     }
 
-    await connectToDatabase();
+    await connectToMongoDB();
 
     // Update or create alert preferences
     const updatedPreferences = await AlertPreference.findOneAndUpdate(
@@ -94,7 +94,7 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ error: 'User ID is required' }, { status: 400 });
     }
 
-    await connectToDatabase();
+    await connectToMongoDB();
 
     await AlertPreference.deleteOne({ user_id: userId });
 

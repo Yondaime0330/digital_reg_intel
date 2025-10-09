@@ -13,3 +13,5 @@ export { RegulationRead, type IRegulationRead } from './RegulationRead';
 export { CompanyProfile, type ICompanyProfile } from './CompanyProfile';
 export { Notification, type INotification } from './Notification';
 export { UserActivity, type IUserActivity } from './UserActivity';
+export { ComplianceReport, type IComplianceReport } from './ComplianceReport';
+export { ScorecardItem, type IScorecardItem } from './ScorecardItem';
