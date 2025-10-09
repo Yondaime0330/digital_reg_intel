@@ -64,7 +64,7 @@ export default function PricingSection() {
 
   const perks = [
     'Instant DigitalReg Scorecard (worth $10K+)',
-    'Regulatory Intelligence GPT (RegIntelX)',
+    'Regulatory Intelligence GPT (DigitalRegIntel)',
     'Monday Regulatory Intelligence Email',
     'Daily RegMonitor Feed',
     '2000+ AI/Crypto/DeFi Regulations Database',

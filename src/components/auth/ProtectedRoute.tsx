@@ -19,6 +19,9 @@ export default function ProtectedRoute({
   const pathname = usePathname();
   const [isChecking, setIsChecking] = useState(true);
 
+  // Define public routes that don't require authentication
+  const publicRoutes = ['/contact'];
+  
   // Define allowed routes for unpaid users (when trial has expired)
   const allowedRoutesForUnpaidUsers = ['/profile-settings', '/dashboard', "/contact"];
 
@@ -33,6 +36,16 @@ export default function ProtectedRoute({
 
   useEffect(() => {
     const verifyAuth = async () => {
+      // Check if current route is public (no authentication required)
+      const isPublicRoute = publicRoutes.some(route =>
+        pathname === route || pathname.startsWith(route + '/')
+      );
+      
+      if (isPublicRoute) {
+        setIsChecking(false);
+        return;
+      }
+
       // Skip if still loading initial auth state
       if (loading) {
         return;
@@ -80,6 +93,11 @@ export default function ProtectedRoute({
     verifyAuth();
   }, [loading, isAuthenticated, checkAuth, router, redirectTo, userProfile, pathname]);
 
+  // Check if current route is public (no authentication required)
+  const isPublicRoute = publicRoutes.some(route =>
+    pathname === route || pathname.startsWith(route + '/')
+  );
+
   // Show loading while checking authentication
   if (loading || isChecking) {
     return (
@@ -87,6 +105,11 @@ export default function ProtectedRoute({
         <Loader />
       </div>
     );
+  }
+
+  // Allow access to public routes without authentication
+  if (isPublicRoute) {
+    return <>{children}</>;
   }
 
   // Show loading while redirecting

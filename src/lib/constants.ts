@@ -19,7 +19,7 @@ export const PRICING = {
 
 export const NAV_ITEMS = [
   { href: "#features", label: "Features", isHashLink: true },
-  { href: "#howitworks", label: "Why RegintelX?", isHashLink: true },
+  { href: "#howitworks", label: "Why DigitalRegIntel?", isHashLink: true },
   // { href: "#whoitsfor", label: "Who It's For", isHashLink: true },
   { href: "#pricing", label: "Pricing", isHashLink: true },
 ];

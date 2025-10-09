@@ -298,7 +298,7 @@ export default function Report({ data, companyName }: ReportProps) {
               {/* Heading */}
               <div className="text-center sm:text-left">
                 <h2 className="text-[20px] sm:text-[22px] font-semibold text-[#333333]">
-                  RegIntelX Compliance Readiness Scorecard
+                DigitalRegIntel Compliance Readiness Scorecard
                 </h2>
               </div>
             </div>
