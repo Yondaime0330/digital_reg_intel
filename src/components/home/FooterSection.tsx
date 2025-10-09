@@ -7,7 +7,7 @@ export default function FooterSection() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!email) {
       alert('Please enter a valid email address');
       return;
@@ -26,10 +26,10 @@ export default function FooterSection() {
       // Handle newsletter signup logic here
       const encodedEmail = encodeURIComponent(email);
       const url = `https://digitalregintel.substack.com/subscribe?email=${encodedEmail}`;
-      
+
       // Method 1: Try window.open first
       const newWindow = window.open(url, '_blank', 'noopener,noreferrer');
-      
+
       // Method 2: If popup is blocked, use direct navigation
       if (!newWindow || newWindow.closed || typeof newWindow.closed == 'undefined') {
         // Create a temporary link and programmatically click it
@@ -39,10 +39,10 @@ export default function FooterSection() {
         link.rel = 'noopener noreferrer';
         link.style.display = 'none';
         document.body.appendChild(link);
-        
+
         // Trigger the click
         link.click();
-        
+
         // Clean up
         setTimeout(() => {
           if (document.body.contains(link)) {
@@ -50,7 +50,7 @@ export default function FooterSection() {
           }
         }, 100);
       }
-      
+
       // Method 3: Fallback - direct window location change
       setTimeout(() => {
         if (!newWindow || newWindow.closed || typeof newWindow.closed == 'undefined') {
@@ -58,13 +58,13 @@ export default function FooterSection() {
           window.location.href = url;
         }
       }, 500);
-      
+
       // Show success message with better UX
       alert(`✅ Redirecting to subscription page for ${email}...`);
-      
+
       // Clear the form
       setEmail('');
-      
+
     } catch (error) {
       console.error('Error with newsletter signup:', error);
       alert('❌ There was an error. Please try again or visit https://digitalregintel.substack.com directly.');
@@ -150,8 +150,7 @@ export default function FooterSection() {
                   Get The DigitalRegIntel Brief
                 </h2>
                 <p className="text-white text-sm md:text-base lg:text-lg leading-relaxed mb-2 max-w-xl">
-                  Weekly regulatory intelligence for AI, Crypto, Blockchain & DeFi executives and
-                  investors.
+                  Weekly regulatory intelligence for AI, Crypto, Blockchain & DeFi executives and investors — in one fast, actionable read.
                 </p>
                 <div className="space-y-3 max-w-xl">
                   <div className="flex items-start gap-3">
@@ -169,7 +168,7 @@ export default function FooterSection() {
                       />
                     </svg>
                     <p className="text-white text-[16px] leading-relaxed">
-                      6-minute read, delivered every Monday
+                      6-minute read, delivered every Tuesday
                     </p>
                   </div>
                   <div className="flex items-start gap-3">
@@ -228,11 +227,10 @@ export default function FooterSection() {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className={`flex-[1] px-4 py-3 font-semibold rounded-[50px] transition-all duration-200 whitespace-nowrap text-sm shadow-sm hover:shadow-md ${
-                      isSubmitting 
-                        ? 'bg-gray-400 cursor-not-allowed text-gray-200' 
-                        : 'bg-blue-600 hover:bg-blue-700 text-[#FFFFFF]'
-                    }`}
+                    className={`flex-[1] px-4 py-3 font-semibold rounded-[50px] transition-all duration-200 whitespace-nowrap text-sm shadow-sm hover:shadow-md ${isSubmitting
+                      ? 'bg-gray-400 cursor-not-allowed text-gray-200'
+                      : 'bg-blue-600 hover:bg-blue-700 text-[#FFFFFF]'
+                      }`}
                   >
                     {isSubmitting ? (
                       <span className="flex items-center justify-center gap-2">
@@ -265,8 +263,7 @@ export default function FooterSection() {
                   />
                 </div>
                 <p className="text-white text-[14px] leading-relaxed max-w-md">
-                  The regulatory intelligence platform that helps digital executives see what's
-                  coming before competitors do.
+                  The regulatory intelligence platform helping digital companies anticipate and navigate global rule changes — before they become costly problems.
                 </p>
               </div>
             </div>
@@ -346,7 +343,7 @@ export default function FooterSection() {
           {/* Footer Bottom */}
           <div className="pt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div className="text-gray-500 text-[14px] text-center sm:text-left">
-              © 2025 DigitalRegIntel. All rights reserved.
+              © {new Date().getFullYear()} DigitalRegIntel. All rights reserved.
             </div>
 
             {/* Social Media Icons */}

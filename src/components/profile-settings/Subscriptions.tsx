@@ -345,7 +345,7 @@ export default function Subscription() {
                           desc: 'Track gaps and readiness across jurisdictions',
                         },
                         {
-                          title: 'Unlimited AI queries via RegIntelX Assistant',
+                          title: 'Unlimited AI queries via DigitalRegIntel Assistant',
                           desc: 'Ask anything — get instant, executive-ready answers',
                         },
                         {

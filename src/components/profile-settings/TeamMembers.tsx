@@ -342,7 +342,7 @@ export default function TeamMembers() {
                 <p>
                   Inviting this user will add a paid seat at{' '}
                   <span className="font-bold">$195/month</span>. They'll have access to your
-                  company's alerts, reports, and RegIntelX queries.
+                  company's alerts, reports, and DigitalRegIntel queries.
                 </p>
               </div>
             </div>
