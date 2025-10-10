@@ -462,9 +462,9 @@ export default function UserManagement() {
                     <td className="px-4 py-4 whitespace-nowrap text-[16px]">
                       {formatDate(user.created_at)}
                     </td>
-                    {/* <td className="px-4 py-4 whitespace-nowrap">
+                    <td className="px-4 py-4 whitespace-nowrap">
                       <div className="flex space-x-2">
-                        {user.is_suspended ? (
+                        {/* {user.is_suspended ? (
                           <Button
                             onClick={() => handleUnsuspend(user.id)}
                             className="bg-green-600 text-[#FFFFFF] hover:bg-green-700 text-[14px] px-3 py-2"
@@ -479,7 +479,7 @@ export default function UserManagement() {
                           >
                             Suspend
                           </Button>
-                        )}
+                        )} */}
                         <Button
                           onClick={() => handleResetPassword(user)}
                           className="bg-blue-600 text-[#FFFFFF] hover:bg-blue-700 text-[14px] px-3 py-2"
@@ -487,7 +487,7 @@ export default function UserManagement() {
                           Reset Password
                         </Button>
                       </div>
-                    </td> */}
+                    </td>
                   </tr>
                 ))
               ) : (
