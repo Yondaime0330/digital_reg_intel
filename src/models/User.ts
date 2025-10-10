@@ -11,6 +11,9 @@ export interface IUser extends Document {
   stripe_subscription_id?: string;
   stripe_payment_method?: string;
   profile_image?: string; // GridFS file ID for profile image
+  is_suspended: boolean;
+  suspended_at?: Date;
+  suspended_reason?: string;
   created_at: Date;
   updated_at?: Date;
 }
@@ -27,6 +30,9 @@ const UserSchema = new Schema<IUser>(
     stripe_subscription_id: String,
     stripe_payment_method: String,
     profile_image: String, // GridFS file ID
+    is_suspended: { type: Boolean, default: false },
+    suspended_at: Date,
+    suspended_reason: String,
     created_at: { type: Date, default: Date.now },
     updated_at: Date,
   },
