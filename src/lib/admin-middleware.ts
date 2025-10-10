@@ -21,7 +21,10 @@ export async function withAdminAuth(
     const payload = verifyToken(token);
 
     if (!payload) {
-      return NextResponse.json({ error: 'Invalid or expired token' }, { status: 401 });
+      return NextResponse.json({ 
+        error: 'Invalid or expired token',
+        code: 'TOKEN_INVALID_OR_EXPIRED'
+      }, { status: 401 });
     }
 
     // Get user profile from MongoDB
@@ -57,11 +60,11 @@ export async function withAdminAuth(
       twofa_enabled: profile.twofa_enabled,
       is_suspended: profile.is_suspended,
       created_at: profile.created_at,
-      role: userMetadata.user_role,
-      job_title: userMetadata.job_title,
-      phone_number: userMetadata.phone_number,
-      focus_domains: userMetadata.focus_domains,
-      jurisdictions: userMetadata.jurisdictions
+      role: userMetadata?.user_role || '',
+      job_title: userMetadata?.job_title || '',
+      phone_number: userMetadata?.phone_number || '',
+      focus_domains: userMetadata?.focus_domains || [],
+      jurisdictions: userMetadata?.jurisdictions || null
     };
 
     return handler(request, userObject);

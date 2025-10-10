@@ -20,7 +20,10 @@ export async function withAuth(
     const payload = verifyToken(token);
 
     if (!payload) {
-      return NextResponse.json({ error: 'Invalid or expired token' }, { status: 401 });
+      return NextResponse.json({ 
+        error: 'Invalid or expired token',
+        code: 'TOKEN_INVALID_OR_EXPIRED'
+      }, { status: 401 });
     }
 
     // Get user profile from MongoDB

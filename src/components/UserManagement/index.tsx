@@ -287,7 +287,7 @@ export default function UserManagement() {
 
   if (error) {
     return (
-      <section className="w-full flex flex-col px-6 md:px-8 lg:px-4 gap-[16px] max-w-[1440px] mx-auto py-[70px] lg:py-[3%]">
+      <section className="w-full flex flex-col px-6 md:px-8 lg:px-4 gap-[16px] max-w-[1080px] mx-auto py-[70px] lg:py-[3%]">
         <div className="text-center text-red-600">
           Error loading users: {error.message}
         </div>
@@ -299,7 +299,7 @@ export default function UserManagement() {
   const pagination: Pagination = usersData?.pagination;
 
   return (
-    <section className="w-full flex flex-col px-6 md:px-8 lg:px-4 gap-[16px] max-w-[1440px] mx-auto py-[70px] lg:py-[3%]">
+    <section className="w-full flex flex-col px-6 md:px-8 lg:px-4 gap-[16px] max-w-[1080px] mx-auto py-[70px] lg:py-[3%]">
       {/* Page Title */}
       <div className="flex flex-col gap-1 md:gap-2">
         <h1 className="leading-[0.95] tracking-[-0.02em] text-2xl sm:text-3xl md:text-4xl font-extrabold">
@@ -399,9 +399,9 @@ export default function UserManagement() {
                 <th className="px-4 py-3 text-left text-[14px] font-medium uppercase tracking-wider">
                   Joined
                 </th>
-                <th className="px-4 py-3 text-left text-[14px] font-medium uppercase tracking-wider">
+                {/* <th className="px-4 py-3 text-left text-[14px] font-medium uppercase tracking-wider">
                   Actions
-                </th>
+                </th> */}
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200">
@@ -480,12 +480,12 @@ export default function UserManagement() {
                             Suspend
                           </Button>
                         )} */}
-                        <Button
+                        {/* <Button
                           onClick={() => handleResetPassword(user)}
                           className="bg-blue-600 text-[#FFFFFF] hover:bg-blue-700 text-[14px] px-3 py-2"
                         >
                           Reset Password
-                        </Button>
+                        </Button> */}
                       </div>
                     </td>
                   </tr>
@@ -569,12 +569,12 @@ export default function UserManagement() {
                         Suspend
                       </Button>
                     )} */}
-                    <Button
+                    {/* <Button
                       onClick={() => handleResetPassword(user)}
                       className="flex-1 bg-blue-600 text-[#FFFFFF] hover:bg-blue-700 text-[14px] py-2"
                     >
                       Reset Password
-                    </Button>
+                    </Button> */}
                   </div>
                 </div>
               ))}

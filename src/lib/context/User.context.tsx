@@ -159,14 +159,30 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         return;
       }
 
-      // TODO: Implement refresh token endpoint
-      // For now, just check if token is still valid
-      const storedUser = localStorage.getItem('user');
-      if (storedUser) {
-        const parsedUser = JSON.parse(storedUser);
-        setUser(parsedUser);
-        setUserProfile(parsedUser);
+      // Call refresh token endpoint
+      const response = await fetch('/api/auth/refresh', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refresh_token: refreshToken }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        console.error('Token refresh failed:', data.message);
+        await clearAuthState();
+        return;
       }
+
+      // Update stored tokens and user data
+      localStorage.setItem('access_token', data.session.access_token);
+      localStorage.setItem('refresh_token', data.session.refresh_token);
+      localStorage.setItem('user', JSON.stringify(data.user));
+
+      // Update state
+      setUser(data.user);
+      setUserProfile(data.user);
+      setSession(data.session);
     } catch (error) {
       console.error('Error refreshing session:', error);
       await clearAuthState();
