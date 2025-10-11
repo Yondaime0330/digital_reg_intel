@@ -13,6 +13,10 @@ function generateOtp(): string {
   return Math.floor(100000 + Math.random() * 900000).toString();
 }
 
+// Get OTP configuration from environment variables
+const OTP_EXPIRATION_MINUTES = parseInt(process.env.OTP_EXPIRATION_MINUTES || '5');
+const OTP_RESEND_COOLDOWN_SECONDS = parseInt(process.env.OTP_RESEND_COOLDOWN_SECONDS || '60');
+
 export async function POST(request: NextRequest) {
   try {
     await connectToMongoDB();
@@ -35,7 +39,7 @@ export async function POST(request: NextRequest) {
     const existingOtp = await OTPCode.findOne({ email: normalizedEmail }).lean().exec();
 
     const now = new Date();
-    const resendCooldown = 60 * 1000; // 1 minute
+    const resendCooldown = OTP_RESEND_COOLDOWN_SECONDS * 1000; // Convert seconds to milliseconds
 
     if (existingOtp && new Date(existingOtp.expires_at) > now) {
       // Check if we're within the cooldown period
@@ -50,7 +54,7 @@ export async function POST(request: NextRequest) {
 
     // Step 3: Generate and upsert OTP
     const generatedOtp = generateOtp();
-    const expirationTime = new Date(Date.now() + 5 * 60 * 1000); // 5 minutes
+    const expirationTime = new Date(Date.now() + OTP_EXPIRATION_MINUTES * 60 * 1000); // Convert minutes to milliseconds
 
     // Delete old OTPs for this email
     await OTPCode.deleteMany({ email: normalizedEmail });
@@ -80,7 +84,7 @@ export async function POST(request: NextRequest) {
                   </span>
                 </div>
                 <p style="color: #64748b; font-size: 14px;">
-                  This code is valid for the next 5 minutes. Please do not share it with anyone.
+                  This code is valid for the next ${OTP_EXPIRATION_MINUTES} minute${OTP_EXPIRATION_MINUTES === 1 ? '' : 's'}. Please do not share it with anyone.
                 </p>
                 <p style="color: #64748b; font-size: 14px;">
                   If you did not request this code, please ignore this email or contact us at
