@@ -10,18 +10,41 @@ export async function GET(request: NextRequest) {
     // Connect to MongoDB
     await connectToMongoDB();
 
-    // Get userId from query params
+    // Get query parameters
     const searchParams = request.nextUrl.searchParams;
     const userId = searchParams.get('userId');
+    const page = parseInt(searchParams.get('page') || '1');
+    const limit = parseInt(searchParams.get('limit') || '10');
+    const search = searchParams.get('search') || '';
 
     if (!userId) {
       return NextResponse.json({ error: 'User ID is required' }, { status: 400 });
     }
 
-    // Fetch scorecards for the user
-    const scorecards = await Scorecard.find({ user: userId })
+    // Calculate pagination
+    const skip = (page - 1) * limit;
+
+    // Build search query
+    let searchQuery: any = { user: userId };
+    if (search) {
+      searchQuery = {
+        ...searchQuery,
+        $or: [
+          { 'input.company': { $regex: search, $options: 'i' } },
+          { 'result.risk_level': { $regex: search, $options: 'i' } }
+        ]
+      };
+    }
+
+    // Get total count for pagination
+    const totalCount = await Scorecard.countDocuments(searchQuery);
+
+    // Fetch scorecards for the user with pagination
+    const scorecards = await Scorecard.find(searchQuery)
       .select('_id input.company result.risk_level created_at')
       .sort({ created_at: -1 })
+      .skip(skip)
+      .limit(limit)
       .lean()
       .exec();
 
@@ -33,8 +56,18 @@ export async function GET(request: NextRequest) {
       timestamp: scorecard.created_at || new Date().toISOString(),
     }));
 
+    // Calculate pagination info
+    const totalPages = Math.ceil(totalCount / limit);
+
     return NextResponse.json({
-      scorecards: transformedScorecards,
+      data: transformedScorecards,
+      pagination: {
+        currentPage: page,
+        totalPages,
+        totalCount,
+        hasNextPage: page < totalPages,
+        hasPrevPage: page > 1
+      },
       status: 'success',
     });
   } catch (error) {

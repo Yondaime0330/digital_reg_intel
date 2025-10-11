@@ -54,6 +54,7 @@ type SelectedFilters = {
 
 export default function Scorecard() {
   const [search, setSearch] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
   const [reports, setReports] = useState<any[]>([]);
   const [username, setUsername] = useState('');
@@ -63,7 +64,6 @@ export default function Scorecard() {
   const [activeTab, setActiveTab] = useState<'scorecard' | 'report'>('scorecard');
   const [reportData, setReportData] = useState<ReportItem[]>([]);
   const [selectedDocuments, setSelectedDocuments] = useState<any[]>([]);
-  const [entriesPerPage, setEntriesPerPage] = useState(10);
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedFilters, setSelectedFilters] = useState<SelectedFilters>({});
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
@@ -73,6 +73,7 @@ export default function Scorecard() {
     useState<Record<string, string[] | 'date-range'>>(defaultFilterOptions);
   const [totalReportCount, setTotalReportCount] = useState(0);
   const [totalReportPages, setTotalReportPages] = useState(0);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
 
   // Fetch user data and set username
   useEffect(() => {
@@ -144,7 +145,7 @@ export default function Scorecard() {
       const params = new URLSearchParams();
       params.append('userId', user.id);
       params.append('page', currentPage.toString());
-      params.append('limit', entriesPerPage.toString());
+      params.append('limit', itemsPerPage.toString());
 
       // Add search parameter
       if (search) {
@@ -187,7 +188,7 @@ export default function Scorecard() {
           setReportData(result);
           setSelectedDocuments(result);
           setTotalReportCount(result.length || 0);
-          setTotalReportPages(Math.ceil((result.length || 0) / entriesPerPage));
+          setTotalReportPages(Math.ceil((result.length || 0) / itemsPerPage));
         }
       } else {
         console.error('Failed to fetch selected regulations');
@@ -213,6 +214,7 @@ export default function Scorecard() {
       fetchReportData();
     } else if (activeTab === 'scorecard') {
       const fetchReports = async () => {
+        setLoading(true);
         const storedUser = localStorage.getItem('user');
         if (!storedUser) {
           setLoading(false);
@@ -223,29 +225,52 @@ export default function Scorecard() {
         const token = localStorage.getItem('access_token');
 
         try {
-          // Use local API for fetching scorecards
-          const response = await fetch(`/api/compliance-report?userId=${user.id}`, {
+          // Build URL with pagination and search parameters
+          const params = new URLSearchParams();
+          params.append('userId', user.id);
+          params.append('page', currentPage.toString());
+          params.append('limit', itemsPerPage.toString());
+
+          if (searchQuery) {
+            params.append('search', searchQuery);
+          }
+
+          // Use local API for fetching scorecards with pagination
+          const response = await fetch(`/api/compliance-report?${params.toString()}`, {
             headers: { Authorization: `Bearer ${token}` },
           });
 
           if (response.ok) {
             const data = await response.json();
-            // Data is already transformed in the API
-            setReports(data.scorecards || []);
+            // Handle paginated response
+            if (data.data) {
+              setReports(data.data);
+              setTotalReportCount(data.pagination.totalCount);
+              setTotalReportPages(data.pagination.totalPages);
+            } else {
+              // Fallback for old API format
+              setReports(data.scorecards || []);
+              setTotalReportCount(data.scorecards?.length || 0);
+              setTotalReportPages(Math.ceil((data.scorecards?.length || 0) / itemsPerPage));
+            }
           } else {
             console.error('Failed to fetch scorecards');
             setReports([]);
+            setTotalReportCount(0);
+            setTotalReportPages(0);
           }
         } catch (error) {
           console.error('Error fetching scorecards:', error);
           setReports([]);
+          setTotalReportCount(0);
+          setTotalReportPages(0);
         }
         setLoading(false);
       };
 
       fetchReports();
     }
-  }, [activeTab, currentPage, entriesPerPage, selectedFilters, search]);
+  }, [activeTab, currentPage, itemsPerPage, selectedFilters, searchQuery]);
 
   // Helper function to normalize keywords
   const normalizeKeywords = (keywords: string[] | string | null | undefined): string[] => {
@@ -260,37 +285,35 @@ export default function Scorecard() {
   // Since filtering is now handled server-side for report data, we directly use reportData
   const filteredData = reportData;
 
-  // Filter scorecards by search term matching against company name and other fields
-  const filteredReports = useMemo(() => {
-    return reports.filter(
-      (item) =>
-        item.company_name?.toLowerCase().includes(search.toLowerCase()) ||
-        item.risk_level?.toLowerCase().includes(search.toLowerCase()) ||
-        item.urgency_level?.toLowerCase().includes(search.toLowerCase()) ||
-        item.jurisdictions?.some((j: string) => j.toLowerCase().includes(search.toLowerCase())) ||
-        item.industry_focus?.some((i: string) => i.toLowerCase().includes(search.toLowerCase()))
-    );
-  }, [reports, search]);
-
-  // Pagination logic for reports
-  const totalPages = Math.ceil(filteredReports.length / entriesPerPage);
-  const paginatedReports = filteredReports.slice(
-    (currentPage - 1) * entriesPerPage,
-    currentPage * entriesPerPage
-  );
+  // Since pagination is now handled server-side for scorecard data, we directly use reports
+  // No need for client-side filtering or pagination
+  const paginatedReports = reports;
 
   // Since pagination is now handled server-side for report data, we directly use reportData
   // totalReportPages is now set from API response
   const paginatedData = reportData;
 
-  // Reset current page when entriesPerPage, filters, or tab changes
+  // Reset current page when itemsPerPage, filters, or tab changes
   useEffect(() => {
     setCurrentPage(1);
-  }, [entriesPerPage, selectedFilters, activeTab]);
+  }, [selectedFilters, activeTab]);
 
   // Handle dropdown change for entries per page
   const handleEntriesChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    setEntriesPerPage(Number(e.target.value));
+    setCurrentPage(1);
+    setItemsPerPage(Number(e.target.value));
+  };
+
+  // Pagination handlers
+  const goToPage = (page: number) => {
+    const maxPage = activeTab === 'scorecard' ? totalReportPages : totalReportPages;
+    setCurrentPage(Math.max(1, Math.min(page, maxPage)));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleItemsPerPageChange = (value: number) => {
+    setItemsPerPage(value);
+    // currentPage reset is handled by useEffect
   };
 
   // Handle filter checkbox changes
@@ -397,16 +420,43 @@ export default function Scorecard() {
         <div className="bg-secondary rounded-xl border border-gray-200 overflow-hidden">
           {/* Header with Search and Action Button */}
           <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 p-4 md:p-6 border-b border-gray-100">
-            <div className="flex-1 max-w-md">
+            <div className="flex-1 max-w-md flex gap-2">
               <Input
                 placeholder="Search scorecards..."
                 className="w-full text-[14px] pl-10 py-3"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    setSearchQuery(search); // Set the search query to trigger API call
+                    setCurrentPage(1); // Reset to first page when searching
+                  }
+                }}
                 leftElement={
                   <Image src="/images/scorecard/search.svg" alt="Search" width={16} height={16} />
                 }
               />
+              <Button
+                onClick={() => {
+                  setSearchQuery(search);
+                  setCurrentPage(1);
+                }}
+                className="px-4 py-3 bg-blue-600 hover:bg-blue-700 text-[#FFFFFF] text-[14px] rounded-md"
+              >
+                Search
+              </Button>
+              {searchQuery && (
+                <Button
+                  onClick={() => {
+                    setSearch('');
+                    setSearchQuery('');
+                    setCurrentPage(1);
+                  }}
+                  className="px-4 py-3 bg-gray-500 hover:bg-gray-600 text-[#FFFFFF] text-[14px] rounded-md"
+                >
+                  Clear
+                </Button>
+              )}
             </div>
             <Link
               href="/scorecard/assessment"
@@ -440,11 +490,20 @@ export default function Scorecard() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200">
-                {paginatedReports.length > 0 ? (
+                {loading ? (
+                  <tr>
+                    <td colSpan={5} className="px-4 py-12 text-center">
+                      <div className="flex flex-col items-center gap-3">
+                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                        <p className="text-[14px] text-muted">Loading scorecards...</p>
+                      </div>
+                    </td>
+                  </tr>
+                ) : paginatedReports.length > 0 ? (
                   paginatedReports.map((item, index) => (
                     <tr key={item.id} className="transition-colors duration-150">
                       <td className="px-4 py-4 text-[16px] text-white">
-                        {(currentPage - 1) * entriesPerPage + index + 1}
+                        {(currentPage - 1) * itemsPerPage + index + 1}
                       </td>
                       <td className="px-4 py-4 text-[16px] text-white font-medium">
                         {item.company_name}
@@ -484,7 +543,7 @@ export default function Scorecard() {
                             height: 16,
                           }}
                           onClick={() => handleViewClick(item.id)}
-                          className="bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 text-[16px] px-3 py-3"
+                          className="bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 text-[14px] px-3 py-3"
                         >
                           View
                         </Button>
@@ -517,7 +576,14 @@ export default function Scorecard() {
 
           {/* Mobile Cards */}
           <div className="md:hidden">
-            {paginatedReports.length > 0 ? (
+            {loading ? (
+              <div className="p-8 text-center">
+                <div className="flex flex-col items-center gap-3">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                  <p className="text-[14px] text-muted">Loading scorecards...</p>
+                </div>
+              </div>
+            ) : paginatedReports.length > 0 ? (
               <div className="p-4 space-y-4">
                 {paginatedReports.map((item, index) => (
                   <div key={item.id} className="bg-gray-50 rounded-lg p-4 space-y-3">
@@ -525,7 +591,7 @@ export default function Scorecard() {
                       <div>
                         <p className="text-[16px] font-medium text-white">{item.company_name}</p>
                         <p className="text-[14px] text-gray-500">
-                          #{(currentPage - 1) * entriesPerPage + index + 1}
+                          #{(currentPage - 1) * itemsPerPage + index + 1}
                         </p>
                       </div>
                       <span
@@ -591,464 +657,659 @@ export default function Scorecard() {
           </div>
 
           {/* Pagination Footer */}
-          {filteredReports.length > 0 && (
+          {reports.length > 0 && (
             <div className="flex flex-col sm:flex-row justify-between items-center gap-3 px-4 md:px-6 py-4 border-t border-gray-100 text-xs md:text-sm text-muted">
               <div className="flex items-center gap-2 text-[14px]">
                 <span>Show</span>
                 <select
-                  value={entriesPerPage}
+                  value={itemsPerPage}
                   onChange={handleEntriesChange}
                   className="border border-gray-300 rounded-md px-2 py-1 text-[14px] focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
                   <option value="10">10</option>
-                  <option value="12">12</option>
-                  <option value="20">20</option>
+                  <option value="25">25</option>
+                  <option value="50">50</option>
+                  <option value="100">100</option>
                 </select>
                 <span>entries</span>
+                of{' '}
+                {totalReportCount} entries
               </div>
-              <div className='text-[14px]'>
-                Showing {(currentPage - 1) * entriesPerPage + 1} to{' '}
-                {Math.min(currentPage * entriesPerPage, filteredReports.length)} of{' '}
-                {filteredReports.length} entries
-              </div>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Report Tab Content - keeping existing code unchanged */}
-      {activeTab === 'report' && (
-        <>
-          <div className="bg-secondary rounded-xl border border-gray-200 overflow-hidden">
-            {/* Header with Search and Filter */}
-            <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 p-4 md:p-6 border-b border-gray-100">
-              <div className="flex-1 max-w-md">
-                <Input
-                  placeholder="Search reports..."
-                  className="w-full text-[16px] pl-10"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  leftElement={
-                    <Image src="/images/scorecard/search.svg" alt="Search" width={16} height={16} />
-                  }
-                />
-              </div>
-              <Button
-                leftImage={{
-                  src: '/images/scorecard/search.svg',
-                  width: 16,
-                  height: 16,
-                }}
-                className="bg-white border border-blue-500 text-blue-600 hover:bg-blue-50 text-[14px]"
-                onClick={() => setFilterVisibility(!isShowFilter)}
-              >
-                Filter
-              </Button>
-            </div>
-
-            {/* Filters Section */}
-            {isShowFilter && (
-              <div ref={filterRef} className="p-4 md:p-6 border-b border-gray-100 bg-secondary">
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
-                  {Object.entries(filterOptions).map(([label, options]) => (
-                    <div key={label} className="relative ">
-                      <label className="block text-[14px] font-medium text-gray-700 mb-2">
-                        {label}
-                      </label>
-                      <div
-                        className="relative w-full bg-secondary border border-gray-300 rounded-md px-3 py-2 cursor-pointer hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        onClick={(e) => toggleDropdown(label, e)}
-                      >
-                        <span className="block text-[15px] text-white truncate">
-                          {(() => {
-                            const value = selectedFilters[label];
-                            if (Array.isArray(value)) {
-                              return value.length > 0 ? value.join(', ') : 'Select';
-                            } else if (value && typeof value === 'object') {
-                              return `${value.from || 'From'} - ${value.to || 'To'}`;
-                            }
-                            return 'Select';
-                          })()}
-                        </span>
-                        <Image
-                          src="/images/img_arrow_down.svg"
-                          alt="Dropdown"
-                          width={16}
-                          height={16}
-                          className="absolute right-3 top-1/2 transform -translate-y-1/2"
-                        />
-                      </div>
-                      {openDropdown === label && (
-                        <div className="absolute z-50 mt-1 w-full bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-y-auto">
-                          <div className="p-2">
-                            {options === 'date-range' ? (
-                              <div className="space-y-3">
-                                <div>
-                                  <label className="block text-[14px] font-medium text-gray-700 mb-1">
-                                    From:
-                                  </label>
-                                  <input
-                                    type="date"
-                                    value={
-                                      !Array.isArray(selectedFilters[label])
-                                        ? selectedFilters[label]?.from || ''
-                                        : ''
-                                    }
-                                    onChange={(e) =>
-                                      handleDateChange(label, 'from', e.target.value)
-                                    }
-                                    className="w-full border border-gray-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                    onClick={(e) => e.stopPropagation()}
-                                  />
-                                </div>
-                                <div>
-                                  <label className="block text-[14px] font-medium text-gray-700 mb-1">
-                                    To:
-                                  </label>
-                                  <input
-                                    type="date"
-                                    value={
-                                      !Array.isArray(selectedFilters[label])
-                                        ? selectedFilters[label]?.to || ''
-                                        : ''
-                                    }
-                                    onChange={(e) => handleDateChange(label, 'to', e.target.value)}
-                                    className="w-full border border-gray-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                    onClick={(e) => e.stopPropagation()}
-                                  />
-                                </div>
-                              </div>
-                            ) : (
-                              (options as string[]).map((option) => (
-                                <label
-                                  key={option}
-                                  className="flex items-center gap-2 p-2 hover:bg-gray-50 rounded cursor-pointer"
-                                  onClick={(e) => e.stopPropagation()}
-                                >
-                                  <input
-                                    type="checkbox"
-                                    checked={
-                                      Array.isArray(selectedFilters[label]) &&
-                                      selectedFilters[label].includes(option)
-                                    }
-                                    onChange={() => handleCheckboxChange(label, option)}
-                                    className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                                  />
-                                  <span className="text-sm text-gray-700">{option}</span>
-                                </label>
-                              ))
-                            )}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                  <div className="flex items-end">
+              {totalReportPages > 1 && (
+                <div className="flex flex-col sm:flex-row justify-between items-center gap-4 pt-4">
+                  <div className="flex items-center gap-2">
                     <Button
-                      onClick={resetFilters}
-                      className="w-full bg-gray-100 text-gray-700 hover:bg-gray-200 border border-gray-300 text-sm"
+                      onClick={() => goToPage(1)}
+                      disabled={currentPage === 1}
+                      className={`px-3 py-1 text-[12px] ${currentPage === 1
+                        ? 'bg-gray-300 cursor-not-allowed text-gray-500'
+                        : 'bg-white text-black hover:bg-gray-100'
+                        }`}
                     >
-                      Reset Filters
+                      First
+                    </Button>
+                    <Button
+                      onClick={() => goToPage(currentPage - 1)}
+                      disabled={currentPage === 1}
+                      className={`px-3 py-1 text-[12px] ${currentPage === 1
+                        ? 'bg-gray-300 cursor-not-allowed text-gray-500'
+                        : 'bg-white text-black hover:bg-gray-100'
+                        }`}
+                    >
+                      Previous
+                    </Button>
+
+                    {/* Page Numbers */}
+                    <div className="flex items-center gap-1">
+                      {(() => {
+                        const pages = [];
+                        const maxVisiblePages = 5;
+                        let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
+                        let endPage = Math.min(totalReportPages, startPage + maxVisiblePages - 1);
+
+                        if (endPage - startPage < maxVisiblePages - 1) {
+                          startPage = Math.max(1, endPage - maxVisiblePages + 1);
+                        }
+
+                        for (let i = startPage; i <= endPage; i++) {
+                          pages.push(
+                            <button
+                              key={i}
+                              onClick={() => goToPage(i)}
+                              className={`px-3 py-1 rounded text-[12px] ${currentPage === i
+                                ? 'bg-[#2A5BD7] text-[#FFFFFF]'
+                                : 'bg-white text-black hover:bg-gray-100'
+                                }`}
+                            >
+                              {i}
+                            </button>
+                          );
+                        }
+                        return pages;
+                      })()}
+                    </div>
+
+                    <Button
+                      onClick={() => goToPage(currentPage + 1)}
+                      disabled={currentPage === totalReportPages}
+                      className={`px-3 py-1 text-[12px] ${currentPage === totalReportPages
+                        ? 'bg-gray-300 cursor-not-allowed text-gray-500'
+                        : 'bg-white text-black hover:bg-gray-100'
+                        }`}
+                    >
+                      Next
+                    </Button>
+                    <Button
+                      onClick={() => goToPage(totalReportPages)}
+                      disabled={currentPage === totalReportPages}
+                      className={`px-3 py-1 text-[12px] ${currentPage === totalReportPages
+                        ? 'bg-gray-300 cursor-not-allowed text-gray-500'
+                        : 'bg-white text-black hover:bg-gray-100'
+                        }`}
+                    >
+                      Last
                     </Button>
                   </div>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
+          )}
+        </div>
+      )
+      }
 
-            {/* Desktop Table */}
-            <div className="hidden lg:block overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-secondary border-b border-gray-200 text-white">
-                  <tr>
-                    <th className="px-4 py-3 text-left text-[15px] font-medium uppercase tracking-wider">
-                      Name
-                    </th>
-                    <th className="px-4 py-3 text-left text-[15px] font-medium uppercase tracking-wider">
-                      Domain
-                    </th>
-                    <th className="px-4 py-3 text-left text-[15px] font-medium uppercase tracking-wider">
-                      Jurisdiction
-                    </th>
-                    <th className="px-4 py-3 text-left text-[15px] font-medium uppercase tracking-wider">
-                      Agency
-                    </th>
-                    <th className="px-4 py-3 text-left text-[15px] font-medium uppercase tracking-wider">
-                      Date
-                    </th>
-                    <th className="px-4 py-3 text-left text-[15px] font-medium uppercase tracking-wider">
-                      Actions
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-200">
-                  {reportData.length === 0 ? (
-                    <tr>
-                      <td colSpan={7} className="px-4 py-12 text-center text-gray-500">
-                        <div className="flex flex-col items-center gap-2">
-                          <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
-                            <Image
-                              src="/images/scorecard/book.svg"
-                              alt="No data"
-                              width={24}
-                              height={24}
-                            />
-                          </div>
-                          <p className="text-[16px] font-medium">No reports found</p>
-                          <p className="text-[16px] text-gray-400">
-                            Reports will appear here when available
-                          </p>
+      {/* Report Tab Content - keeping existing code unchanged */}
+      {
+        activeTab === 'report' && (
+          <>
+            <div className="bg-secondary rounded-xl border border-gray-200 overflow-hidden">
+              {/* Header with Search and Filter */}
+              <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 p-4 md:p-6 border-b border-gray-100">
+                <div className="flex-1 max-w-md flex gap-2">
+                  <Input
+                    placeholder="Search reports..."
+                    className="w-full text-[16px] pl-10"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        setSearchQuery(search);
+                        setCurrentPage(1);
+                      }
+                    }}
+                    leftElement={
+                      <Image src="/images/scorecard/search.svg" alt="Search" width={16} height={16} />
+                    }
+                  />
+                  <Button
+                    onClick={() => {
+                      setSearchQuery(search);
+                      setCurrentPage(1);
+                    }}
+                    className="px-4 py-3 bg-blue-600 hover:bg-blue-700 text-[#FFFFFF] text-[14px] rounded-md"
+                  >
+                    Search
+                  </Button>
+                  {searchQuery && (
+                    <Button
+                      onClick={() => {
+                        setSearch('');
+                        setSearchQuery('');
+                        setCurrentPage(1);
+                      }}
+                      className="px-4 py-3 bg-gray-500 hover:bg-gray-600 text-[#FFFFFF] text-[14px] rounded-md"
+                    >
+                      Clear
+                    </Button>
+                  )}
+                </div>
+                <Button
+                  leftImage={{
+                    src: '/images/scorecard/search.svg',
+                    width: 16,
+                    height: 16,
+                  }}
+                  className="bg-white border border-blue-500 text-blue-600 hover:bg-blue-50 text-[14px]"
+                  onClick={() => setFilterVisibility(!isShowFilter)}
+                >
+                  Filter
+                </Button>
+              </div>
+
+              {/* Filters Section */}
+              {isShowFilter && (
+                <div ref={filterRef} className="p-4 md:p-6 border-b border-gray-100 bg-secondary">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+                    {Object.entries(filterOptions).map(([label, options]) => (
+                      <div key={label} className="relative ">
+                        <label className="block text-[14px] font-medium text-gray-700 mb-2">
+                          {label}
+                        </label>
+                        <div
+                          className="relative w-full bg-secondary border border-gray-300 rounded-md px-3 py-2 cursor-pointer hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          onClick={(e) => toggleDropdown(label, e)}
+                        >
+                          <span className="block text-[15px] text-white truncate">
+                            {(() => {
+                              const value = selectedFilters[label];
+                              if (Array.isArray(value)) {
+                                return value.length > 0 ? value.join(', ') : 'Select';
+                              } else if (value && typeof value === 'object') {
+                                return `${value.from || 'From'} - ${value.to || 'To'}`;
+                              }
+                              return 'Select';
+                            })()}
+                          </span>
+                          <Image
+                            src="/images/img_arrow_down.svg"
+                            alt="Dropdown"
+                            width={16}
+                            height={16}
+                            className="absolute right-3 top-1/2 transform -translate-y-1/2"
+                          />
                         </div>
-                      </td>
-                    </tr>
-                  ) : totalReportCount === 0 || reportData.length === 0 ? (
+                        {openDropdown === label && (
+                          <div className="absolute z-50 mt-1 w-full bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-y-auto">
+                            <div className="p-2">
+                              {options === 'date-range' ? (
+                                <div className="space-y-3">
+                                  <div>
+                                    <label className="block text-[14px] font-medium text-gray-700 mb-1">
+                                      From:
+                                    </label>
+                                    <input
+                                      type="date"
+                                      value={
+                                        !Array.isArray(selectedFilters[label])
+                                          ? selectedFilters[label]?.from || ''
+                                          : ''
+                                      }
+                                      onChange={(e) =>
+                                        handleDateChange(label, 'from', e.target.value)
+                                      }
+                                      className="w-full border border-gray-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                      onClick={(e) => e.stopPropagation()}
+                                    />
+                                  </div>
+                                  <div>
+                                    <label className="block text-[14px] font-medium text-gray-700 mb-1">
+                                      To:
+                                    </label>
+                                    <input
+                                      type="date"
+                                      value={
+                                        !Array.isArray(selectedFilters[label])
+                                          ? selectedFilters[label]?.to || ''
+                                          : ''
+                                      }
+                                      onChange={(e) => handleDateChange(label, 'to', e.target.value)}
+                                      className="w-full border border-gray-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                      onClick={(e) => e.stopPropagation()}
+                                    />
+                                  </div>
+                                </div>
+                              ) : (
+                                (options as string[]).map((option) => (
+                                  <label
+                                    key={option}
+                                    className="flex items-center gap-2 p-2 hover:bg-gray-50 rounded cursor-pointer"
+                                    onClick={(e) => e.stopPropagation()}
+                                  >
+                                    <input
+                                      type="checkbox"
+                                      checked={
+                                        Array.isArray(selectedFilters[label]) &&
+                                        selectedFilters[label].includes(option)
+                                      }
+                                      onChange={() => handleCheckboxChange(label, option)}
+                                      className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                                    />
+                                    <span className="text-sm text-gray-700">{option}</span>
+                                  </label>
+                                ))
+                              )}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                    <div className="flex items-end">
+                      <Button
+                        onClick={resetFilters}
+                        className="w-full bg-gray-100 text-gray-700 hover:bg-gray-200 border border-gray-300 text-sm"
+                      >
+                        Reset Filters
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Desktop Table */}
+              <div className="hidden lg:block overflow-x-auto">
+                <table className="w-full">
+                  <thead className="bg-secondary border-b border-gray-200 text-white">
                     <tr>
-                      <td colSpan={7} className="px-4 py-12 text-center text-gray-500">
-                        <div className="flex flex-col items-center gap-2">
-                          <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
-                            <Image
-                              src="/images/scorecard/search.svg"
-                              alt="No results"
-                              width={24}
-                              height={24}
-                            />
-                          </div>
-                          <p className="text-[16px] font-medium">No matching reports</p>
-                          <p className="text-[16px] text-gray-400">
-                            Try adjusting your search or filters
-                          </p>
-                        </div>
-                      </td>
+                      <th className="px-4 py-3 text-left text-[15px] font-medium uppercase tracking-wider">
+                        Name
+                      </th>
+                      <th className="px-4 py-3 text-left text-[15px] font-medium uppercase tracking-wider">
+                        Domain
+                      </th>
+                      <th className="px-4 py-3 text-left text-[15px] font-medium uppercase tracking-wider">
+                        Jurisdiction
+                      </th>
+                      <th className="px-4 py-3 text-left text-[15px] font-medium uppercase tracking-wider">
+                        Agency
+                      </th>
+                      <th className="px-4 py-3 text-left text-[15px] font-medium uppercase tracking-wider">
+                        Date
+                      </th>
+                      <th className="px-4 py-3 text-left text-[15px] font-medium uppercase tracking-wider">
+                        Actions
+                      </th>
                     </tr>
-                  ) : (
-                    paginatedData.map((item) => (
-                      <tr key={item.id} className="transition-colors duration-150">
-                        <td className="px-4 py-4 text-[16px] text-white font-medium max-w-xs">
-                          <div className="truncate" title={item.title}>
-                            {item.title.length > 50
-                              ? `${item.title.substring(0, 50)}...`
-                              : item.title}
+                  </thead>
+                  <tbody className="divide-y divide-gray-200">
+                    {loading ? (
+                      <tr>
+                        <td colSpan={7} className="px-4 py-12 text-center">
+                          <div className="flex flex-col items-center gap-3">
+                            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                            <p className="text-[14px] text-muted">Loading reports...</p>
                           </div>
+                        </td>
+                      </tr>
+                    ) : reportData.length === 0 ? (
+                      <tr>
+                        <td colSpan={7} className="px-4 py-12 text-center text-gray-500">
+                          <div className="flex flex-col items-center gap-2">
+                            <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
+                              <Image
+                                src="/images/scorecard/book.svg"
+                                alt="No data"
+                                width={24}
+                                height={24}
+                              />
+                            </div>
+                            <p className="text-[16px] font-medium">No reports found</p>
+                            <p className="text-[16px] text-gray-400">
+                              Reports will appear here when available
+                            </p>
+                          </div>
+                        </td>
+                      </tr>
+                    ) : totalReportCount === 0 || reportData.length === 0 ? (
+                      <tr>
+                        <td colSpan={7} className="px-4 py-12 text-center text-gray-500">
+                          <div className="flex flex-col items-center gap-2">
+                            <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
+                              <Image
+                                src="/images/scorecard/search.svg"
+                                alt="No results"
+                                width={24}
+                                height={24}
+                              />
+                            </div>
+                            <p className="text-[16px] font-medium">No matching reports</p>
+                            <p className="text-[16px] text-gray-400">
+                              Try adjusting your search or filters
+                            </p>
+                          </div>
+                        </td>
+                      </tr>
+                    ) : (
+                      paginatedData.map((item) => (
+                        <tr key={item.id} className="transition-colors duration-150">
+                          <td className="px-4 py-4 text-[16px] text-white font-medium max-w-xs">
+                            <div className="truncate" title={item.title}>
+                              {item.title.length > 50
+                                ? `${item.title.substring(0, 50)}...`
+                                : item.title}
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <div
+                                className={`w-2 h-2 rounded-full ${item.urgency_label.toLowerCase()?.includes('high')
+                                  ? 'bg-red-500'
+                                  : item.urgency_label.toLowerCase()?.includes('low')
+                                    ? 'bg-green-500'
+                                    : 'bg-yellow-500'
+                                  }`}
+                              />
+                              <span className="text-[16px] text-white">({item.urgency_label} Priority)</span>
+                            </div>
+                          </td>
+                          <td className="px-4 py-4 text-[16px] text-white">
+                            {Array.isArray(item.keywords) ? (
+                              <div className="flex flex-wrap gap-1">
+                                {item.keywords.slice(0, 2).map((keyword, idx) => (
+                                  <span
+                                    key={idx}
+                                    className="px-2 py-0.5 text-[16px] rounded-full bg-[#28C76F1A] text-[#28C76F]"
+                                  >
+                                    {keyword}
+                                  </span>
+                                ))}
+                                {item.keywords.length > 2 && (
+                                  <span className="text-[16px] text-gray-400">
+                                    +{item.keywords.length - 2}
+                                  </span>
+                                )}
+                              </div>
+                            ) : (
+                              <span className="px-2 py-0.5 text-[16px] rounded-full bg-[#28C76F1A] text-[#28C76F]">
+                                {item.keywords || item.domain || 'N/A'}
+                              </span>
+                            )}
+                          </td>
+                          <td className="px-4 py-4 text-[16px] text-white">{item.jurisdiction}</td>
+                          <td className="px-4 py-4 text-[16px] text-white">{item.agency}</td>
+                          <td className="px-4 py-4 text-[16px] text-white">
+                            {new Date(item.updated_at).toLocaleDateString('en-GB', {
+                              day: '2-digit',
+                              month: '2-digit',
+                              year: 'numeric',
+                            })}
+                          </td>
+                          <td className="px-4 py-4">
+                            <Button
+                              leftImage={{
+                                src: '/images/scorecard/eye.svg',
+                                width: 16,
+                                height: 16,
+                              }}
+                              onClick={() => {
+                                if (item.regulation_id) {
+                                  router.push(`/regmonitor/details?id=${item.regulation_id}`);
+                                } else {
+                                  console.error('No regulation_id found for item:', item);
+                                }
+                              }}
+                              className="bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 text-[16px] px-3 py-3"
+                            >
+                              View
+                            </Button>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Mobile/Tablet Cards */}
+              <div className="lg:hidden">
+                {loading ? (
+                  <div className="p-8 text-center">
+                    <div className="flex flex-col items-center gap-3">
+                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                      <p className="text-[14px] text-muted">Loading reports...</p>
+                    </div>
+                  </div>
+                ) : reportData.length === 0 ? (
+                  <div className="p-8 text-center">
+                    <div className="flex flex-col items-center gap-3">
+                      <div className="w-16 h-16 bg-gray-100 rounded-xl flex items-center justify-center">
+                        <Image
+                          src="/images/scorecard/book.svg"
+                          alt="No data"
+                          width={32}
+                          height={32}
+                        />
+                      </div>
+                      <div>
+                        <p className="text-[16px] font-medium text-white">No reports found</p>
+                        <p className="text-[16px] text-gray-500 mt-1">
+                          Reports will appear here when available
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                ) : totalReportCount === 0 || reportData.length === 0 ? (
+                  <div className="p-8 text-center">
+                    <div className="flex flex-col items-center gap-3">
+                      <div className="w-16 h-16 bg-gray-100 rounded-xl flex items-center justify-center">
+                        <Image
+                          src="/images/scorecard/search.svg"
+                          alt="No results"
+                          width={32}
+                          height={32}
+                        />
+                      </div>
+                      <div>
+                        <p className="text-[16px] font-medium text-white">No matching reports</p>
+                        <p className="text-[16px] text-gray-500 mt-1">
+                          Try adjusting your search or filters
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="p-4 space-y-4">
+                    {paginatedData.map((item) => (
+                      <div key={item.id} className="bg-gray-50 rounded-lg p-4 space-y-3">
+                        <div className="space-y-2">
+                          <h3 className="text-[16px] font-medium text-white line-clamp-2">
+                            {item.title}
+                          </h3>
                           <div className="flex items-center gap-2">
                             <div
-                              className={`w-2 h-2 rounded-full ${item.urgency_label.toLowerCase()?.includes('high')
+                              className={`w-2 h-2 rounded-full ${item.urgency_label === 'High'
                                 ? 'bg-red-500'
-                                : item.urgency_label.toLowerCase()?.includes('low')
+                                : item.urgency_label === 'Low'
                                   ? 'bg-green-500'
                                   : 'bg-yellow-500'
                                 }`}
                             />
-                            <span className="text-[16px] text-white">({item.urgency_label} Priority)</span>
+                            <span className="text-[16px] text-muted">{item.urgency_label} Priority</span>
                           </div>
-                        </td>
-                        <td className="px-4 py-4 text-[16px] text-white">
-                          {Array.isArray(item.keywords) ? (
-                            <div className="flex flex-wrap gap-1">
-                              {item.keywords.slice(0, 2).map((keyword, idx) => (
-                                <span
-                                  key={idx}
-                                  className="px-2 py-0.5 text-[16px] rounded-full bg-[#28C76F1A] text-[#28C76F]"
+                        </div>
+
+                        <div className="flex flex-col gap-x-4 gap-y-2 text-[16px] text-muted">
+                          <div>
+                            <span className="font-medium">Domain:</span>{' '}
+                            {Array.isArray(item.keywords) ? (
+                              <span className="inline-flex gap-1">
+                                {item.keywords.slice(0, 2).map((keyword, idx) => (
+                                  <span
+                                    key={idx}
+                                    className="px-2 py-0.5 text-[16px] rounded-full bg-[#28C76F1A] text-[#28C76F]"
+                                  >
+                                    {keyword}
+                                  </span>
+                                ))}
+                                {item.keywords.length > 2 && (
+                                  <span className="text-[16px] text-gray-400">
+                                    +{item.keywords.length - 2}
+                                  </span>
+                                )}
+                              </span>
+                            ) : (
+                              <span className="px-2 py-0.5 text-[16px] rounded-full bg-[#28C76F1A] text-[#28C76F]">
+                                {item.keywords || item.domain || 'N/A'}
+                              </span>
+                            )}
+                          </div>
+                          <div>
+                            <span className="font-medium">Jurisdiction:</span> {item.jurisdiction}
+                          </div>
+                          <div>
+                            <span className="font-medium">Agency:</span> {item.agency}
+                          </div>
+                          <div>
+                            <span className="font-medium">Updated:</span>{' '}
+                            {new Date(item.updated_at).toLocaleDateString('en-GB', {
+                              day: '2-digit',
+                              month: '2-digit',
+                              year: 'numeric',
+                            })}
+                          </div>
+                        </div>
+
+                        <Button
+                          leftImage={{
+                            src: '/images/scorecard/eye.svg',
+                            width: 16,
+                            height: 16,
+                          }}
+                          onClick={() => {
+                            if (item.regulation_id) {
+                              router.push(`/regmonitor/details?id=${item.regulation_id}`);
+                            } else {
+                              console.error('No regulation_id found for item:', item);
+                            }
+                          }}
+                          className="w-full bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 text-[16px]"
+                        >
+                          View Details
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Pagination Footer */}
+              {totalReportCount > 0 && (
+                <div className="flex flex-col sm:flex-row justify-between items-center gap-3 px-4 md:px-6 py-4 border-t border-gray-100 text-[16px] text-muted">
+                  <div className="flex items-center gap-2">
+                    <span>Show</span>
+                    <select
+                      value={itemsPerPage}
+                      onChange={handleEntriesChange}
+                      className="border border-gray-300 rounded-md px-2 py-1 text-[14px] focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    >
+                      <option value="10">10</option>
+                      <option value="25">25</option>
+                      <option value="50">50</option>
+                      <option value="100">100</option>
+                    </select>
+                    <span>entries</span>of {totalReportCount}{' '}
+                    entries
+                  </div>
+                  {totalReportPages > 1 && (
+                    <div className="flex flex-col sm:flex-row justify-between items-center gap-4 pt-4 border-t border-[#D4D4D466]">
+                      <div className="flex items-center gap-2">
+                        <Button
+                          onClick={() => goToPage(1)}
+                          disabled={currentPage === 1}
+                          className={`px-3 py-1 text-[12px] ${currentPage === 1
+                            ? 'bg-gray-300 cursor-not-allowed text-gray-500'
+                            : 'bg-white text-black hover:bg-gray-100'
+                            }`}
+                        >
+                          First
+                        </Button>
+                        <Button
+                          onClick={() => goToPage(currentPage - 1)}
+                          disabled={currentPage === 1}
+                          className={`px-3 py-1 text-[12px] ${currentPage === 1
+                            ? 'bg-gray-300 cursor-not-allowed text-gray-500'
+                            : 'bg-white text-black hover:bg-gray-100'
+                            }`}
+                        >
+                          Previous
+                        </Button>
+
+                        {/* Page Numbers */}
+                        <div className="flex items-center gap-1">
+                          {(() => {
+                            const pages = [];
+                            const maxVisiblePages = 5;
+                            let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
+                            let endPage = Math.min(totalReportPages, startPage + maxVisiblePages - 1);
+
+                            if (endPage - startPage < maxVisiblePages - 1) {
+                              startPage = Math.max(1, endPage - maxVisiblePages + 1);
+                            }
+
+                            for (let i = startPage; i <= endPage; i++) {
+                              pages.push(
+                                <button
+                                  key={i}
+                                  onClick={() => goToPage(i)}
+                                  className={`px-3 py-1 rounded text-[12px] ${currentPage === i
+                                    ? 'bg-[#2A5BD7] text-[#FFFFFF]'
+                                    : 'bg-white text-black hover:bg-gray-100'
+                                    }`}
                                 >
-                                  {keyword}
-                                </span>
-                              ))}
-                              {item.keywords.length > 2 && (
-                                <span className="text-[16px] text-gray-400">
-                                  +{item.keywords.length - 2}
-                                </span>
-                              )}
-                            </div>
-                          ) : (
-                            <span className="px-2 py-0.5 text-[16px] rounded-full bg-[#28C76F1A] text-[#28C76F]">
-                              {item.keywords || item.domain || 'N/A'}
-                            </span>
-                          )}
-                        </td>
-                        <td className="px-4 py-4 text-[16px] text-white">{item.jurisdiction}</td>
-                        <td className="px-4 py-4 text-[16px] text-white">{item.agency}</td>
-                        <td className="px-4 py-4 text-[16px] text-white">
-                          {new Date(item.updated_at).toLocaleDateString('en-GB', {
-                            day: '2-digit',
-                            month: '2-digit',
-                            year: 'numeric',
-                          })}
-                        </td>
-                        <td className="px-4 py-4">
-                          <Button
-                            leftImage={{
-                              src: '/images/scorecard/eye.svg',
-                              width: 16,
-                              height: 16,
-                            }}
-                            onClick={() => {
-                              if (item.regulation_id) {
-                                router.push(`/regmonitor/details?id=${item.regulation_id}`);
-                              } else {
-                                console.error('No regulation_id found for item:', item);
-                              }
-                            }}
-                            className="bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 text-[16px] px-3 py-3"
-                          >
-                            View
-                          </Button>
-                        </td>
-                      </tr>
-                    ))
+                                  {i}
+                                </button>
+                              );
+                            }
+                            return pages;
+                          })()}
+                        </div>
+
+                        <Button
+                          onClick={() => goToPage(currentPage + 1)}
+                          disabled={currentPage === totalReportPages}
+                          className={`px-3 py-1 text-[12px] ${currentPage === totalReportPages
+                            ? 'bg-gray-300 cursor-not-allowed text-gray-500'
+                            : 'bg-white text-black hover:bg-gray-100'
+                            }`}
+                        >
+                          Next
+                        </Button>
+                        <Button
+                          onClick={() => goToPage(totalReportPages)}
+                          disabled={currentPage === totalReportPages}
+                          className={`px-3 py-1 text-[12px] ${currentPage === totalReportPages
+                            ? 'bg-gray-300 cursor-not-allowed text-gray-500'
+                            : 'bg-white text-black hover:bg-gray-100'
+                            }`}
+                        >
+                          Last
+                        </Button>
+                      </div>
+                    </div>
                   )}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Mobile/Tablet Cards */}
-            <div className="lg:hidden">
-              {reportData.length === 0 ? (
-                <div className="p-8 text-center">
-                  <div className="flex flex-col items-center gap-3">
-                    <div className="w-16 h-16 bg-gray-100 rounded-xl flex items-center justify-center">
-                      <Image
-                        src="/images/scorecard/book.svg"
-                        alt="No data"
-                        width={32}
-                        height={32}
-                      />
-                    </div>
-                    <div>
-                      <p className="text-[16px] font-medium text-white">No reports found</p>
-                      <p className="text-[16px] text-gray-500 mt-1">
-                        Reports will appear here when available
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              ) : totalReportCount === 0 || reportData.length === 0 ? (
-                <div className="p-8 text-center">
-                  <div className="flex flex-col items-center gap-3">
-                    <div className="w-16 h-16 bg-gray-100 rounded-xl flex items-center justify-center">
-                      <Image
-                        src="/images/scorecard/search.svg"
-                        alt="No results"
-                        width={32}
-                        height={32}
-                      />
-                    </div>
-                    <div>
-                      <p className="text-[16px] font-medium text-white">No matching reports</p>
-                      <p className="text-[16px] text-gray-500 mt-1">
-                        Try adjusting your search or filters
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <div className="p-4 space-y-4">
-                  {paginatedData.map((item) => (
-                    <div key={item.id} className="bg-gray-50 rounded-lg p-4 space-y-3">
-                      <div className="space-y-2">
-                        <h3 className="text-[16px] font-medium text-white line-clamp-2">
-                          {item.title}
-                        </h3>
-                        <div className="flex items-center gap-2">
-                          <div
-                            className={`w-2 h-2 rounded-full ${item.urgency_label === 'High'
-                              ? 'bg-red-500'
-                              : item.urgency_label === 'Low'
-                                ? 'bg-green-500'
-                                : 'bg-yellow-500'
-                              }`}
-                          />
-                          <span className="text-[16px] text-muted">{item.urgency_label} Priority</span>
-                        </div>
-                      </div>
-
-                      <div className="flex flex-col gap-x-4 gap-y-2 text-[16px] text-muted">
-                        <div>
-                          <span className="font-medium">Domain:</span>{' '}
-                          {Array.isArray(item.keywords) ? (
-                            <span className="inline-flex gap-1">
-                              {item.keywords.slice(0, 2).map((keyword, idx) => (
-                                <span
-                                  key={idx}
-                                  className="px-2 py-0.5 text-[16px] rounded-full bg-[#28C76F1A] text-[#28C76F]"
-                                >
-                                  {keyword}
-                                </span>
-                              ))}
-                              {item.keywords.length > 2 && (
-                                <span className="text-[16px] text-gray-400">
-                                  +{item.keywords.length - 2}
-                                </span>
-                              )}
-                            </span>
-                          ) : (
-                            <span className="px-2 py-0.5 text-[16px] rounded-full bg-[#28C76F1A] text-[#28C76F]">
-                              {item.keywords || item.domain || 'N/A'}
-                            </span>
-                          )}
-                        </div>
-                        <div>
-                          <span className="font-medium">Jurisdiction:</span> {item.jurisdiction}
-                        </div>
-                        <div>
-                          <span className="font-medium">Agency:</span> {item.agency}
-                        </div>
-                        <div>
-                          <span className="font-medium">Updated:</span>{' '}
-                          {new Date(item.updated_at).toLocaleDateString('en-GB', {
-                            day: '2-digit',
-                            month: '2-digit',
-                            year: 'numeric',
-                          })}
-                        </div>
-                      </div>
-
-                      <Button
-                        leftImage={{
-                          src: '/images/scorecard/eye.svg',
-                          width: 16,
-                          height: 16,
-                        }}
-                        onClick={() => {
-                          if (item.regulation_id) {
-                            router.push(`/regmonitor/details?id=${item.regulation_id}`);
-                          } else {
-                            console.error('No regulation_id found for item:', item);
-                          }
-                        }}
-                        className="w-full bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 text-[16px]"
-                      >
-                        View Details
-                      </Button>
-                    </div>
-                  ))}
                 </div>
               )}
             </div>
-
-            {/* Pagination Footer */}
-            {totalReportCount > 0 && (
-              <div className="flex flex-col sm:flex-row justify-between items-center gap-3 px-4 md:px-6 py-4 border-t border-gray-100 text-[16px] text-muted">
-                <div className="flex items-center gap-2">
-                  <span>Show</span>
-                  <select
-                    value={entriesPerPage}
-                    onChange={handleEntriesChange}
-                    className="border border-gray-300 rounded-md px-2 py-1 text-[14px] focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  >
-                    <option value="10">10</option>
-                    <option value="12">12</option>
-                    <option value="20">20</option>
-                  </select>
-                  <span>entries</span>
-                </div>
-                <div>
-                  Showing {(currentPage - 1) * entriesPerPage + 1} to{' '}
-                  {Math.min(currentPage * entriesPerPage, totalReportCount)} of {totalReportCount}{' '}
-                  entries
-                </div>
-              </div>
-            )}
-          </div>
-        </>
-      )}
-    </section>
+          </>
+        )
+      }
+    </section >
   );
 }

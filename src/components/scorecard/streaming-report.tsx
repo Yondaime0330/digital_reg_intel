@@ -178,7 +178,9 @@ export default function StreamingReport() {
       day: 'numeric',
       hour: '2-digit',
       minute: '2-digit',
+      second: '2-digit',
       hour12: true,
+      timeZone: 'America/New_York', // Convert to EST/EDT
     });
   };
 
@@ -277,8 +279,17 @@ export default function StreamingReport() {
                   <p className="text-sm text-gray-500 mt-1">
                     Generated on{' '}
                     {scorecardData.created_at
-                      ? formatDate(scorecardData.created_at)
-                      : new Date().toLocaleDateString()}
+                      ? formatDate(scorecardData.created_at.replace("000","z"))
+                      : new Date().toLocaleString('en-US', {
+                          year: 'numeric',
+                          month: 'long',
+                          day: 'numeric',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                          second: '2-digit',
+                          hour12: true,
+                          timeZone: 'America/New_York',
+                        })}
                   </p>
                   {/* Industry and Jurisdictions */}
                   <div className="flex flex-wrap gap-2 mt-2">
