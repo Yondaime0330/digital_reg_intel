@@ -81,6 +81,7 @@ export async function POST(request: NextRequest) {
         username: newUser.username,
         has_paid: newUser.has_paid,
         twofa_enabled: newUser.twofa_enabled,
+        created_at: newUser.created_at,
       },
       session: {
         access_token: accessToken,

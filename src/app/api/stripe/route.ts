@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
-import { mongoClient } from '../../../lib/mongodbClient';
+import { connectToMongoDB } from '@/lib/mongodb';
+import { User } from '@/models';
 
 type CardDetails = {
   brand: string | null;
@@ -15,23 +16,18 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
 
 export async function POST(req: NextRequest) {
   try {
+    await connectToMongoDB();
+
     const body = await req.text();
     const sig = req.headers.get('stripe-signature')!;
 
     let event: Stripe.Event;
 
     try {
-      event = stripe.webhooks.constructEvent(
-        body,
-        sig,
-        process.env.STRIPE_WEBHOOK_SECRET!
-      );
+      event = stripe.webhooks.constructEvent(body, sig, process.env.STRIPE_WEBHOOK_SECRET!);
     } catch (err: any) {
       console.error('Webhook error:', err.message);
-      return NextResponse.json(
-        { error: `Webhook Error: ${err.message}` },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: `Webhook Error: ${err.message}` }, { status: 400 });
     }
 
     if (event.type === 'checkout.session.completed') {
@@ -71,31 +67,52 @@ export async function POST(req: NextRequest) {
           }
         }
 
-        // Update MongoDB with all data
-        const db = await mongoClient.from('profiles');
-        const { error } = await db
-          .update({
+        // Update MongoDB with all data using Mongoose
+        const updatedUser = await User.findOneAndUpdate(
+          { email: email.toLowerCase() },
+          {
             stripe_customer_id: customerId,
             stripe_subscription_id: subscriptionId,
-            stripe_card_brand: cardDetails.brand,
-            stripe_card_last4: cardDetails.last4,
-            stripe_card_exp_month: cardDetails.exp_month,
-            stripe_card_exp_year: cardDetails.exp_year,
-            stripe_card_funding: cardDetails.funding,
-            stripe_card_country: cardDetails.country,
+            stripe_payment_method: paymentMethodId,
             has_paid: true,
-          })
-          .eq('email', email.toLowerCase());
+            updated_at: new Date(),
+          },
+          { new: true }
+        );
 
-        if (error) {
-          console.error('❌ Error saving card or subscription data:', error.message);
-          return NextResponse.json(
-            { error: 'Failed to update profile' },
-            { status: 500 }
-          );
+        if (!updatedUser) {
+          console.error('❌ User not found for email:', email);
+          return NextResponse.json({ error: 'User not found' }, { status: 404 });
         }
 
         console.log(`✅ Successfully updated profile for ${email}`);
+      }
+    }
+
+    // Handle recurring payment success
+    if (event.type === 'invoice.payment_succeeded') {
+      const invoice = event.data.object as Stripe.Invoice;
+
+      // Skip the first invoice (it's handled by checkout.session.completed)
+      if (invoice.billing_reason !== 'subscription_create') {
+        const customerId = invoice.customer as string;
+        const customer = await stripe.customers.retrieve(customerId);
+        const email = (customer as Stripe.Customer).email;
+
+        if (email) {
+          const updatedUser = await User.findOneAndUpdate(
+            { email: email.toLowerCase() },
+            {
+              has_paid: true,
+              updated_at: new Date(),
+            },
+            { new: true }
+          );
+
+          if (updatedUser) {
+            console.log(`✅ Recurring payment successful for ${email}`);
+          }
+        }
       }
     }
 
@@ -116,18 +133,19 @@ export async function POST(req: NextRequest) {
         const email = (customer as Stripe.Customer).email;
 
         if (email) {
-          const db = await mongoClient.from('profiles');
-          const { error } = await db
-            .update({ has_paid: false })
-            .eq('email', email.toLowerCase());
-
-        if (error) {
-          console.error('❌ Error updating has_paid:', error);
-          return NextResponse.json(
-            { error: 'Failed to update profile' },
-            { status: 500 }
+          const updatedUser = await User.findOneAndUpdate(
+            { email: email.toLowerCase() },
+            {
+              has_paid: false,
+              updated_at: new Date(),
+            },
+            { new: true }
           );
-        }
+
+          if (!updatedUser) {
+            console.error('❌ User not found for email:', email);
+            return NextResponse.json({ error: 'User not found' }, { status: 404 });
+          }
 
           console.log(`✅ has_paid set to false for ${email}`);
         }
@@ -137,9 +155,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ received: true });
   } catch (error) {
     console.error('❌ Webhook handler error:', error);
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }

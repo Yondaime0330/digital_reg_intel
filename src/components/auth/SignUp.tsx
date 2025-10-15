@@ -22,7 +22,7 @@ import AuthPanel from './AuthPanel';
 
 export default function SignUp() {
   const router = useRouter();
-  const { isAuthenticated, loading: authLoading } = useAuth();
+  const { isAuthenticated, loading: authLoading, checkAuth } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
   const [isEmailVerified, setIsEmailVerified] = useState(false);
   const [showOtpModal, setShowOtpModal] = useState(false);
@@ -266,6 +266,9 @@ export default function SignUp() {
           username: values.username,
         })
       );
+
+      // Update Auth context state before navigation
+      await checkAuth();
 
       // 7. Welcome email
       await fetch('/api/welcome-email', {
