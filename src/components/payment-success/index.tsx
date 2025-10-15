@@ -2,12 +2,13 @@
 import { useEffect } from 'react';
 import { toast } from 'react-hot-toast';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { useAuth } from '@/lib/context/User.context';
 
 export default function Upgradepaymentsuccess() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const sessionId = searchParams?.get('session_id');
-
+  
   useEffect(() => {
     const completeUpgrade = async () => {
       if (!sessionId) {
@@ -22,7 +23,6 @@ export default function Upgradepaymentsuccess() {
         return;
       }
       const user = JSON.parse(storedUser);
-
       if (user) {
         const res = await fetch(`/api/get-upgradecustomerid?session_id=${sessionId}`);
         if (!res.ok) {
@@ -53,7 +53,6 @@ export default function Upgradepaymentsuccess() {
             has_paid: true,
           }),
         });
-
         if (!profileResponse.ok) {
           toast.error('Profile update failed');
           return;
@@ -91,7 +90,6 @@ export default function Upgradepaymentsuccess() {
           const signupData = await signupResponse.json();
           const user = signupData.user;
           if (!user) return;
-
           // Store tokens
           localStorage.setItem('access_token', signupData.session.access_token);
           localStorage.setItem('refresh_token', signupData.session.refresh_token);
@@ -142,7 +140,7 @@ export default function Upgradepaymentsuccess() {
         }
       }
     };
-
+  
     completeUpgrade();
   }, [router, sessionId]);
 
