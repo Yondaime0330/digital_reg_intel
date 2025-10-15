@@ -15,3 +15,5 @@ export { Notification, type INotification } from './Notification';
 export { UserActivity, type IUserActivity } from './UserActivity';
 export { ComplianceReport, type IComplianceReport } from './ComplianceReport';
 export { ScorecardItem, type IScorecardItem } from './ScorecardItem';
+export { ScrappedDocument, type IScrappedDocument } from './ScrappedDocument';
+export { ScrappedDate, type IScrappedDate } from './ScrappedDate';

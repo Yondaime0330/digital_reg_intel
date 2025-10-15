@@ -6,6 +6,9 @@ import Link from 'next/link';
 import Button from '../ui/Button';
 import { useRouter } from 'next/navigation';
 import { formatDate } from 'date-fns';
+import { useAuth } from '@/lib/context/User.context';
+import ScrappedDatesCard from './ScrappedDatesCard';
+import ScheduleUpdateCard from './ScheduleUpdateCard';
 
 export default function Dashboard() {
   const router = useRouter();
@@ -43,6 +46,8 @@ export default function Dashboard() {
   const [chatbotSource, setChatbotSource] = useState('');
   const [loadingChatbot, setLoadingChatbot] = useState(false);
   const [chatbotError, setChatbotError] = useState<string | null>(null);
+
+  const { refreshUserProfile } = useAuth();
 
   const fetchComplianceScore = async (userId: string) => {
     try {
@@ -330,6 +335,7 @@ export default function Dashboard() {
   }, []);
 
   useEffect(() => {
+    refreshUserProfile()
     const fetchUserData = async () => {
       try {
         const storedUser = localStorage.getItem('user');
@@ -662,24 +668,26 @@ export default function Dashboard() {
 
           {/* Enhanced input form */}
           <form onSubmit={handleChatbotSubmit} className="mb-6">
-            <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                <svg className="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
+            <div className="flex gap-3">
+              <div className="relative flex-1">
+                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                  <svg className="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  </svg>
+                </div>
+                <input
+                  type="text"
+                  placeholder="Ask a regulatory question..."
+                  value={chatbotQuery}
+                  onChange={(e) => setChatbotQuery(e.target.value)}
+                  className="w-full pl-12 pr-4 py-[8px] text-white placeholder-slate-400 rounded-xl border border-slate-600/50 dark:border-gray-600/50 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none transition-all duration-200"
+                  disabled={loadingChatbot}
+                />
               </div>
-              <input
-                type="text"
-                placeholder="Ask a regulatory question..."
-                value={chatbotQuery}
-                onChange={(e) => setChatbotQuery(e.target.value)}
-                className="w-full pl-12 pr-4 py-4 text-white placeholder-slate-400 rounded-xl border border-slate-600/50 dark:border-gray-600/50 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none transition-all duration-200 "
-                disabled={loadingChatbot}
-              />
               <Button
                 type="submit"
                 disabled={loadingChatbot || !chatbotQuery.trim()}
-                className="absolute right-2 top-2 bottom-2 px-6   text-[#FFFFFF] font-medium rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-6 py-[8px] text-[#FFFFFF] font-medium rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
               >
                 {loadingChatbot ? (
                   <div className="flex items-center gap-2">
@@ -799,7 +807,7 @@ export default function Dashboard() {
           {/* Enhanced CTA button */}
           <Button
             onClick={() => router.push('/regintelx')}
-            className="w-full text-[#FFFFFF] font-semibold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center gap-3"
+            className="w-full text-[#FFFFFF] font-semibold py-[8px] rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center gap-3"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
@@ -913,6 +921,16 @@ export default function Dashboard() {
             View all activity
           </Button>
         </div>
+      </div>
+
+      {/* Schedule Update Section */}
+      <div className="mb-8  mt-8">
+        <ScheduleUpdateCard />
+      </div>
+
+      {/* Regulatory Activity Section */}
+      <div className="mb-8">
+        <ScrappedDatesCard daysBack={30} />
       </div>
     </section>
   );

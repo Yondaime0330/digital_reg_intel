@@ -4,6 +4,7 @@ import { Loader, ExternalLink, CreditCard, Calendar, CheckCircle } from 'lucide-
 import type { Stripe } from 'stripe';
 import Button from '../ui/Button';
 import toast from 'react-hot-toast';
+import { useAuth } from '@/lib/context/User.context';
 // Extended Invoice interface to include all necessary properties
 interface Invoice {
   id: string;
@@ -130,12 +131,13 @@ export default function Subscription() {
   const [cancellationMessage, setCancellationMessage] = useState('');
   const [selectedPlanId, setSelectedPlanId] = useState<string>(availablePlans[0].priceId);
   const router = useRouter();
-
+  const { refreshUserProfile } = useAuth();
   const currencySymbols: { [key: string]: string } = {
     USD: '$',
   };
 
   useEffect(() => {
+    refreshUserProfile()
     const fetchUserData = async () => {
       const storedUser = localStorage.getItem('user');
       const user = storedUser ? JSON.parse(storedUser) : null;
@@ -253,7 +255,7 @@ export default function Subscription() {
         alert('Your subscription has been canceled');
         setCancellationMessage('Your subscription has been canceled.');
         setSubscriptionData(null);
-
+        refreshUserProfile()
         // Optional: clear any local/session state related to subscription
         // router.push('/chooseplan'); // Redirect user
       } else {

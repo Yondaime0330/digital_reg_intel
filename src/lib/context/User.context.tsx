@@ -29,6 +29,7 @@ interface AuthContextType {
   login: (email: string, password: string) => Promise<{ success: boolean; message: string }>;
   logout: () => Promise<void>;
   refreshSession: () => Promise<void>;
+  refreshUserProfile: () => Promise<void>;
   checkAuth: () => Promise<boolean>;
 }
 
@@ -88,6 +89,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
     initializeAuth();
   }, []);
+
 
   const clearAuthState = async () => {
     setUser(null);
@@ -152,7 +154,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     try {
       // Only access localStorage on client side
       if (typeof window === 'undefined') return;
-
+      
       const refreshToken = localStorage.getItem('refresh_token');
       if (!refreshToken) {
         await clearAuthState();
@@ -189,12 +191,63 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
   }, []);
 
+  const refreshUserProfile = useCallback(async () => {
+    try {
+      // Only access localStorage on client side
+      if (typeof window === 'undefined') return;
+      
+      const storedUser = localStorage.getItem('user');
+      const accessToken = localStorage.getItem('access_token');
+      
+      if (!storedUser || !accessToken) {
+        console.error('No user or token found in localStorage');
+        return;
+      }
+
+      const user = JSON.parse(storedUser);
+      
+      // Fetch updated user profile from server
+      const response = await fetch(`/api/user/profile?userId=${user.id}`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        console.error('Failed to fetch updated user profile');
+        return;
+      }
+
+      const updatedProfile = await response.json();
+      
+      // Update localStorage with the fresh profile data
+      const updatedUser = {
+        ...user,
+        has_paid: updatedProfile.has_paid,
+        stripe_customer_id: updatedProfile.stripe_customer_id,
+        stripe_subscription_id: updatedProfile.stripe_subscription_id,
+        updated_at: updatedProfile.updated_at,
+      };
+
+      localStorage.setItem('user', JSON.stringify(updatedUser));
+      
+      // Update state
+      setUser(updatedUser);
+      setUserProfile(updatedUser);
+      
+      console.log('✅ User profile refreshed from server');
+    } catch (error) {
+      console.error('Error refreshing user profile:', error);
+    }
+  }, []);
+
   const checkAuth = useCallback(async (): Promise<boolean> => {
     // Only access localStorage on client side
     if (typeof window === 'undefined') return false;
-
+    
     const token = localStorage.getItem('access_token');
-    const refreshToken = localStorage.getItem('refresh_token');
     const storedUser = localStorage.getItem('user');
 
     if (!token || !storedUser) {
@@ -205,21 +258,17 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     // Verify token is still valid
     try {
       const parsedUser = JSON.parse(storedUser);
-
-      // Always update state to ensure consistency
-      setUser(parsedUser);
-      setUserProfile(parsedUser);
-      setSession({
-        access_token: token,
-        refresh_token: refreshToken || '',
-      });
-
+      // Only update state if it's different from current state
+      if (!user || user.id !== parsedUser.id) {
+        setUser(parsedUser);
+        setUserProfile(parsedUser);
+      }
       return true;
     } catch (error) {
       await clearAuthState();
       return false;
     }
-  }, []);
+  }, [user]);
 
   const value: AuthContextType = {
     user,
@@ -230,6 +279,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     login,
     logout,
     refreshSession,
+    refreshUserProfile,
     checkAuth,
   };
 
