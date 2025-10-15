@@ -7,6 +7,8 @@ import Button from '../ui/Button';
 import { useRouter } from 'next/navigation';
 import { formatDate } from 'date-fns';
 import { useAuth } from '@/lib/context/User.context';
+import ScrappedDatesCard from './ScrappedDatesCard';
+import ScheduleUpdateCard from './ScheduleUpdateCard';
 
 export default function Dashboard() {
   const router = useRouter();
@@ -919,6 +921,16 @@ export default function Dashboard() {
             View all activity
           </Button>
         </div>
+      </div>
+
+      {/* Schedule Update Section */}
+      <div className="mb-8  mt-8">
+        <ScheduleUpdateCard />
+      </div>
+
+      {/* Regulatory Activity Section */}
+      <div className="mb-8">
+        <ScrappedDatesCard daysBack={30} />
       </div>
     </section>
   );
