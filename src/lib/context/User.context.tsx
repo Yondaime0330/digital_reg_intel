@@ -152,7 +152,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     try {
       // Only access localStorage on client side
       if (typeof window === 'undefined') return;
-      
+
       const refreshToken = localStorage.getItem('refresh_token');
       if (!refreshToken) {
         await clearAuthState();
@@ -192,8 +192,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const checkAuth = useCallback(async (): Promise<boolean> => {
     // Only access localStorage on client side
     if (typeof window === 'undefined') return false;
-    
+
     const token = localStorage.getItem('access_token');
+    const refreshToken = localStorage.getItem('refresh_token');
     const storedUser = localStorage.getItem('user');
 
     if (!token || !storedUser) {
@@ -204,17 +205,21 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     // Verify token is still valid
     try {
       const parsedUser = JSON.parse(storedUser);
-      // Only update state if it's different from current state
-      if (!user || user.id !== parsedUser.id) {
-        setUser(parsedUser);
-        setUserProfile(parsedUser);
-      }
+
+      // Always update state to ensure consistency
+      setUser(parsedUser);
+      setUserProfile(parsedUser);
+      setSession({
+        access_token: token,
+        refresh_token: refreshToken || '',
+      });
+
       return true;
     } catch (error) {
       await clearAuthState();
       return false;
     }
-  }, [user]);
+  }, []);
 
   const value: AuthContextType = {
     user,
