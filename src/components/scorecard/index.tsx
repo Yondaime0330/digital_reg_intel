@@ -506,7 +506,7 @@ export default function Scorecard() {
                         {(currentPage - 1) * itemsPerPage + index + 1}
                       </td>
                       <td className="px-4 py-4 text-[16px] text-white font-medium">
-                        {item.company_name}
+                        {item.company_name == 'Company' ? '-' : item.company_name}
                       </td>
                       <td className="px-4 py-4 text-[16px]">
                         <span

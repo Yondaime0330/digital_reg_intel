@@ -16,6 +16,7 @@ interface User {
   suspended_at?: string;
   suspended_reason?: string;
   profile_image?: string;
+  expiration_date?: string;
   created_at: string;
   updated_at: string;
   job_title: string;
@@ -44,6 +45,7 @@ export default function UserManagement() {
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [showSuspendModal, setShowSuspendModal] = useState(false);
   const [showResetModal, setShowResetModal] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [suspendReason, setSuspendReason] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [sendEmail, setSendEmail] = useState(true);
@@ -175,6 +177,29 @@ export default function UserManagement() {
     }
   });
 
+  // Delete user mutation
+  const deleteUserMutation = useMutation({
+    mutationFn: async (userId: string) => {
+      const response = await fetch(`/api/admin/users/${userId}`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+        }
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to delete user');
+      }
+
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['users'] });
+      setShowDeleteModal(false);
+      setSelectedUser(null);
+    }
+  });
+
   const handleSuspend = (user: User) => {
     setSelectedUser(user);
     setShowSuspendModal(true);
@@ -189,6 +214,11 @@ export default function UserManagement() {
   const handleResetPassword = (user: User) => {
     setSelectedUser(user);
     setShowResetModal(true);
+  };
+
+  const handleDeleteUser = (user: User) => {
+    setSelectedUser(user);
+    setShowDeleteModal(true);
   };
 
   const handleSuspendSubmit = () => {
@@ -210,6 +240,12 @@ export default function UserManagement() {
     }
   };
 
+  const handleDeleteSubmit = () => {
+    if (selectedUser) {
+      deleteUserMutation.mutate(selectedUser.id);
+    }
+  };
+
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('en-US', {
       year: 'numeric',
@@ -218,6 +254,88 @@ export default function UserManagement() {
       hour: '2-digit',
       minute: '2-digit'
     });
+  };
+
+  const getExpirationBadge = (user: User) => {
+    const now = new Date();
+    
+    // For paid users, use expiration_date if available
+    if (user.has_paid && user.expiration_date) {
+      const expiration = new Date(user.expiration_date);
+      const isExpired = expiration < now;
+      const isExpiringSoon = expiration < new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000); // 7 days
+
+      if (isExpired) {
+        return (
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[14px] font-medium bg-red-100 text-red-800">
+            Expired
+          </span>
+        );
+      } else if (isExpiringSoon) {
+        return (
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[14px] font-medium bg-yellow-100 text-yellow-800">
+            Expires Soon
+          </span>
+        );
+      } else {
+        return (
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[14px] font-medium bg-green-100 text-green-800">
+            Active
+          </span>
+        );
+      }
+    }
+    
+    // For free users, calculate 14-day trial from created_at
+    if (!user.has_paid) {
+      const createdDate = new Date(user.created_at);
+      const trialEndDate = new Date(createdDate.getTime() + (14 * 24 * 60 * 60 * 1000)); // 14 days
+      const isTrialExpired = now > trialEndDate;
+      const isTrialExpiringSoon = now > new Date(trialEndDate.getTime() - (7 * 24 * 60 * 60 * 1000)); // 7 days before trial ends
+
+      if (isTrialExpired) {
+        return (
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[14px] font-medium bg-red-100 text-red-800">
+            Trial Expired
+          </span>
+        );
+      } else if (isTrialExpiringSoon) {
+        return (
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[14px] font-medium bg-yellow-100 text-yellow-800">
+            Trial Expires Soon
+          </span>
+        );
+      } else {
+        return (
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[14px] font-medium bg-blue-100 text-blue-800">
+            Free Trial
+          </span>
+        );
+      }
+    }
+    
+    // Fallback for paid users without expiration_date
+    return (
+      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[14px] font-medium bg-green-100 text-green-800">
+        Active
+      </span>
+    );
+  };
+
+  const getExpirationDate = (user: User) => {
+    // For paid users, return expiration_date if available
+    if (user.has_paid && user.expiration_date) {
+      return user.expiration_date;
+    }
+    
+    // For free users, calculate trial end date
+    if (!user.has_paid) {
+      const createdDate = new Date(user.created_at);
+      const trialEndDate = new Date(createdDate.getTime() + (14 * 24 * 60 * 60 * 1000)); // 14 days
+      return trialEndDate.toISOString();
+    }
+    
+    return null;
   };
 
   const getStatusBadge = (user: User) => {
@@ -287,7 +405,7 @@ export default function UserManagement() {
 
   if (error) {
     return (
-      <section className="w-full flex flex-col px-6 md:px-8 lg:px-4 gap-[16px] max-w-[1080px] mx-auto py-[70px] lg:py-[3%]">
+      <section className="w-full flex flex-col px-6 md:px-8 lg:px-4 gap-[16px] max-w-[1440px] mx-auto py-[70px] lg:py-[3%]">
         <div className="text-center text-red-600">
           Error loading users: {error.message}
         </div>
@@ -299,7 +417,7 @@ export default function UserManagement() {
   const pagination: Pagination = usersData?.pagination;
 
   return (
-    <section className="w-full flex flex-col px-6 md:px-8 lg:px-4 gap-[16px] max-w-[1080px] mx-auto py-[70px] lg:py-[3%]">
+    <section className="w-full flex flex-col px-6 md:px-8 lg:px-4 gap-[16px] max-w-[1440px] mx-auto py-[70px] lg:py-[3%]">
       {/* Page Title */}
       <div className="flex flex-col gap-1 md:gap-2">
         <h1 className="leading-[0.95] tracking-[-0.02em] text-2xl sm:text-3xl md:text-4xl font-extrabold">
@@ -390,18 +508,18 @@ export default function UserManagement() {
                 <th className="px-4 py-3 text-left text-[14px] font-medium uppercase tracking-wider">
                   Role & Job
                 </th>
-                {/* <th className="px-4 py-3 text-left text-[14px] font-medium uppercase tracking-wider">
-                  Status
-                </th> */}
                 <th className="px-4 py-3 text-left text-[14px] font-medium uppercase tracking-wider">
                   Payment
                 </th>
                 <th className="px-4 py-3 text-left text-[14px] font-medium uppercase tracking-wider">
+                  Expiration
+                </th>
+                <th className="px-4 py-3 text-left text-[14px] font-medium uppercase tracking-wider">
                   Joined
                 </th>
-                {/* <th className="px-4 py-3 text-left text-[14px] font-medium uppercase tracking-wider">
+                <th className="px-4 py-3 text-left text-[14px] font-medium uppercase tracking-wider">
                   Actions
-                </th> */}
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200">
@@ -459,33 +577,31 @@ export default function UserManagement() {
                         <div className="text-[12px] text-blue-400 mt-1">2FA Enabled</div>
                       )}
                     </td>
+                    <td className="px-4 py-4 whitespace-nowrap">
+                      {getExpirationBadge(user)}
+                      {getExpirationDate(user) && (
+                        <div className="text-[12px] text-gray-500 mt-1">
+                          {formatDate(getExpirationDate(user)!)}
+                        </div>
+                      )}
+                    </td>
                     <td className="px-4 py-4 whitespace-nowrap text-[16px]">
                       {formatDate(user.created_at)}
                     </td>
                     <td className="px-4 py-4 whitespace-nowrap">
                       <div className="flex space-x-2">
-                        {/* {user.is_suspended ? (
-                          <Button
-                            onClick={() => handleUnsuspend(user.id)}
-                            className="bg-green-600 text-[#FFFFFF] hover:bg-green-700 text-[14px] px-3 py-2"
-                            disabled={unsuspendUserMutation.isPending}
-                          >
-                            Unsuspend
-                          </Button>
-                        ) : (
-                          <Button
-                            onClick={() => handleSuspend(user)}
-                            className="bg-red-600 text-[#FFFFFF] hover:bg-red-700 text-[14px] px-3 py-2"
-                          >
-                            Suspend
-                          </Button>
-                        )} */}
-                        {/* <Button
+                        <Button
                           onClick={() => handleResetPassword(user)}
                           className="bg-blue-600 text-[#FFFFFF] hover:bg-blue-700 text-[14px] px-3 py-2"
                         >
                           Reset Password
-                        </Button> */}
+                        </Button>
+                        <Button
+                          onClick={() => handleDeleteUser(user)}
+                          className="bg-red-600 text-[#FFFFFF] hover:bg-red-700 text-[14px] px-3 py-2"
+                        >
+                          Delete
+                        </Button>
                       </div>
                     </td>
                   </tr>
@@ -549,32 +665,28 @@ export default function UserManagement() {
                     {user.twofa_enabled && (
                       <div className="text-blue-400">2FA Enabled</div>
                     )}
+                    <div><span className="font-medium">Expiration:</span> {getExpirationBadge(user)}</div>
+                    {getExpirationDate(user) && (
+                      <div className="text-[12px] text-gray-500">
+                        {formatDate(getExpirationDate(user)!)}
+                      </div>
+                    )}
                     <div><span className="font-medium">Joined:</span> {formatDate(user.created_at)}</div>
                   </div>
 
                   <div className="flex space-x-2">
-                    {/* {user.is_suspended ? (
-                      <Button
-                        onClick={() => handleUnsuspend(user.id)}
-                        className="flex-1 bg-green-600 text-[#FFFFFF] hover:bg-green-700 text-[14px] py-2"
-                        disabled={unsuspendUserMutation.isPending}
-                      >
-                        Unsuspend
-                      </Button>
-                    ) : (
-                      <Button
-                        onClick={() => handleSuspend(user)}
-                        className="flex-1 bg-red-600 text-[#FFFFFF] hover:bg-red-700 text-[14px] py-2"
-                      >
-                        Suspend
-                      </Button>
-                    )} */}
-                    {/* <Button
+                    <Button
                       onClick={() => handleResetPassword(user)}
                       className="flex-1 bg-blue-600 text-[#FFFFFF] hover:bg-blue-700 text-[14px] py-2"
                     >
                       Reset Password
-                    </Button> */}
+                    </Button>
+                    <Button
+                      onClick={() => handleDeleteUser(user)}
+                      className="flex-1 bg-red-600 text-[#FFFFFF] hover:bg-red-700 text-[14px] py-2"
+                    >
+                      Delete
+                    </Button>
                   </div>
                 </div>
               ))}
@@ -726,6 +838,42 @@ export default function UserManagement() {
                   className="px-4 py-2 bg-blue-600 text-[#FFFFFF] rounded-md hover:bg-blue-700 disabled:opacity-50"
                 >
                   {resetPasswordMutation.isPending ? 'Resetting...' : 'Reset Password'}
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete User Modal */}
+      {showDeleteModal && selectedUser && (
+        <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+          <div className="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+            <div className="mt-3">
+              <h3 className="text-lg font-medium text-gray-900 mb-4">
+                Delete User: {selectedUser.username || selectedUser.email}
+              </h3>
+              <div className="mb-4">
+                <p className="text-sm text-gray-600">
+                  Are you sure you want to delete this user? This action cannot be undone and will permanently remove all user data.
+                </p>
+              </div>
+              <div className="flex justify-end space-x-3">
+                <Button
+                  onClick={() => {
+                    setShowDeleteModal(false);
+                    setSelectedUser(null);
+                  }}
+                  className="px-4 py-2 bg-gray-600 text-[#FFFFFF] rounded-md hover:bg-gray-700"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  onClick={handleDeleteSubmit}
+                  disabled={deleteUserMutation.isPending}
+                  className="px-4 py-2 bg-red-600 text-[#FFFFFF] rounded-md hover:bg-red-700 disabled:opacity-50"
+                >
+                  {deleteUserMutation.isPending ? 'Deleting...' : 'Delete User'}
                 </Button>
               </div>
             </div>
