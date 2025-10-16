@@ -49,11 +49,14 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
       );
     }
 
-    // Return the scorecard data with minimal transformation
+    // Return the scorecard data with the new structure
     return NextResponse.json({
       _id: scorecard._id.toString(),
       id: scorecard._id.toString(),
       company_name: scorecard.input?.company || 'N/A',
+      industry_focus: scorecard.input?.industry_focus || [],
+      jurisdictions: scorecard.input?.jurisdictions || [],
+      used_docs: scorecard.input?.used_docs || [],
       result: scorecard.result || {},
       created_at: scorecard.created_at,
     });

@@ -328,6 +328,46 @@ export default function StreamingReport() {
                           timeZone: 'America/New_York',
                         })}
                   </p>
+                  <p className="text-sm text-gray-500 mt-1">
+                    Based on regulations and enforcement data current as of{' '}
+                    {scorecardData.created_at
+                      ? (() => {
+                          try {
+                            // Try to parse the date as-is first
+                            const date = new Date(scorecardData.created_at);
+                            if (!isNaN(date.getTime())) {
+                              return date.toLocaleDateString('en-US', {
+                                year: 'numeric',
+                                month: 'long',
+                              });
+                            }
+                            // If that fails, try with the "000" to "z" replacement
+                            const modifiedDate = scorecardData.created_at.replace("000", "z");
+                            const modifiedDateObj = new Date(modifiedDate);
+                            if (!isNaN(modifiedDateObj.getTime())) {
+                              return modifiedDateObj.toLocaleDateString('en-US', {
+                                year: 'numeric',
+                                month: 'long',
+                              });
+                            }
+                            // If both fail, use current date
+                            return new Date().toLocaleDateString('en-US', {
+                              year: 'numeric',
+                              month: 'long',
+                            });
+                          } catch (error) {
+                            console.error('Date parsing error:', error);
+                            return new Date().toLocaleDateString('en-US', {
+                              year: 'numeric',
+                              month: 'long',
+                            });
+                          }
+                        })()
+                      : new Date().toLocaleDateString('en-US', {
+                          year: 'numeric',
+                          month: 'long',
+                        })}
+                  </p>
                   {/* Industry and Jurisdictions */}
                   <div className="flex flex-wrap gap-2 mt-2">
                     {scorecardData.input?.industry_focus?.map((industry: string) => (
@@ -456,7 +496,7 @@ export default function StreamingReport() {
             <div className="flex gap-4">
               <Button
                 onClick={handleBackToScorecard}
-                className="bg-blue-600 hover:bg-blue-700 text-white"
+                className="bg-blue-600 hover:bg-blue-700 text-[#FFFFFF]"
               >
                 Back to Scorecard Dashboard
               </Button>
