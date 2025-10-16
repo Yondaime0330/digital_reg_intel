@@ -118,7 +118,10 @@ export default function UserManagement() {
       return response.json();
     },
     onSuccess: () => {
+      // Invalidate all user-related queries to refresh the table
       queryClient.invalidateQueries({ queryKey: ['users'] });
+      // Also refetch the current query to ensure immediate update
+      queryClient.refetchQueries({ queryKey: ['users'] });
       setShowSuspendModal(false);
       setSelectedUser(null);
       setSuspendReason('');
@@ -142,7 +145,10 @@ export default function UserManagement() {
       return response.json();
     },
     onSuccess: () => {
+      // Invalidate all user-related queries to refresh the table
       queryClient.invalidateQueries({ queryKey: ['users'] });
+      // Also refetch the current query to ensure immediate update
+      queryClient.refetchQueries({ queryKey: ['users'] });
     }
   });
 
@@ -165,7 +171,10 @@ export default function UserManagement() {
       return response.json();
     },
     onSuccess: (data) => {
+      // Invalidate all user-related queries to refresh the table
       queryClient.invalidateQueries({ queryKey: ['users'] });
+      // Also refetch the current query to ensure immediate update
+      queryClient.refetchQueries({ queryKey: ['users'] });
       setShowResetModal(false);
       setSelectedUser(null);
       setNewPassword('');
@@ -194,7 +203,10 @@ export default function UserManagement() {
       return response.json();
     },
     onSuccess: () => {
+      // Invalidate all user-related queries to refresh the table
       queryClient.invalidateQueries({ queryKey: ['users'] });
+      // Also refetch the current query to ensure immediate update
+      queryClient.refetchQueries({ queryKey: ['users'] });
       setShowDeleteModal(false);
       setSelectedUser(null);
     }

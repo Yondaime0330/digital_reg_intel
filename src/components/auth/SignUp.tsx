@@ -270,18 +270,20 @@ export default function SignUp() {
       // Update Auth context state before navigation
       await checkAuth();
 
-      // 7. Welcome email
-      await fetch('/api/welcome-email', {
+      // 7. Welcome email (don't wait for this to complete)
+      fetch('/api/welcome-email', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           email: values.email,
           username: values.username,
         }),
-      });
+      }).catch(err => console.error('Welcome email failed:', err));
 
       toast.success('Signup successful! Please choose a plan.');
-      router.push('/dashboard');
+      
+      // Force a page refresh to ensure all state is properly synchronized
+      window.location.href = '/dashboard';
     } catch (err) {
       console.error('Unexpected error during registration:', err);
       toast.error('Unexpected error during registration.');
