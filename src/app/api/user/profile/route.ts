@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
     }
 
     const user = await User.findById(userId)
-      .select('username email has_paid twofa_enabled created_at stripe_subscription_id profile_image')
+      .select('username email has_paid twofa_enabled created_at stripe_subscription_id profile_image role')
       .lean()
       .exec();
 

@@ -285,12 +285,14 @@ export default function ComplianceAssessment() {
             <button
               onClick={() => setStep((s) => Math.max(s - 1, 0))}
               disabled={step === 0}
-              className={`flex items-center justify-center gap-1 px-3 py-2 rounded-md text-sm sm:text-[18px] text-[#333333] bg-[#D4D4D44D] hover:bg-gray-100 disabled:opacity-90 ${
+              className={`flex items-center justify-center gap-1 px-3 py-2 rounded-md text-sm sm:text-[18px] text-[#333333] bg-[#2A5BD7] disabled:opacity-90 ${
                 step === 0 ? 'cursor-not-allowed' : 'cursor-pointer'
               }`}
             >
               <ArrowLeft size={16} />
-              <span className="text-[#FFFFFF]">Previous</span>
+              <span className={`text-[#FFFFFF] ${
+                step === 0 ? 'cursor-not-allowed' : 'cursor-pointer'
+              }`}>Previous</span>
             </button>
 
             {step === totalSteps - 1 ? (
@@ -306,7 +308,8 @@ export default function ComplianceAssessment() {
                 ) : (
                   <>
                     <CheckCircle size={18} className="text-[#FFFFFF]" />
-                    <span className="text-[#FFFFFF]">Generate Compliance Summary</span>
+                    <span className={`text-[#FFFFFF] ${!answers[current.id] ||
+                      (Array.isArray(answers[current.id]) && answers[current.id].length === 0) ? 'cursor-not-allowed' : 'cursor-pointer'}`}>Generate Compliance Summary</span>
                   </>
                 )}
               </button>
@@ -320,11 +323,12 @@ export default function ComplianceAssessment() {
                 className={`flex items-center justify-center gap-1 text-sm sm:text-[18px] px-3 py-2 rounded-md transition ${
                   !answers[current.id] ||
                   (Array.isArray(answers[current.id]) && answers[current.id].length === 0)
-                    ? 'bg-[#D4D4D44D] text-gray-500 cursor-not-allowed'
+                    ? 'bg-[#2A5BD7] text-[#FFFFFF] cursor-not-allowed'
                     : 'bg-[#2A5BD7] text-[#FFFFFF] cursor-pointer'
                 }`}
               >
-                <span className="text-[#FFFFFF]">Next</span>
+                <span className={`text-[#FFFFFF] ${!answers[current.id] ||
+                  (Array.isArray(answers[current.id]) && answers[current.id].length === 0) ? 'cursor-not-allowed' : 'cursor-pointer'}`}>Next</span>
                 <ArrowRight size={16} />
               </button>
             )}

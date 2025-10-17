@@ -100,6 +100,7 @@ export async function POST(request: NextRequest) {
         twofa_enabled: user.twofa_enabled,
         created_at: user.created_at,
         last_login: new Date().toISOString(),
+        role: user.role,
       },
       session: {
         access_token: accessToken,

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { twMerge } from 'tailwind-merge';
+import { useRole } from '@/lib/hooks/useRole';
 import { 
   Home, 
   Sparkles, 
@@ -14,7 +15,9 @@ import {
   Settings,
   MessageSquare,
   Calendar,
-  Activity
+  Activity,
+  Database,
+  Users
 } from 'lucide-react';
 
 interface MenuItem {
@@ -37,13 +40,15 @@ const icons = {
   settings: (className: string) => <Settings className={className} size={16} />,
   message: (className: string) => <MessageSquare className={className} size={16} />,
   calendar: (className: string) => <Calendar className={className} size={16} />,
-  activity: (className: string) => <Activity className={className} size={16} />
+  activity: (className: string) => <Activity className={className} size={16} />,
+  database: (className: string) => <Database className={className} size={16} />,
+  users: (className: string) => <Users className={className} size={16} />
 };
 
 const SidebarMenu = () => {
   const pathname = usePathname()
-
-  const menuItems: MenuItem[] = [
+  const { isAdmin } = useRole()
+  const baseMenuItems: MenuItem[] = [
     {
       id: 'dashboard',
       label: 'Dashboard',
@@ -115,6 +120,28 @@ const SidebarMenu = () => {
       active: pathname === '/contact'
     }
   ]
+
+  const adminMenuItems: MenuItem[] = [
+    {
+      id: 'data-management',
+      label: 'Data Management',
+      iconName: 'database',
+      href: '/data-management',
+      active: pathname === '/data-management'
+    },
+    {
+      id: 'user-management',
+      label: 'User Management',
+      iconName: 'users',
+      href: '/user-management',
+      active: pathname === '/user-management'
+    }
+  ]
+
+  // Combine base menu items with admin items if user is admin
+  const menuItems = isAdmin() 
+    ? [...baseMenuItems, ...adminMenuItems]
+    : baseMenuItems
 
   return (
     <nav className="flex flex-col justify-start items-center w-full">

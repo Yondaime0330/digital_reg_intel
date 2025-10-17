@@ -34,12 +34,17 @@ async function getUsers(request: NextRequest, user: any) {
       query.is_suspended = false;
     }
 
+    // Add role filter to MongoDB query
+    if (role) {
+      query.role = role;
+    }
+
     // Calculate pagination
     const skip = (page - 1) * limit;
 
     // Get users with pagination
     const users = await User.find(query)
-      .select('_id email username has_paid twofa_enabled is_suspended suspended_at suspended_reason profile_image created_at updated_at')
+      .select('_id email username role has_paid twofa_enabled is_suspended suspended_at suspended_reason profile_image created_at updated_at')
       .sort({ [sortBy]: sortOrder === 'desc' ? -1 : 1 })
       .skip(skip)
       .limit(limit)
@@ -66,6 +71,7 @@ async function getUsers(request: NextRequest, user: any) {
         id: user._id.toString(),
         email: user.email,
         username: user.username,
+        role: user.role, // System role (admin/user)
         has_paid: user.has_paid,
         twofa_enabled: user.twofa_enabled,
         is_suspended: user.is_suspended,
@@ -76,21 +82,15 @@ async function getUsers(request: NextRequest, user: any) {
         updated_at: user.updated_at,
         job_title: metadata?.job_title || '',
         phone_number: metadata?.phone_number || '',
-        user_role: metadata?.user_role || '',
+        user_role: metadata?.user_role || '', // Job role
         focus_domains: metadata?.focus_domains || [],
         jurisdictions: metadata?.jurisdictions || []
       };
     });
 
-    // Filter by role if specified
-    let filteredUsers = usersWithMetadata;
-    if (role) {
-      filteredUsers = usersWithMetadata.filter(user => user.user_role === role);
-    }
-
     return NextResponse.json({
       success: true,
-      users: filteredUsers,
+      users: usersWithMetadata,
       pagination: {
         currentPage: page,
         totalPages,
@@ -113,7 +113,7 @@ async function getUsers(request: NextRequest, user: any) {
 async function createUser(request: NextRequest, user: any) {
   try {
     const body = await request.json();
-    const { email, username, password, role, job_title, phone_number, focus_domains, jurisdictions } = body;
+    const { email, username, password, role, job_title, phone_number, user_role, focus_domains, jurisdictions } = body;
 
     await connectToMongoDB();
 
@@ -129,10 +129,11 @@ async function createUser(request: NextRequest, user: any) {
       );
     }
 
-    // Create user
+    // Create user with system role
     const newUser = await User.create({
       email: email.toLowerCase(),
       username,
+      role: role || 'user', // System role (admin/user)
       has_paid: false,
       twofa_enabled: false,
       is_suspended: false,
@@ -145,7 +146,7 @@ async function createUser(request: NextRequest, user: any) {
       user_id: userId,
       job_title,
       phone_number,
-      user_role: role,
+      user_role: user_role, // Job role (different from system role)
       focus_domains: focus_domains || [],
       jurisdictions: jurisdictions || [],
       created_at: new Date(),
@@ -158,7 +159,8 @@ async function createUser(request: NextRequest, user: any) {
       user: {
         id: userId,
         email: newUser.email,
-        username: newUser.username
+        username: newUser.username,
+        role: newUser.role
       }
     });
 

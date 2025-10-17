@@ -10,6 +10,7 @@ interface User {
   id: string;
   email: string;
   username: string;
+  role: 'admin' | 'user'; // System role
   has_paid: boolean;
   twofa_enabled: boolean;
   is_suspended: boolean;
@@ -21,7 +22,7 @@ interface User {
   updated_at: string;
   job_title: string;
   phone_number: string;
-  user_role: string;
+  user_role: string; // Job role
   focus_domains: string[];
   jurisdictions: string[];
 }
@@ -46,9 +47,11 @@ export default function UserManagement() {
   const [showSuspendModal, setShowSuspendModal] = useState(false);
   const [showResetModal, setShowResetModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [showRoleModal, setShowRoleModal] = useState(false);
   const [suspendReason, setSuspendReason] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [sendEmail, setSendEmail] = useState(true);
+  const [newRole, setNewRole] = useState<'admin' | 'user'>('user');
 
   const queryClient = useQueryClient();
 
@@ -212,6 +215,35 @@ export default function UserManagement() {
     }
   });
 
+  // Change user role mutation
+  const changeRoleMutation = useMutation({
+    mutationFn: async ({ userId, role }: { userId: string; role: 'admin' | 'user' }) => {
+      const response = await fetch(`/api/admin/users/${userId}/role`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+        },
+        body: JSON.stringify({ role })
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to change user role');
+      }
+
+      return response.json();
+    },
+    onSuccess: () => {
+      // Invalidate all user-related queries to refresh the table
+      queryClient.invalidateQueries({ queryKey: ['users'] });
+      // Also refetch the current query to ensure immediate update
+      queryClient.refetchQueries({ queryKey: ['users'] });
+      setShowRoleModal(false);
+      setSelectedUser(null);
+      setNewRole('user');
+    }
+  });
+
   const handleSuspend = (user: User) => {
     setSelectedUser(user);
     setShowSuspendModal(true);
@@ -231,6 +263,12 @@ export default function UserManagement() {
   const handleDeleteUser = (user: User) => {
     setSelectedUser(user);
     setShowDeleteModal(true);
+  };
+
+  const handleChangeRole = (user: User) => {
+    setSelectedUser(user);
+    setNewRole(user.role);
+    setShowRoleModal(true);
   };
 
   const handleSuspendSubmit = () => {
@@ -255,6 +293,15 @@ export default function UserManagement() {
   const handleDeleteSubmit = () => {
     if (selectedUser) {
       deleteUserMutation.mutate(selectedUser.id);
+    }
+  };
+
+  const handleRoleSubmit = () => {
+    if (selectedUser && newRole !== selectedUser.role) {
+      changeRoleMutation.mutate({
+        userId: selectedUser.id,
+        role: newRole
+      });
     }
   };
 
@@ -377,6 +424,18 @@ export default function UserManagement() {
     );
   };
 
+  const getRoleBadge = (role: 'admin' | 'user') => {
+    return role === 'admin' ? (
+      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[14px] font-medium bg-purple-100 text-purple-800">
+        Admin
+      </span>
+    ) : (
+      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[14px] font-medium bg-blue-100 text-blue-800">
+        User
+      </span>
+    );
+  };
+
   const getUserAvatar = (user: User) => {
     if (user.profile_image) {
       return (
@@ -473,7 +532,7 @@ export default function UserManagement() {
             </div>
           </div>
           <div className="flex gap-2">
-            {/* <select
+            <select
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value)}
               className="px-3 py-2 bg-white border border-gray-300 rounded-md text-gray-700 text-[14px] focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -481,8 +540,7 @@ export default function UserManagement() {
               <option value="">All Roles</option>
               <option value="admin">Admin</option>
               <option value="user">User</option>
-              <option value="analyst">Analyst</option>
-            </select> */}
+            </select>
             {/* <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
@@ -518,7 +576,10 @@ export default function UserManagement() {
                   User
                 </th>
                 <th className="px-4 py-3 text-left text-[14px] font-medium uppercase tracking-wider">
-                  Role & Job
+                  System Role
+                </th>
+                <th className="px-4 py-3 text-left text-[14px] font-medium uppercase tracking-wider">
+                  Job & Details
                 </th>
                 <th className="px-4 py-3 text-left text-[14px] font-medium uppercase tracking-wider">
                   Payment
@@ -566,7 +627,10 @@ export default function UserManagement() {
                       </div>
                     </td>
                     <td className="px-4 py-4 whitespace-nowrap">
-                      <div className="text-[16px]">{user.user_role || 'No role'}</div>
+                      {getRoleBadge(user.role)}
+                    </td>
+                    <td className="px-4 py-4 whitespace-nowrap">
+                      <div className="text-[16px]">{user.user_role || 'No job role'}</div>
                       <div className="text-[14px] text-gray-400">{user.job_title || 'No job title'}</div>
                       {user.focus_domains.length > 0 && (
                         <div className="text-[12px] text-gray-500">
@@ -602,6 +666,12 @@ export default function UserManagement() {
                     </td>
                     <td className="px-4 py-4 whitespace-nowrap">
                       <div className="flex space-x-2">
+                        <Button
+                          onClick={() => handleChangeRole(user)}
+                          className="bg-purple-600 text-[#FFFFFF] hover:bg-purple-700 text-[14px] px-3 py-2"
+                        >
+                          Change Role
+                        </Button>
                         <Button
                           onClick={() => handleResetPassword(user)}
                           className="bg-blue-600 text-[#FFFFFF] hover:bg-blue-700 text-[14px] px-3 py-2"
@@ -666,7 +736,8 @@ export default function UserManagement() {
                   </div>
 
                   <div className="space-y-2 text-[14px] text-gray-600">
-                    <div><span className="font-medium">Role:</span> {user.user_role || 'No role'}</div>
+                    <div><span className="font-medium">System Role:</span> {getRoleBadge(user.role)}</div>
+                    <div><span className="font-medium">Job Role:</span> {user.user_role || 'No job role'}</div>
                     <div><span className="font-medium">Job:</span> {user.job_title || 'No job title'}</div>
                     {user.phone_number && (
                       <div className="flex items-center gap-1">
@@ -687,6 +758,12 @@ export default function UserManagement() {
                   </div>
 
                   <div className="flex space-x-2">
+                    <Button
+                      onClick={() => handleChangeRole(user)}
+                      className="flex-1 bg-purple-600 text-[#FFFFFF] hover:bg-purple-700 text-[14px] py-2"
+                    >
+                      Change Role
+                    </Button>
                     <Button
                       onClick={() => handleResetPassword(user)}
                       className="flex-1 bg-blue-600 text-[#FFFFFF] hover:bg-blue-700 text-[14px] py-2"
@@ -886,6 +963,59 @@ export default function UserManagement() {
                   className="px-4 py-2 bg-red-600 text-[#FFFFFF] rounded-md hover:bg-red-700 disabled:opacity-50"
                 >
                   {deleteUserMutation.isPending ? 'Deleting...' : 'Delete User'}
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Change Role Modal */}
+      {showRoleModal && selectedUser && (
+        <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+          <div className="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+            <div className="mt-3">
+              <h3 className="text-lg font-medium text-gray-900 mb-4">
+                Change Role: {selectedUser.username || selectedUser.email}
+              </h3>
+              <div className="mb-4">
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Current Role: {getRoleBadge(selectedUser.role)}
+                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  New Role
+                </label>
+                <select
+                  value={newRole}
+                  onChange={(e) => setNewRole(e.target.value as 'admin' | 'user')}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  <option value="user">User</option>
+                  <option value="admin">Admin</option>
+                </select>
+              </div>
+              <div className="mb-4">
+                <p className="text-sm text-gray-600">
+                  Changing a user's role will affect their access to admin features. Admin users can access user management and data management pages.
+                </p>
+              </div>
+              <div className="flex justify-end space-x-3">
+                <Button
+                  onClick={() => {
+                    setShowRoleModal(false);
+                    setSelectedUser(null);
+                    setNewRole('user');
+                  }}
+                  className="px-4 py-2 bg-gray-600 text-[#FFFFFF] rounded-md hover:bg-gray-700"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  onClick={handleRoleSubmit}
+                  disabled={changeRoleMutation.isPending || newRole === selectedUser.role}
+                  className="px-4 py-2 bg-purple-600 text-[#FFFFFF] rounded-md hover:bg-purple-700 disabled:opacity-50"
+                >
+                  {changeRoleMutation.isPending ? 'Changing...' : 'Change Role'}
                 </Button>
               </div>
             </div>

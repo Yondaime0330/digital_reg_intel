@@ -4,6 +4,7 @@ export interface IUser extends Document {
   email: string;
   username?: string;
   password?: string; // For custom auth, if needed
+  role: 'admin' | 'user'; // System role for access control
   has_paid: boolean;
   twofa_enabled: boolean;
   twofa_secret?: string;
@@ -24,6 +25,7 @@ const UserSchema = new Schema<IUser>(
     email: { type: String, required: true, unique: true, lowercase: true },
     username: { type: String, index: true },
     password: String,
+    role: { type: String, enum: ['admin', 'user'], default: 'user', required: true },
     has_paid: { type: Boolean, default: false },
     twofa_enabled: { type: Boolean, default: false },
     twofa_secret: String,
