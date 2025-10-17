@@ -41,7 +41,7 @@ export async function GET(request: NextRequest) {
 
     // Fetch scorecards for the user with pagination
     const scorecards = await Scorecard.find(searchQuery)
-      .select('_id input.company result.risk_level created_at')
+      .select('_id input.company result.risk_level result.compliance_score result.urgency_level result.score_meaning created_at')
       .sort({ created_at: -1 })
       .skip(skip)
       .limit(limit)
@@ -53,6 +53,9 @@ export async function GET(request: NextRequest) {
       id: scorecard._id.toString(),
       company_name: scorecard.input?.company || 'N/A',
       risk_level: scorecard.result?.risk_level || 'Unknown',
+      compliance_score: scorecard.result?.compliance_score || 0,
+      urgency_level: scorecard.result?.urgency_level || 'Unknown',
+      score_meaning: scorecard.result?.score_meaning || '',
       timestamp: scorecard.created_at || new Date().toISOString(),
     }));
 

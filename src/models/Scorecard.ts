@@ -14,14 +14,11 @@ export interface IScorecard extends Document {
     decentralized_governance?: boolean;
     financial_regulator?: boolean;
     compliance_audits?: boolean;
-    used_docs?: {
-      docs: Array<{
-        source: string;
-        celex?: string | null;
-        document_number?: string | null;
-      }>;
-      updated_at: Date;
-    };
+    used_docs?: Array<{
+      source: string;
+      celex?: string | null;
+      document_number?: string | null;
+    }>;
   };
   result: {
     risk_summary?: string;
@@ -31,6 +28,11 @@ export interface IScorecard extends Document {
       content: string;
     }>;
     recommended_actions?: string[];
+    update_overview?: string;
+    urgency_level?: string;
+    compliance_score?: number;
+    score_meaning?: string;
+    risk_level?: string;
     new_since_last?: {
       industry?: string;
       regions?: string;
@@ -39,9 +41,6 @@ export interface IScorecard extends Document {
       call_to_action?: string;
       urgency_level?: string;
     };
-    compliance_score?: number;
-    risk_level?: string;
-    urgency_level?: string;
   };
   created_at: Date;
 }
@@ -61,16 +60,13 @@ const ScorecardSchema = new Schema<IScorecard>(
       decentralized_governance: Boolean,
       financial_regulator: Boolean,
       compliance_audits: Boolean,
-      used_docs: {
-        docs: [
-          {
-            source: String,
-            celex: { type: String, default: null },
-            document_number: { type: String, default: null },
-          },
-        ],
-        updated_at: Date,
-      },
+      used_docs: [
+        {
+          source: String,
+          celex: { type: String, default: null },
+          document_number: { type: String, default: null },
+        },
+      ],
     },
     result: {
       risk_summary: String,
@@ -82,6 +78,11 @@ const ScorecardSchema = new Schema<IScorecard>(
         },
       ],
       recommended_actions: [String],
+      update_overview: String,
+      urgency_level: String,
+      compliance_score: Number,
+      score_meaning: String,
+      risk_level: String,
       new_since_last: {
         industry: String,
         regions: String,
@@ -90,9 +91,6 @@ const ScorecardSchema = new Schema<IScorecard>(
         call_to_action: String,
         urgency_level: String,
       },
-      compliance_score: Number,
-      risk_level: String,
-      urgency_level: String,
     },
     created_at: { type: Date, default: Date.now },
   },

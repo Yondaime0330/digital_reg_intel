@@ -8,9 +8,16 @@ export interface IComplianceReport extends Document {
   inferred_region?: string[];
   compliance_score: number;
   risk_summary: string;
-  regulatory_focus: string[];
-  call_to_action: string;
+  key_regulatory_areas_of_concern: Array<{
+    region: string;
+    area: string;
+    content: string;
+  }>;
+  recommended_actions: string[];
+  update_overview: string;
   urgency_level: string;
+  score_meaning: string;
+  risk_level: string;
   whats_new_since_last?: any;
   created_at: Date;
   updated_at: Date;
@@ -25,9 +32,18 @@ const ComplianceReportSchema = new Schema<IComplianceReport>(
     inferred_region: { type: [String], default: [] },
     compliance_score: { type: Number, default: 0 },
     risk_summary: { type: String, default: '' },
-    regulatory_focus: { type: [String], default: [] },
-    call_to_action: { type: String, default: '' },
+    key_regulatory_areas_of_concern: [
+      {
+        region: String,
+        area: String,
+        content: String,
+      },
+    ],
+    recommended_actions: { type: [String], default: [] },
+    update_overview: { type: String, default: '' },
     urgency_level: { type: String, default: 'Pending' },
+    score_meaning: { type: String, default: '' },
+    risk_level: { type: String, default: '' },
     whats_new_since_last: { type: Schema.Types.Mixed, default: null },
     created_at: { type: Date, default: Date.now },
     updated_at: { type: Date, default: Date.now },

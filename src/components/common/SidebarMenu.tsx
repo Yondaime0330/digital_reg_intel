@@ -12,7 +12,9 @@ import {
   Book, 
   HelpCircle,
   Settings,
-  MessageSquare
+  MessageSquare,
+  Calendar,
+  Activity
 } from 'lucide-react';
 
 interface MenuItem {
@@ -33,7 +35,9 @@ const icons = {
   book: (className: string) => <Book className={className} size={16} />,
   help: (className: string) => <HelpCircle className={className} size={16} />,
   settings: (className: string) => <Settings className={className} size={16} />,
-  message: (className: string) => <MessageSquare className={className} size={16} />
+  message: (className: string) => <MessageSquare className={className} size={16} />,
+  calendar: (className: string) => <Calendar className={className} size={16} />,
+  activity: (className: string) => <Activity className={className} size={16} />
 };
 
 const SidebarMenu = () => {
@@ -68,6 +72,20 @@ const SidebarMenu = () => {
       href: '/scorecard',
       active: pathname === '/scorecard'
     },
+    // {
+    //   id: 'schedule-update',
+    //   label: 'Document Updates',
+    //   iconName: 'calendar',
+    //   href: '/schedule-update',
+    //   active: pathname === '/schedule-update'
+    // },
+    // {
+    //   id: 'scrapped-dates',
+    //   label: 'Regulatory Activity',
+    //   iconName: 'activity',
+    //   href: '/scrapped-dates',
+    //   active: pathname === '/scrapped-dates'
+    // },
     // {
     //   id: 'alerts',
     //   label: 'Alerts & Preferences',

@@ -14,6 +14,7 @@ export interface IUser extends Document {
   is_suspended: boolean;
   suspended_at?: Date;
   suspended_reason?: string;
+  expiration_date?: Date;
   created_at: Date;
   updated_at?: Date;
 }
@@ -33,6 +34,7 @@ const UserSchema = new Schema<IUser>(
     is_suspended: { type: Boolean, default: false },
     suspended_at: Date,
     suspended_reason: String,
+    expiration_date: Date,
     created_at: { type: Date, default: Date.now },
     updated_at: Date,
   },

@@ -81,12 +81,12 @@ export default function ProtectedRoute({
         const isValid = await checkAuth();
         if (!isValid) {
           router.push(redirectTo);
+        } else {
+          setIsChecking(false);
         }
       } catch (error) {
         console.error('Auth check failed:', error);
         router.push(redirectTo);
-      } finally {
-        setIsChecking(false);
       }
     };
 
@@ -97,7 +97,7 @@ export default function ProtectedRoute({
   const isPublicRoute = publicRoutes.some(route =>
     pathname === route || pathname.startsWith(route + '/')
   );
-
+console.log(loading, isChecking, isAuthenticated);
   // Show loading while checking authentication
   if (loading || isChecking) {
     return (

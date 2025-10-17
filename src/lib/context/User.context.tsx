@@ -258,17 +258,22 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     // Verify token is still valid
     try {
       const parsedUser = JSON.parse(storedUser);
-      // Only update state if it's different from current state
-      if (!user || user.id !== parsedUser.id) {
-        setUser(parsedUser);
-        setUserProfile(parsedUser);
-      }
+      const refreshToken = localStorage.getItem('refresh_token');
+      
+      // Update state with current user data from localStorage
+      setUser(parsedUser);
+      setUserProfile(parsedUser);
+      setSession({
+        access_token: token,
+        refresh_token: refreshToken || '',
+      });
+      
       return true;
     } catch (error) {
       await clearAuthState();
       return false;
     }
-  }, [user]);
+  }, []);
 
   const value: AuthContextType = {
     user,
