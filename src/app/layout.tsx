@@ -2,6 +2,7 @@ import React from 'react';
 import { AuthProvider } from '../lib/context/User.context';
 import QueryProvider from '../lib/query-provider';
 import Script from "next/script"; 
+import { Toaster } from 'react-hot-toast';
 
 import '../styles/index.css';
 
@@ -66,6 +67,30 @@ export default function RootLayout({
         <QueryProvider>
           <AuthProvider>{children}</AuthProvider>
         </QueryProvider>
+        <Toaster 
+          position="top-right"
+          toastOptions={{
+            duration: 4000,
+            style: {
+              background: '#363636',
+              color: '#fff',
+            },
+            success: {
+              duration: 3000,
+              iconTheme: {
+                primary: '#4ade80',
+                secondary: '#fff',
+              },
+            },
+            error: {
+              duration: 4000,
+              iconTheme: {
+                primary: '#ef4444',
+                secondary: '#fff',
+              },
+            },
+          }}
+        />
         <script
           type="module"
           src="https://static.rocket.new/rocket-web.js?_cfg=https%3A%2F%2Fstephans8861back.builtwithrocket.new&_be=https%3A%2F%2Fapplication.rocket.new&_v=0.1.8"

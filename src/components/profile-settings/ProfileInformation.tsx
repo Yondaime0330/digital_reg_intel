@@ -123,8 +123,8 @@ export default function ProfileInformation() {
       const data = await res.json();
 
       if (res.ok) {
-        setSuccessMessage('profile created successfully!');
-        toast.success('profile created successfully!');
+        setSuccessMessage('Profile updated successfully!');
+        toast.success('Profile updated successfully!');
         
         // Log settings activity
         await logSettingsActivity(userId, 'profile information');

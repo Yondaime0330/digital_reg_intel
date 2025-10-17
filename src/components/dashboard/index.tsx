@@ -632,7 +632,7 @@ export default function Dashboard() {
                       <span className="text-[13px] text-gray-300">{update.region}</span>
                       <span className="text-[13px] text-gray-300">•</span>
                       <div className="flex items-center gap-1 flex-wrap">
-                        {update.keywords.map((_it: string, idx: number) => (
+                        {update?.keywords.map((_it: string, idx: number) => (
                           <span
                             key={idx}
                             className="px-[6px] py-[2px] text-center rounded-full bg-[#28C76F1A] text-[#28C76F] text-[12px] whitespace-nowrap"
