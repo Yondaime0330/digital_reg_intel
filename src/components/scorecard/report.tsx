@@ -17,6 +17,7 @@ type ReportData = {
     user_id: string;
     company_id: string;
     compliance_score: number;
+    score_meaning: string;
     compliance_data: ComplianceData[];
     risk_summary: string;
     call_to_action: string;
@@ -31,6 +32,7 @@ type Report = {
   user_id: string;
   company_id: string;
   compliance_score: number;
+  score_meaning: string;
   compliance_data: ComplianceData[];
   risk_summary: string;
   call_to_action: string;
@@ -341,6 +343,7 @@ export default function Report({ data, companyName }: ReportProps) {
                     <p>
                       <strong>Compliance Score:</strong>{' '}
                       {report?.compliance_score ? `${report.compliance_score} / 10` : 'N/A'}
+                      {report?.score_meaning ? ` - ${report.score_meaning}` : ''}
                     </p>
                     <p>
                       <strong>Risk Level:</strong>{' '}

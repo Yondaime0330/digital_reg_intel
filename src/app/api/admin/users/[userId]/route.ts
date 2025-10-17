@@ -11,7 +11,7 @@ async function getUser(request: NextRequest, user: any, userId: string) {
     await connectToMongoDB();
 
     const userData = await User.findById(userId)
-      .select('_id email username has_paid twofa_enabled is_suspended suspended_at suspended_reason created_at updated_at')
+      .select('_id email username role has_paid twofa_enabled is_suspended suspended_at suspended_reason created_at updated_at')
       .lean();
 
     if (!userData) {
@@ -24,6 +24,7 @@ async function getUser(request: NextRequest, user: any, userId: string) {
       id: userData._id.toString(),
       email: userData.email,
       username: userData.username,
+      role: userData.role, // System role (admin/user)
       has_paid: userData.has_paid,
       twofa_enabled: userData.twofa_enabled,
       is_suspended: userData.is_suspended,
@@ -33,7 +34,7 @@ async function getUser(request: NextRequest, user: any, userId: string) {
       updated_at: userData.updated_at,
       job_title: metadata?.job_title || '',
       phone_number: metadata?.phone_number || '',
-      user_role: metadata?.user_role || '',
+      user_role: metadata?.user_role || '', // Job role
       focus_domains: metadata?.focus_domains || [],
       jurisdictions: metadata?.jurisdictions || []
     };
@@ -56,7 +57,7 @@ async function getUser(request: NextRequest, user: any, userId: string) {
 async function updateUser(request: NextRequest, user: any, userId: string) {
   try {
     const body = await request.json();
-    const { email, username, job_title, phone_number, user_role, focus_domains, jurisdictions } = body;
+    const { email, username, role, job_title, phone_number, user_role, focus_domains, jurisdictions } = body;
 
     await connectToMongoDB();
 
@@ -65,12 +66,13 @@ async function updateUser(request: NextRequest, user: any, userId: string) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
 
-    // Update user basic info
+    // Update user basic info including system role
     const updatedUser = await User.findByIdAndUpdate(
       userId,
       {
         email: email || existingUser.email,
         username: username || existingUser.username,
+        role: role || existingUser.role, // Update system role
         updated_at: new Date()
       },
       { new: true }
@@ -83,7 +85,7 @@ async function updateUser(request: NextRequest, user: any, userId: string) {
         user_id: userId,
         job_title: job_title || '',
         phone_number: phone_number || '',
-        user_role: user_role || '',
+        user_role: user_role || '', // Job role (different from system role)
         focus_domains: focus_domains || [],
         jurisdictions: jurisdictions || [],
         updated_at: new Date()

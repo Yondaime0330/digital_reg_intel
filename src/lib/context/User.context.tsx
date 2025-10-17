@@ -229,6 +229,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         stripe_customer_id: updatedProfile.stripe_customer_id,
         stripe_subscription_id: updatedProfile.stripe_subscription_id,
         updated_at: updatedProfile.updated_at,
+        role: updatedProfile.role,
       };
 
       localStorage.setItem('user', JSON.stringify(updatedUser));

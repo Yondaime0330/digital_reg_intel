@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { connectToMongoDB } from '@/lib/mongodb';
-import { User } from '@/models';
+import { User, UserMetadata } from '@/models';
 import { hashPassword, generateAccessToken, generateRefreshToken } from '@/lib/auth';
 import { signupSchema } from '@/lib/schemas/signupSchema';
 
@@ -57,18 +57,27 @@ export async function POST(request: NextRequest) {
     // Hash password
     const hashedPassword = await hashPassword(password);
 
-    // Create user
+    // Create user with default 'user' role
     const newUser = await User.create({
       username: username,
       email: normalizedEmail,
       password: hashedPassword,
+      role: 'user', // Default system role
       has_paid: false,
       twofa_enabled: false,
       created_at: new Date(),
     });
 
-    // Generate tokens
+    // Create user metadata with default job role
     const userId = (newUser._id as any).toString();
+    await UserMetadata.create({
+      user_id: userId,
+      user_role: '', // Job role (empty by default)
+      created_at: new Date(),
+      updated_at: new Date()
+    });
+
+    // Generate tokens
     const accessToken = generateAccessToken(userId, newUser.email);
     const refreshToken = generateRefreshToken(userId, newUser.email);
 
@@ -82,6 +91,7 @@ export async function POST(request: NextRequest) {
         has_paid: newUser.has_paid,
         twofa_enabled: newUser.twofa_enabled,
         created_at: newUser.created_at,
+        role: newUser.role,
       },
       session: {
         access_token: accessToken,

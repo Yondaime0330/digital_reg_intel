@@ -186,7 +186,7 @@ export default function ComplianceReport() {
                 <div className="flex items-center gap-2">
                   <span className="text-base text-gray-600">Compliance Score:</span>
                   <span className="text-2xl font-bold bg-gradient-to-r from-[#295FD8] to-[#3FB1EA] bg-clip-text text-transparent">
-                    {report.result.compliance_score}/10
+                    {report.result.compliance_score}/10 {report.result?.score_meaning ? ` - ${report.result.score_meaning}` : ''}
                   </span>
                 </div>
               )}

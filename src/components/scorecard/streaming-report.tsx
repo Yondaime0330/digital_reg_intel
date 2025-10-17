@@ -40,6 +40,7 @@ interface ScorecardData {
     compliance_score?: number;
     risk_level?: string;
     new_since_last?: any;
+    score_meaning?: string;
   };
   created_at?: string;
   user?: string;
@@ -401,6 +402,7 @@ export default function StreamingReport() {
                   </span>
                   <span className="text-sm text-gray-600">
                     Score: {scorecardData.result?.compliance_score || 'N/A'}/10
+                    {scorecardData.result?.score_meaning ? ` - ${scorecardData.result.score_meaning}` : ''}
                   </span>
                 </div>
               </div>
