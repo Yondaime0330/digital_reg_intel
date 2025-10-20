@@ -29,7 +29,7 @@ export async function withAuth(
     // Get user profile from MongoDB
     await connectToMongoDB();
     const profile = await User.findById(payload.userId)
-      .select('_id username email has_paid twofa_enabled created_at')
+      .select('_id username email subscription twofa_enabled created_at')
       .lean()
       .exec();
 
@@ -42,7 +42,7 @@ export async function withAuth(
       id: profile._id.toString(),
       email: profile.email,
       username: profile.username,
-      has_paid: profile.has_paid,
+      subscription: profile.subscription,
       twofa_enabled: profile.twofa_enabled,
       created_at: profile.created_at,
     };

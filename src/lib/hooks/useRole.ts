@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react';
+import { SubscriptionData } from '@/models/User';
 
 interface User {
   id: string;
   email: string;
   username: string;
   role: 'admin' | 'user';
-  has_paid: boolean;
+  subscription?: SubscriptionData;
   twofa_enabled: boolean;
   is_suspended: boolean;
   created_at: string;

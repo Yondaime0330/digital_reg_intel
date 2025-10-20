@@ -11,7 +11,7 @@ async function getUser(request: NextRequest, user: any, userId: string) {
     await connectToMongoDB();
 
     const userData = await User.findById(userId)
-      .select('_id email username role has_paid twofa_enabled is_suspended suspended_at suspended_reason created_at updated_at')
+      .select('_id email username role subscription twofa_enabled is_suspended suspended_at suspended_reason created_at updated_at')
       .lean();
 
     if (!userData) {
@@ -25,7 +25,7 @@ async function getUser(request: NextRequest, user: any, userId: string) {
       email: userData.email,
       username: userData.username,
       role: userData.role, // System role (admin/user)
-      has_paid: userData.has_paid,
+      subscription: userData.subscription,
       twofa_enabled: userData.twofa_enabled,
       is_suspended: userData.is_suspended,
       suspended_at: userData.suspended_at,

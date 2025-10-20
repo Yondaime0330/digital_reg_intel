@@ -163,35 +163,65 @@ export default function Subscription() {
         toast.error('Could not determine email');
         setIsLoading(false);
       }
+
+      // Load subscription from localStorage (no API call)
+      if (user?.subscription) {
+        const sub = user.subscription;
+        // Normalize internal subscription shape to what the UI expects
+        const normalized = {
+          id: sub.id,
+          status: sub.status,
+          planName: sub.plan_name || sub.planName,
+          amount: typeof sub.amount === 'number' ? (sub.amount >= 1000 ? sub.amount / 100 : sub.amount) : 0,
+          currency: (sub.currency || 'USD').toString().toUpperCase(),
+          interval: sub.interval || 'month',
+          current_period_end: sub.current_period_end,
+          current_period_start: sub.current_period_start,
+          trial_start: sub.trial_start,
+          trial_end: sub.trial_end,
+          card_last4: sub.card_last4,
+          card_brand: sub.card_brand,
+          card_exp_month: sub.card_exp_month,
+          card_exp_year: sub.card_exp_year,
+        };
+        setSubscriptionData(normalized);
+      }
+      setInvoices([]);
+      setIsLoading(false);
     };
 
     fetchUserData();
   }, []);
 
+  // Keep subscription state in sync with localStorage updates
   useEffect(() => {
-    if (!email) return;
-
-    const fetchSubscriptionData = async () => {
-      try {
-        const res = await fetch(`/api/get-subscription?email=${email}`);
-        // const res = await fetch(`/api/get-subscription?email=${email}`);
-        const data = await res.json();
-
-        if (data.subscription) {
-          setSubscriptionData(data.subscription);
-          setInvoices(data.invoices || []);
-        } else {
-          toast.error('No subscription found');
-        }
-      } catch (err) {
-        toast.error('Error fetching subscription data');
-      } finally {
-        setIsLoading(false);
+    const handleStorage = () => {
+      const storedUser = localStorage.getItem('user');
+      const user = storedUser ? JSON.parse(storedUser) : null;
+      if (user?.subscription) {
+        const sub = user.subscription;
+        const normalized = {
+          id: sub.id,
+          status: sub.status,
+          planName: sub.plan_name || sub.planName,
+          amount: typeof sub.amount === 'number' ? (sub.amount >= 1000 ? sub.amount / 100 : sub.amount) : 0,
+          currency: (sub.currency || 'USD').toString().toUpperCase(),
+          interval: sub.interval || 'month',
+          current_period_end: sub.current_period_end,
+          current_period_start: sub.current_period_start,
+          trial_start: sub.trial_start,
+          trial_end: sub.trial_end,
+          card_last4: sub.card_last4,
+          card_brand: sub.card_brand,
+          card_exp_month: sub.card_exp_month,
+          card_exp_year: sub.card_exp_year,
+        };
+        setSubscriptionData(normalized);
       }
     };
-
-    fetchSubscriptionData();
-  }, [email]);
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, []);
 
   if (isLoading) {
     return (
@@ -254,7 +284,17 @@ export default function Subscription() {
       if (data.success) {
         alert('Your subscription has been canceled');
         setCancellationMessage('Your subscription has been canceled.');
-        setSubscriptionData(null);
+        // Update localStorage to reflect canceled status
+        const storedUser = localStorage.getItem('user');
+        const user = storedUser ? JSON.parse(storedUser) : null;
+        if (user) {
+          const updatedSubscription = { ...(user.subscription || {}), status: 'canceled' };
+          const updatedUser = { ...user, subscription: updatedSubscription };
+          localStorage.setItem('user', JSON.stringify(updatedUser));
+          setSubscriptionData(updatedSubscription);
+        } else {
+          setSubscriptionData(null);
+        }
         refreshUserProfile()
         // Optional: clear any local/session state related to subscription
         // router.push('/chooseplan'); // Redirect user
@@ -285,7 +325,7 @@ export default function Subscription() {
         {/* Subscription Card */}
         <div className="bg-fifth border border-gray-200 rounded-2xl shadow-sm hover:shadow-md transition-shadow duration-200">
           <div className="p-5 sm:p-6 lg:p-8">
-            {subscriptionData && !subscriptionData.cancel_at_period_end ? (
+            {subscriptionData && subscriptionData.status !== 'canceled' ? (
               <div className="space-y-5">
                 {/* Plan Header */}
                 <div className="text-center space-y-3">
@@ -312,7 +352,7 @@ export default function Subscription() {
                     <span className="text-sm font-medium text-muted">
                       Active until:{' '}
                       {new Date(
-                        subscriptionData.items?.data[0].current_period_end * 1000
+                        (subscriptionData.current_period_end || 0) * 1000
                       ).toLocaleDateString('en-US', {
                         year: 'numeric',
                         month: 'long',

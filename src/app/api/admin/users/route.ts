@@ -44,7 +44,7 @@ async function getUsers(request: NextRequest, user: any) {
 
     // Get users with pagination
     const users = await User.find(query)
-      .select('_id email username role has_paid twofa_enabled is_suspended suspended_at suspended_reason profile_image created_at updated_at')
+      .select('_id email username role subscription twofa_enabled is_suspended suspended_at suspended_reason profile_image created_at updated_at')
       .sort({ [sortBy]: sortOrder === 'desc' ? -1 : 1 })
       .skip(skip)
       .limit(limit)
@@ -72,7 +72,7 @@ async function getUsers(request: NextRequest, user: any) {
         email: user.email,
         username: user.username,
         role: user.role, // System role (admin/user)
-        has_paid: user.has_paid,
+        subscription: user.subscription,
         twofa_enabled: user.twofa_enabled,
         is_suspended: user.is_suspended,
         suspended_at: user.suspended_at,
@@ -134,7 +134,6 @@ async function createUser(request: NextRequest, user: any) {
       email: email.toLowerCase(),
       username,
       role: role || 'user', // System role (admin/user)
-      has_paid: false,
       twofa_enabled: false,
       is_suspended: false,
       created_at: new Date()

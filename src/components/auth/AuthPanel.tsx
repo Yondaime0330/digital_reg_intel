@@ -33,25 +33,25 @@ export default function () {
                                 AI, Blockchain, Crypto & DeFi
                             </h1>
                             <p className="text-base md:text-lg text-gray-200">
-                                Built for innovators and investors who need clarity — not complexity.
+                                Built for digital innovators, executives, and investors who need clarity, confidence, and compliance — so regulation never becomes a costly problem.
                             </p>
                         </div>
                         <div className="flex flex-col gap-[24px]">
                             {[
                                 {
                                     emoji: '/images/auth/bullet1.png',
-                                    title: 'DigitalRegIntel',
-                                    desc: 'Your 24/7 AI regulatory advisor.',
+                                    title: 'DigitalReg GPT',
+                                    desc: 'Your always-on AI regulatory advisor that explains complex rules in plain English.',
                                 },
                                 {
                                     emoji: '/images/auth/bullet2.png',
                                     title: 'Real-Time Alerts',
-                                    desc: 'See rule changes as they happen — across agencies and jurisdictions.',
+                                    desc: 'Get notified the moment new rules, enforcements, or guidance are released.',
                                 },
                                 {
                                     emoji: '/images/auth/bullet3.png',
-                                    title: 'Compliance Assessments',
-                                    desc: 'Get a clear roadmap to identify potential risks and stay ahead.',
+                                    title: 'Compliance Readiness Scorecards',
+                                    desc: 'Instantly assess your exposure and get a clear, prioritized action plan.',
                                 },
                             ].map((item, i) => (
                                 <div key={i} className="flex items-center gap-[16px]">
@@ -69,16 +69,17 @@ export default function () {
                                 </div>
                             ))}
                         </div>
+                        <p className='text-base md:text-lg text-gray-200'>Powered by verified data from the SEC, CFTC, ESMA, and 20+ global regulators.</p>
                     </div>
                     <div className="mt-auto mx-auto pt-8 text-[#FFFFFF]/80 text-xs sm:text-sm flex gap-4 flex-wrap items-center">
-                        <button 
+                        <button
                             onClick={() => setIsTermsModalOpen(true)}
                             className="hover:underline cursor-pointer transition-colors hover:text-white"
                         >
                             Terms & Conditions
                         </button>
                         <div className="w-[5px] h-[5px] rounded bg-white/80"></div>
-                        <button 
+                        <button
                             onClick={() => setIsPrivacyModalOpen(true)}
                             className="hover:underline cursor-pointer transition-colors hover:text-white"
                         >
@@ -91,7 +92,7 @@ export default function () {
                     </div>
                 </div>
             </div>
-            
+
             {/* Terms & Conditions Modal */}
             <Modal
                 isOpen={isTermsModalOpen}

@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
 
     // Check if user still exists and is not suspended
     const user = await User.findById(payload.userId)
-      .select('_id email username has_paid twofa_enabled is_suspended created_at')
+      .select('_id email username subscription twofa_enabled is_suspended created_at role')
       .lean()
       .exec();
 
@@ -82,7 +82,7 @@ export async function POST(request: NextRequest) {
         id: user._id.toString(),
         email: user.email,
         username: user.username,
-        has_paid: user.has_paid,
+        subscription: user.subscription,
         twofa_enabled: user.twofa_enabled,
         created_at: user.created_at,
         role: user.role,

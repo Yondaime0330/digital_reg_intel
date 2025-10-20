@@ -63,7 +63,6 @@ export async function POST(request: NextRequest) {
       email: normalizedEmail,
       password: hashedPassword,
       role: 'user', // Default system role
-      has_paid: false,
       twofa_enabled: false,
       created_at: new Date(),
     });
@@ -88,7 +87,7 @@ export async function POST(request: NextRequest) {
         id: userId,
         email: newUser.email,
         username: newUser.username,
-        has_paid: newUser.has_paid,
+        subscription: newUser.subscription,
         twofa_enabled: newUser.twofa_enabled,
         created_at: newUser.created_at,
         role: newUser.role,

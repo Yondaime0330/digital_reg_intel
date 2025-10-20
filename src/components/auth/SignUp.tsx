@@ -35,13 +35,20 @@ export default function SignUp() {
   const [inviteId, setInviteId] = useState<string | null>(null);
   const [email, setEmail] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [selectedPlan, setSelectedPlan] = useState<'monthly' | 'yearly'>('yearly');
   const searchParams = useSearchParams();
   const tabParam = searchParams?.get('tab');
   const [tab, setTab] = useState(tabParam || 'login');
 
   useEffect(() => {
     if (tabParam) setTab(tabParam);
-  }, [tabParam]);
+    
+    // Handle plan parameter from URL
+    const planParam = searchParams?.get('plan');
+    if (planParam === 'monthly' || planParam === 'yearly') {
+      setSelectedPlan(planParam);
+    }
+  }, [tabParam, searchParams]);
 
   // Redirect to dashboard if user is already authenticated
   useEffect(() => {
@@ -235,55 +242,32 @@ export default function SignUp() {
         (values as any).invite_id = inviteId;
       }
 
-      // 3. Sign up the user
-      const signupResponse = await fetch('/api/auth/signup', {
+      // 3. Create Stripe checkout session for signup with payment
+      const checkoutResponse = await fetch('/api/auth/signup-checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           username: values.username,
           email: values.email,
           password: values.password,
+          plan: selectedPlan,
+          inviteId: inviteId,
         }),
       });
 
-      const signupData = await signupResponse.json();
+      const checkoutData = await checkoutResponse.json();
 
-      if (!signupResponse.ok || !signupData.success) {
-        toast.error(signupData.message || 'Signup failed');
+      if (!checkoutResponse.ok || !checkoutData.success) {
+        toast.error(checkoutData.message || 'Failed to create checkout session');
         return;
       }
 
-      // Store tokens and user data
-      localStorage.setItem('access_token', signupData.session.access_token);
-      localStorage.setItem('refresh_token', signupData.session.refresh_token);
-      localStorage.setItem('user', JSON.stringify(signupData.user));
-
-      // Save pending user for dashboard
-      localStorage.setItem(
-        'pendingUser',
-        JSON.stringify({
-          email: values.email,
-          username: values.username,
-        })
-      );
-
-      // Update Auth context state before navigation
-      await checkAuth();
-
-      // 7. Welcome email (don't wait for this to complete)
-      fetch('/api/welcome-email', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: values.email,
-          username: values.username,
-        }),
-      }).catch(err => console.error('Welcome email failed:', err));
-
-      toast.success('Signup successful! Please choose a plan.');
-      
-      // Force a page refresh to ensure all state is properly synchronized
-      window.location.href = '/dashboard';
+      // Redirect to Stripe checkout
+      if (checkoutData.url) {
+        window.location.href = checkoutData.url;
+      } else {
+        toast.error('No checkout URL received');
+      }
     } catch (err) {
       console.error('Unexpected error during registration:', err);
       toast.error('Unexpected error during registration.');
@@ -338,9 +322,9 @@ export default function SignUp() {
       <div className="w-full md:w-1/2 flex items-center justify-center">
         <div className="flex flex-col w-full max-w-[560px] gap-[32px] p-6 sm:p-8 md:p-10 lg:p-14 xl:p-16 ">
           <div className="text-center">
-            <h1 className="text-[26px] sm:text-3xl font-bold">Sign up with free trial</h1>
+            <h1 className="text-[26px] sm:text-3xl font-bold">Start Your Free Trial</h1>
             <p className="text-[14px]">
-              Empower your experience, register for a free account today
+              Choose your plan and start your 14-day free trial with credit card
             </p>
           </div>
           <FormProvider {...registerForm}>
@@ -422,6 +406,42 @@ export default function SignUp() {
                 )}
               />
 
+              {/* Plan Selection */}
+              <div className="flex flex-col gap-3">
+                <label className="text-[#999999] text-[14px]">Choose Your Plan</label>
+                <div className="grid grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedPlan('yearly')}
+                    className={`p-3 rounded-lg border-2 transition-all ${
+                      selectedPlan === 'yearly'
+                        ? 'border-[#295fd8] bg-[#295fd8]/10'
+                        : 'border-gray-300 hover:border-gray-400'
+                    }`}
+                  >
+                    <div className="text-left">
+                      <div className="font-semibold text-[20px]">Yearly</div>
+                      <div className="text-[15px] text-gray-600">$167/month</div>
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedPlan('monthly')}
+                    className={`p-3 rounded-lg border-2 transition-all ${
+                      selectedPlan === 'monthly'
+                        ? 'border-[#295fd8] bg-[#295fd8]/10'
+                        : 'border-gray-300 hover:border-gray-400'
+                    }`}
+                  >
+                    <div className="text-left">
+                      <div className="font-semibold text-[20px]">Monthly</div>
+                      <div className="text-[15px] text-gray-600">$225/month</div>
+                    </div>
+                  </button>
+                </div>
+              </div>
+
+
               <Button
                 type="submit"
                 className="w-full bg-gray-400 text-[14px]"
@@ -430,10 +450,10 @@ export default function SignUp() {
                 {isLoading ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Registering...
+                    Processing...
                   </>
                 ) : (
-                  'Get Started Free'
+                  'Continue to Payment'
                 )}
               </Button>
             </Form>
