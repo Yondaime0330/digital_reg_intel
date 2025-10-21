@@ -421,7 +421,7 @@ export default function SignUp() {
                   >
                     <div className="text-left">
                       <div className="font-semibold text-[20px]">Yearly</div>
-                      <div className="text-[15px] text-gray-600">$167/month</div>
+                      <div className="text-[15px] text-gray-600">$325/month</div>
                     </div>
                   </button>
                   <button
@@ -435,7 +435,7 @@ export default function SignUp() {
                   >
                     <div className="text-left">
                       <div className="font-semibold text-[20px]">Monthly</div>
-                      <div className="text-[15px] text-gray-600">$225/month</div>
+                      <div className="text-[15px] text-gray-600">$395/month</div>
                     </div>
                   </button>
                 </div>
