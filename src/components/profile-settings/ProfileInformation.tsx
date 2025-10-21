@@ -500,8 +500,8 @@ export default function ProfileInformation() {
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
                 {[
                   'U.S. Federal',
-                  'SEC',
                   'EU',
+                  // 'SEC',
                   // "ESMA",
                   // "UK",
                   // "Global",

@@ -449,7 +449,11 @@ export default function Dashboard() {
         {/* Today's Critical Updates */}
         <div className="bg-secondary dark:bg-gray-800 rounded-[16px] p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-[20px] font-bold text-white">Today's Critical Updates</h2>
+            <div>
+              <h2 className="text-[20px] font-bold text-white">Today's Critical Updates</h2>
+              <p className="text-[16px] text-white mt-1">What Changed — and Why It Matters</p>
+              <p className="text-[14px] text-gray-400 mt-1">Daily high-impact regulatory moves across U.S. and EU agencies. Each update is tagged by risk level (High, Medium, Low) so you know what deserves immediate attention.</p>
+            </div>
             {/* <Button
               size="small"
               className="text-[12px] py-2 px-3"
@@ -495,7 +499,11 @@ export default function Dashboard() {
         {/* DigitalReg Compliance Score Snapshot */}
         <div className="bg-secondary dark:bg-gray-800 rounded-[16px] p-6 flex flex-col">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-[20px] font-bold text-white">DigitalReg Compliance Score Snapshot</h2>
+            <div>
+              <h2 className="text-[20px] font-bold text-white">DigitalReg Compliance Score Snapshot</h2>
+              <p className="text-[16px] text-white mt-1">Your Regulatory Health at a Glance</p>
+              <p className="text-[14px] text-gray-400 mt-1">This scorecard measures your company's exposure to AI, crypto, and DeFi regulatory risk based on current filings, rules, and enforcement actions. Create your first Scorecard to see which regulations apply, where gaps exist, and how your compliance posture compares to peers.</p>
+            </div>
             {/* <Button
               size="small"
               className="text-[12px] py-2 px-3"
@@ -572,7 +580,11 @@ export default function Dashboard() {
         <div className="bg-secondary dark:bg-gray-800 rounded-[16px] p-6">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <h2 className="text-[20px] font-bold text-white">DigitalReg Monitor Preview</h2>
+              <div>
+                <h2 className="text-[20px] font-bold text-white">DigitalReg Monitor Preview</h2>
+                <p className="text-[16px] text-white mt-1">Your Personalized Regulatory Feed</p>
+                <p className="text-[14px] text-gray-400 mt-1">Track all new and pending rules from agencies relevant to your business — across <strong>AI, Crypto, Blockchain, and DeFi.</strong> Click any item to view full regulatory context, enforcement actions, and cross-agency links.</p>
+              </div>
             </div>
             {/* <Button
               size="small"
@@ -660,7 +672,11 @@ export default function Dashboard() {
         <div className="bg-secondary dark:bg-gray-800 rounded-[16px] p-6">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <h2 className="text-[20px] font-bold text-white">DigitalReg GPT Quick Query</h2>
+              <div>
+                <h2 className="text-[20px] font-bold text-white">DigitalReg GPT Quick Query</h2>
+                <p className="text-[16px] text-white mt-1">Ask the Regulation — Get the Insight.</p>
+                <p className="text-[14px] text-gray-400 mt-1">Type any question (e.g., "What does DORA require for cloud vendors?") and DigitalReg GPT explains obligations, deadlines, and business impact — in seconds. Powered by verified U.S. and EU regulatory sources.</p>
+              </div>
             </div>
           </div>
 

@@ -20,6 +20,13 @@ export default function CompanyProfile() {
   const [email, setEmail] = useState<string>('');
   const [userId, setUserId] = useState<string>('');
 
+  // Website validation function
+  const validateWebsite = (url: string): boolean => {
+    // Check if it starts with www. and has a valid domain format
+    const websiteRegex = /^www\.[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
+    return websiteRegex.test(url);
+  };
+
   // Get user session on component mount
   useEffect(() => {
     const getUserSession = async () => {
@@ -67,6 +74,12 @@ export default function CompanyProfile() {
 
     if (!companyName || !website || !industry || !companySize || jurisdiction.length === 0) {
       setErrorMessage('Please fill out all required fields and select at least one jurisdiction.');
+      return;
+    }
+
+    // Validate website format
+    if (!validateWebsite(website)) {
+      setErrorMessage('Please enter a valid website URL in the format: www.domainname.com');
       return;
     }
 
@@ -218,10 +231,10 @@ export default function CompanyProfile() {
               </label>
               <Input
                 id="website"
-                type="url"
+                type="text"
                 value={website}
                 onChange={(e) => setWebsite(e.target.value)}
-                placeholder="e.g., https://chainlytics.io"
+                placeholder="e.g., www.chainlytics.io"
                 className="w-full px-4 py-3 text-[16px] border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200 placeholder:text-gray-400"
                 required
                 aria-describedby="website-help"

@@ -99,9 +99,36 @@ export default function ROISection() {
 
 
   const handleUpgrade = async (plan: string) => {
-    // Redirect to signup with plan pre-selected
-    const planParam = plan === 'yearly' ? 'yearly' : 'monthly';
-    window.location.href = `/auth/sign-up?plan=${planParam}`;
+    // Check if user is authenticated
+    if (!userId || !email) {
+      // User not authenticated, redirect to sign-up with plan pre-selected
+      const planParam = plan === 'yearly' ? 'yearly' : 'monthly';
+      window.location.href = `/auth/sign-up?plan=${planParam}`;
+      return;
+    }
+
+    // User is authenticated, use the same upgrade flow as subscription page
+    try {
+      const response = await fetch('/api/upgrade-subscription', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          priceId: plan, // 'yearly' or 'monthly'
+          userId: userId,
+          email: email,
+        }),
+      });
+
+      const data = await response.json();
+      if (data.url) {
+        window.location.href = data.url;
+      } else {
+        toast.error('No URL returned from Stripe');
+      }
+    } catch (error) {
+      console.error('Upgrade failed:', error);
+      toast.error('Upgrade failed');
+    }
   };
 
   const handleSelectYearly = (): void => {
