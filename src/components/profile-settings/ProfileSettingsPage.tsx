@@ -28,6 +28,9 @@ export default function ProfileSettingsPage() {
       case 'preferences':
         setActiveTab('Alert Preferences');
         break;
+      case 'company':
+        setActiveTab('Company Profile');
+        break;
       default:
         setActiveTab('Profile Information');
     }

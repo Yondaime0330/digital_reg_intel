@@ -300,7 +300,7 @@ export default function CompanyProfile() {
 
             {/* Responsive Checkbox Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
-              {['U.S. Federal', 'SEC', 'EU', 'ESMA', 'UK', 'Global', 'Other'].map((item, index) => (
+              {['U.S. Federal', 'EU'].map((item, index) => (
                 <label
                   key={item}
                   className={`
