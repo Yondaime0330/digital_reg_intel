@@ -51,7 +51,7 @@ export default function () {
                                 {
                                     emoji: '/images/auth/bullet3.png',
                                     title: 'Compliance Readiness Scorecards',
-                                    desc: 'Instantly assess your exposure and get a clear, prioritized action plan.',
+                                    desc: 'Instantly assess your exposure and get a clear, prioritized action plan. Powered by verified data from the SEC, CFTC, ESMA, and 20+ global regulators.',
                                 },
                             ].map((item, i) => (
                                 <div key={i} className="flex items-center gap-[16px]">
@@ -69,7 +69,6 @@ export default function () {
                                 </div>
                             ))}
                         </div>
-                        <p className='text-base md:text-lg text-gray-200'>Powered by verified data from the SEC, CFTC, ESMA, and 20+ global regulators.</p>
                     </div>
                     <div className="mt-auto mx-auto pt-8 text-[#FFFFFF]/80 text-xs sm:text-sm flex gap-4 flex-wrap items-center">
                         <button
