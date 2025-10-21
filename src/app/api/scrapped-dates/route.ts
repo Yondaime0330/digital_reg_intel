@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 
 const EXTERNAL_API_BASE = 'https://api.digitalregintel.com/api/v1';
 
+// Force dynamic rendering
+export const dynamic = 'force-dynamic';
+
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
