@@ -96,7 +96,7 @@ export async function POST(request: NextRequest) {
         id: user._id.toString(),
         email: user.email,
         username: user.username,
-        has_paid: user.has_paid,
+        subscription: user.subscription,
         twofa_enabled: user.twofa_enabled,
         created_at: user.created_at,
         last_login: new Date().toISOString(),

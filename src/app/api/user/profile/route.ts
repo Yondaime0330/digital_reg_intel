@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
     }
 
     const user = await User.findById(userId)
-      .select('username email has_paid twofa_enabled created_at stripe_subscription_id profile_image role')
+      .select('username email subscription twofa_enabled created_at stripe_subscription_id profile_image role')
       .lean()
       .exec();
 
@@ -45,7 +45,7 @@ export async function POST(request: NextRequest) {
     await connectToMongoDB();
 
     const body = await request.json();
-    const { userId, has_paid, stripe_subscription_id, stripe_customer_id } = body;
+    const { userId, subscription, stripe_subscription_id, stripe_customer_id } = body;
 
     if (!userId) {
       return NextResponse.json({ error: 'User ID required' }, { status: 400 });
@@ -54,7 +54,7 @@ export async function POST(request: NextRequest) {
     const updated = await User.findByIdAndUpdate(
       userId,
       {
-        has_paid,
+        subscription,
         stripe_subscription_id,
         stripe_customer_id,
         updated_at: new Date(),

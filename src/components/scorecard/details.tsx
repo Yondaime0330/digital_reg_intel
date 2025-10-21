@@ -180,7 +180,7 @@ export default function ComplianceReport() {
             <h1 className="text-3xl font-bold mb-2 text-gray-900 relative z-10">
               Compliance Readiness Scorecard
             </h1>
-            <p className="text-xl text-gray-600 relative z-10">{report.company_name}</p>
+            <p className="text-xl text-gray-600 relative z-10">{report.company_name == 'Company' ? '-' : report.company_name}</p>
             <div className="flex items-center gap-6 mt-6 relative z-10">
               {report.result?.compliance_score && (
                 <div className="flex items-center gap-2">

@@ -82,7 +82,7 @@ export async function POST(request: NextRequest) {
       });
 
       return NextResponse.json({
-        message: 'Company profile created successfully.',
+        message: 'Company profile updated successfully.',
       });
     }
   } catch (error) {

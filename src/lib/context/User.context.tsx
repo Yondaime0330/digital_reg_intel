@@ -10,11 +10,13 @@ import React, {
 } from 'react';
 import { useRouter } from 'next/navigation';
 
+import { SubscriptionData } from '@/models/User';
+
 interface UserProfile {
   id: string;
   email: string;
   username: string;
-  has_paid: boolean;
+  subscription?: SubscriptionData;
   twofa_enabled: boolean;
   profile_image?: string; // GridFS file ID for profile image
   created_at: string;
@@ -225,7 +227,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       // Update localStorage with the fresh profile data
       const updatedUser = {
         ...user,
-        has_paid: updatedProfile.has_paid,
+        subscription: updatedProfile.subscription,
         stripe_customer_id: updatedProfile.stripe_customer_id,
         stripe_subscription_id: updatedProfile.stripe_subscription_id,
         updated_at: updatedProfile.updated_at,

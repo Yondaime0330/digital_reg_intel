@@ -123,8 +123,8 @@ export default function ProfileInformation() {
       const data = await res.json();
 
       if (res.ok) {
-        setSuccessMessage('profile created successfully!');
-        toast.success('profile created successfully!');
+        setSuccessMessage('Profile updated successfully!');
+        toast.success('Profile updated successfully!');
         
         // Log settings activity
         await logSettingsActivity(userId, 'profile information');
@@ -500,8 +500,8 @@ export default function ProfileInformation() {
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
                 {[
                   'U.S. Federal',
-                  'SEC',
                   'EU',
+                  // 'SEC',
                   // "ESMA",
                   // "UK",
                   // "Global",

@@ -20,8 +20,11 @@ export async function POST(request: NextRequest) {
       cancel_at_period_end: true,
     });
 
-    // Update `has_paid` to false in profiles table
-    await User.findByIdAndUpdate(userId, { has_paid: false });
+    // Update subscription status to canceled
+    await User.findByIdAndUpdate(userId, { 
+      'subscription.status': 'canceled',
+      updated_at: new Date()
+    });
 
     return NextResponse.json({ success: true }, { status: 200 });
   } catch (error) {

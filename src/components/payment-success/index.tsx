@@ -50,7 +50,6 @@ export default function Upgradepaymentsuccess() {
             userId: user.id,
             stripe_customer_id: customerId,
             stripe_subscription_id: subscriptionId,
-            has_paid: true,
           }),
         });
         if (!profileResponse.ok) {
@@ -122,7 +121,6 @@ export default function Upgradepaymentsuccess() {
               userId: user.id,
               stripe_customer_id: customerId,
               stripe_subscription_id: subscriptionId,
-              has_paid: true,
             }),
           });
 

@@ -27,7 +27,7 @@ export async function GET(request: NextRequest) {
     // Get user profile from MongoDB
     await connectToMongoDB();
     const profile = await User.findById(payload.userId)
-      .select('_id username email role has_paid twofa_enabled is_suspended created_at')
+      .select('_id username email role subscription twofa_enabled is_suspended created_at')
       .lean()
       .exec();
 
@@ -49,7 +49,7 @@ export async function GET(request: NextRequest) {
       email: profile.email,
       username: profile.username,
       role: profile.role, // System role (admin/user)
-      has_paid: profile.has_paid,
+      subscription: profile.subscription,
       twofa_enabled: profile.twofa_enabled,
       is_suspended: profile.is_suspended,
       created_at: profile.created_at,

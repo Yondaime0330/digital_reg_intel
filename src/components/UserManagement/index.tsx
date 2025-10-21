@@ -6,12 +6,15 @@ import { Input } from '../ui/input';
 import Button from '../ui/Button';
 import { Phone } from 'lucide-react';
 
+import { SubscriptionData } from '@/models/User';
+import { getSubscriptionStatus, getSubscriptionDisplayStatus } from '@/lib/subscription-utils';
+
 interface User {
   id: string;
   email: string;
   username: string;
   role: 'admin' | 'user'; // System role
-  has_paid: boolean;
+  subscription?: SubscriptionData;
   twofa_enabled: boolean;
   is_suspended: boolean;
   suspended_at?: string;
@@ -316,24 +319,13 @@ export default function UserManagement() {
   };
 
   const getExpirationBadge = (user: User) => {
-    const now = new Date();
+    const subscriptionStatus = getSubscriptionStatus(user.subscription);
     
-    // For paid users, use expiration_date if available
-    if (user.has_paid && user.expiration_date) {
-      const expiration = new Date(user.expiration_date);
-      const isExpired = expiration < now;
-      const isExpiringSoon = expiration < new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000); // 7 days
-
-      if (isExpired) {
-        return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[14px] font-medium bg-red-100 text-red-800">
-            Expired
-          </span>
-        );
-      } else if (isExpiringSoon) {
+    if (subscriptionStatus.isActive) {
+      if (subscriptionStatus.daysUntilExpiry && subscriptionStatus.daysUntilExpiry <= 7) {
         return (
           <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[14px] font-medium bg-yellow-100 text-yellow-800">
-            Expires Soon
+            Expiring Soon ({subscriptionStatus.daysUntilExpiry} days)
           </span>
         );
       } else {
@@ -343,58 +335,49 @@ export default function UserManagement() {
           </span>
         );
       }
+    } else if (subscriptionStatus.isTrialing) {
+      return (
+        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[14px] font-medium bg-blue-100 text-blue-800">
+          Trial ({subscriptionStatus.daysUntilTrialExpiry} days)
+        </span>
+      );
+    } else if (subscriptionStatus.isTrialExpired) {
+      return (
+        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[14px] font-medium bg-red-100 text-red-800">
+          Trial Expired
+        </span>
+      );
+    } else if (subscriptionStatus.isExpired) {
+      return (
+        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[14px] font-medium bg-red-100 text-red-800">
+          Expired
+        </span>
+      );
+    } else {
+      return (
+        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[14px] font-medium bg-gray-100 text-gray-800">
+          No Subscription
+        </span>
+      );
     }
-    
-    // For free users, calculate 14-day trial from created_at
-    if (!user.has_paid) {
-      const createdDate = new Date(user.created_at);
-      const trialEndDate = new Date(createdDate.getTime() + (14 * 24 * 60 * 60 * 1000)); // 14 days
-      const isTrialExpired = now > trialEndDate;
-      const isTrialExpiringSoon = now > new Date(trialEndDate.getTime() - (7 * 24 * 60 * 60 * 1000)); // 7 days before trial ends
-
-      if (isTrialExpired) {
-        return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[14px] font-medium bg-red-100 text-red-800">
-            Trial Expired
-          </span>
-        );
-      } else if (isTrialExpiringSoon) {
-        return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[14px] font-medium bg-yellow-100 text-yellow-800">
-            Trial Expires Soon
-          </span>
-        );
-      } else {
-        return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[14px] font-medium bg-blue-100 text-blue-800">
-            Free Trial
-          </span>
-        );
-      }
-    }
-    
-    // Fallback for paid users without expiration_date
-    return (
-      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[14px] font-medium bg-green-100 text-green-800">
-        Active
-      </span>
-    );
   };
 
   const getExpirationDate = (user: User) => {
-    // For paid users, return expiration_date if available
-    if (user.has_paid && user.expiration_date) {
-      return user.expiration_date;
+    if (user.subscription) {
+      // For active subscriptions, use current_period_end
+      if (user.subscription.current_period_end) {
+        return new Date(user.subscription.current_period_end * 1000).toISOString();
+      }
+      // For trial subscriptions, use trial_end
+      if (user.subscription.trial_end) {
+        return new Date(user.subscription.trial_end * 1000).toISOString();
+      }
     }
     
-    // For free users, calculate trial end date
-    if (!user.has_paid) {
-      const createdDate = new Date(user.created_at);
-      const trialEndDate = new Date(createdDate.getTime() + (14 * 24 * 60 * 60 * 1000)); // 14 days
-      return trialEndDate.toISOString();
-    }
-    
-    return null;
+    // Fallback: calculate trial end date from created_at
+    const createdDate = new Date(user.created_at);
+    const trialEndDate = new Date(createdDate.getTime() + (14 * 24 * 60 * 60 * 1000)); // 14 days
+    return trialEndDate.toISOString();
   };
 
   const getStatusBadge = (user: User) => {
@@ -412,16 +395,31 @@ export default function UserManagement() {
     );
   };
 
-  const getPaymentBadge = (hasPaid: boolean) => {
-    return hasPaid ? (
-      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[14px] font-medium bg-green-100 text-green-800">
-        Paid
-      </span>
-    ) : (
-      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[14px] font-medium bg-gray-100 text-gray-800">
-        Free
-      </span>
-    );
+  const getPaymentBadge = (user: User) => {
+    const status = getSubscriptionDisplayStatus(user.subscription);
+    const subscriptionStatus = getSubscriptionStatus(user.subscription);
+    
+    if (subscriptionStatus.hasValidPayment) {
+      if (subscriptionStatus.isTrialing) {
+        return (
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[14px] font-medium bg-blue-100 text-blue-800">
+            Trial ({subscriptionStatus.daysUntilTrialExpiry} days)
+          </span>
+        );
+      } else {
+        return (
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[14px] font-medium bg-green-100 text-green-800">
+            Active
+          </span>
+        );
+      }
+    } else {
+      return (
+        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[14px] font-medium bg-red-100 text-red-800">
+          {status}
+        </span>
+      );
+    }
   };
 
   const getRoleBadge = (role: 'admin' | 'user') => {
@@ -648,7 +646,7 @@ export default function UserManagement() {
                       )}
                     </td> */}
                     <td className="px-4 py-4 whitespace-nowrap">
-                      {getPaymentBadge(user.has_paid)}
+                      {getPaymentBadge(user)}
                       {user.twofa_enabled && (
                         <div className="text-[12px] text-blue-400 mt-1">2FA Enabled</div>
                       )}
@@ -744,7 +742,7 @@ export default function UserManagement() {
                         <span className="font-medium">Phone:</span> {user.phone_number}
                       </div>
                     )}
-                    <div><span className="font-medium">Payment:</span> {getPaymentBadge(user.has_paid)}</div>
+                    <div><span className="font-medium">Payment:</span> {getPaymentBadge(user)}</div>
                     {user.twofa_enabled && (
                       <div className="text-blue-400">2FA Enabled</div>
                     )}

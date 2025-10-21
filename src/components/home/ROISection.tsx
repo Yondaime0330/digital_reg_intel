@@ -99,17 +99,21 @@ export default function ROISection() {
 
 
   const handleUpgrade = async (plan: string) => {
-    if (!email || !userId) {
-      toast.error('User details missing');
+    // Check if user is authenticated
+    if (!userId || !email) {
+      // User not authenticated, redirect to sign-up with plan pre-selected
+      const planParam = plan === 'yearly' ? 'yearly' : 'monthly';
+      window.location.href = `/auth/sign-up?plan=${planParam}`;
       return;
     }
 
+    // User is authenticated, use the same upgrade flow as subscription page
     try {
       const response = await fetch('/api/upgrade-subscription', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          priceId: plan, // dynamic!
+          priceId: plan, // 'yearly' or 'monthly'
           userId: userId,
           email: email,
         }),
@@ -122,6 +126,7 @@ export default function ROISection() {
         toast.error('No URL returned from Stripe');
       }
     } catch (error) {
+      console.error('Upgrade failed:', error);
       toast.error('Upgrade failed');
     }
   };
@@ -217,7 +222,7 @@ export default function ROISection() {
                       </defs>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                     </svg>
-                    <span className="font-dm font-medium">No credit card</span>
+                    <span className="font-dm font-medium">14-day free trial</span>
                   </div>
                   <span className="text-gray-400">•</span>
                   <div className="flex items-center gap-2">

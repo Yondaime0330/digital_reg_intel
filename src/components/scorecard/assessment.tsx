@@ -285,7 +285,7 @@ export default function ComplianceAssessment() {
             <button
               onClick={() => setStep((s) => Math.max(s - 1, 0))}
               disabled={step === 0}
-              className={`flex items-center justify-center gap-1 px-3 py-2 rounded-md text-sm sm:text-[18px] text-[#333333] bg-[#2A5BD7] disabled:opacity-90 ${
+              className={`flex items-center justify-center gap-1 px-3 py-2 rounded-md text-sm sm:text-[18px] text-[#FFFFFF] bg-[#2A5BD7] disabled:opacity-90 ${
                 step === 0 ? 'cursor-not-allowed' : 'cursor-pointer'
               }`}
             >

@@ -4,6 +4,7 @@ import { useEffect, ReactNode, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useAuth } from '@/lib/context/User.context';
 import Loader from '@/components/ui/Loader';
+import { hasPaidAccess } from '@/lib/subscription-utils';
 
 interface ProtectedRouteProps {
   children: ReactNode;
@@ -25,13 +26,10 @@ export default function ProtectedRoute({
   // Define allowed routes for unpaid users (when trial has expired)
   const allowedRoutesForUnpaidUsers = ['/profile-settings', '/dashboard', "/contact"];
 
-  // Function to check if user is within trial period
-  const isWithinTrialPeriod = (createdAt: string): boolean => {
-    const createdDate = new Date(createdAt);
-    const currentDate = new Date();
-    const trialEndDate = new Date(createdDate.getTime() + (14 * 24 * 60 * 60 * 1000)); // 14 days in milliseconds
-
-    return currentDate <= trialEndDate;
+  // Function to check if user has paid access (active subscription or valid trial)
+  const hasValidAccess = (): boolean => {
+    if (!userProfile) return false;
+    return hasPaidAccess(userProfile.subscription);
   };
 
   useEffect(() => {
@@ -51,26 +49,20 @@ export default function ProtectedRoute({
         return;
       }
 
-      // If already authenticated, check payment status and trial period
+      // If already authenticated, check subscription status
       if (isAuthenticated && userProfile) {
-        // Check if user has paid
-        if (!userProfile.has_paid) {
-          // Check if user is within trial period
-          const isInTrial = isWithinTrialPeriod(userProfile.created_at);
+        // Check if user has valid access (active subscription or valid trial)
+        if (!hasValidAccess()) {
+          // No valid access, check if current route is allowed for users without access
+          const isAllowedRoute = allowedRoutesForUnpaidUsers.some(route =>
+            pathname === route || pathname.startsWith(route + '/')
+          );
 
-          if (!isInTrial) {
-            // Trial has expired, check if current route is allowed for unpaid users
-            const isAllowedRoute = allowedRoutesForUnpaidUsers.some(route =>
-              pathname === route || pathname.startsWith(route + '/')
-            );
-
-            if (!isAllowedRoute) {
-              // Redirect to subscription page if not on allowed route
-              router.push('/profile-settings?page=subscription');
-              return;
-            }
+          if (!isAllowedRoute) {
+            // Redirect to subscription page if not on allowed route
+            router.push('/profile-settings?page=subscription');
+            return;
           }
-          // If in trial period, allow access to all routes
         }
         setIsChecking(false);
         return;
