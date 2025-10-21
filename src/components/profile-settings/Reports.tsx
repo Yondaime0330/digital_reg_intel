@@ -11,8 +11,46 @@ export default function Report() {
   const [username, setUsername] = useState('');
   const router = useRouter();
 
-  const handleClick = () => {
-    router.push('/scorecard/assessment');
+  // Check company profile and handle assessment navigation
+  const handleClick = async () => {
+    try {
+      const storedUser = localStorage.getItem('user');
+      if (!storedUser) {
+        router.replace('/auth/login');
+        return;
+      }
+
+      const user = JSON.parse(storedUser);
+      const token = localStorage.getItem('access_token');
+
+      // Fetch company profile
+      const response = await fetch(`/api/company-profile?userId=${user.id}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (response.ok) {
+        const companyData = await response.json();
+        const companyName = companyData.company_name;
+        
+        // Check if company name exists and is not empty
+        if (!companyName || companyName.trim() === '' || companyName === 'Company') {
+          // Redirect to company profile page
+          router.push('/profile-settings?page=company');
+          return;
+        }
+      } else {
+        // If no company profile exists, redirect to company profile page
+        router.push('/profile-settings?page=company');
+        return;
+      }
+
+      // If company profile exists, proceed to assessment
+      router.push('/scorecard/assessment');
+    } catch (error) {
+      console.error('Error checking company profile:', error);
+      // On error, redirect to company profile page to be safe
+      router.push('/profile-settings?page=company');
+    }
   };
 
   useEffect(() => {

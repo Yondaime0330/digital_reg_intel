@@ -373,6 +373,48 @@ export default function Scorecard() {
     router.push(`/scorecard/details?id=${id}`);
   };
 
+  // Check company profile and handle assessment navigation
+  const handleRunAssessment = async () => {
+    try {
+      const storedUser = localStorage.getItem('user');
+      if (!storedUser) {
+        router.replace('/auth/login');
+        return;
+      }
+
+      const user = JSON.parse(storedUser);
+      const token = localStorage.getItem('access_token');
+
+      // Fetch company profile
+      const response = await fetch(`/api/company-profile?userId=${user.id}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (response.ok) {
+        const companyData = await response.json();
+        const companyName = companyData.company_name;
+        
+        // Check if company name exists and is not empty
+        if (!companyName || companyName.trim() === '' || companyName === 'Company') {
+          // Redirect to company profile page
+          router.push('/profile-settings?page=company');
+          return;
+        }
+      } else {
+        // If no company profile exists, redirect to company profile page
+        router.push('/profile-settings?page=company');
+        return;
+      }
+
+      // If company profile exists, proceed to assessment
+      router.push('/scorecard/assessment');
+    } catch (error) {
+      console.error('Error checking company profile:', error);
+      // On error, redirect to company profile page to be safe
+      router.push('/profile-settings?page=company');
+    }
+  };
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
@@ -458,13 +500,13 @@ export default function Scorecard() {
                 </Button>
               )}
             </div>
-            <Link
-              href="/scorecard/assessment"
+            <button
+              onClick={handleRunAssessment}
               className="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-[#FFFFFF] font-medium px-4 py-2.5 rounded-[30px] transition-colors duration-200 whitespace-nowrap text-[13px] py-3"
             >
               <Image src="/images/play.svg" alt="Run assessment" width={16} height={16} />
               Run Readiness Scorecard
-            </Link>
+            </button>
           </div>
 
           {/* Desktop Table */}
