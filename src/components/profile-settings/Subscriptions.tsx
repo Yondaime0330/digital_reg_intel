@@ -330,7 +330,8 @@ export default function Subscription() {
                 {/* Plan Header */}
                 <div className="text-center space-y-3">
                   <h2 className="text-lg sm:text-xl font-bold text-white">
-                    {subscriptionData.planName || 'No Plan Name'}
+                    {/* {subscriptionData.planName || 'No Plan Name'} */}
+                    {subscriptionData.interval == "month" ? "Monthly" : "Yearly"}
                   </h2>
                   <div className="space-y-1">
                     <div className="text-2xl sm:text-3xl font-bold text-white">
