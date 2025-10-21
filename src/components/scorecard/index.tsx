@@ -8,6 +8,7 @@ import Image from 'next/image';
 
 import { Input } from '../ui/input';
 import Button from '../ui/Button';
+import toast from 'react-hot-toast';
 
 type CompliancePageProps = {
   username: string;
@@ -396,12 +397,20 @@ export default function Scorecard() {
         
         // Check if company name exists and is not empty
         if (!companyName || companyName.trim() === '' || companyName === 'Company') {
-          // Redirect to company profile page
+          // Show notification and redirect to company profile page
+          toast.error('Please complete your company profile before running the assessment.', {
+            duration: 4000,
+            position: 'top-right',
+          });
           router.push('/profile-settings?page=company');
           return;
         }
       } else {
-        // If no company profile exists, redirect to company profile page
+        // If no company profile exists, show notification and redirect to company profile page
+        toast.error('Please complete your company profile before running the assessment.', {
+          duration: 4000,
+          position: 'top-right',
+        });
         router.push('/profile-settings?page=company');
         return;
       }
@@ -410,7 +419,11 @@ export default function Scorecard() {
       router.push('/scorecard/assessment');
     } catch (error) {
       console.error('Error checking company profile:', error);
-      // On error, redirect to company profile page to be safe
+      // On error, show notification and redirect to company profile page to be safe
+      toast.error('Please complete your company profile before running the assessment.', {
+        duration: 4000,
+        position: 'top-right',
+      });
       router.push('/profile-settings?page=company');
     }
   };
