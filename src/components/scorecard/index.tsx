@@ -444,7 +444,7 @@ export default function Scorecard() {
           Compliance Readiness Scorecard
         </h1>
         <p className="text-sm md:text-base text-muted">
-          Manage your Scorecard and Regulation reports here.
+          Track the regulations you’re monitoring and generate compliance readiness scorecards to measure progress
         </p>
       </div>
 
@@ -465,8 +465,8 @@ export default function Scorecard() {
           onClick={() => setActiveTab('report')}
         >
           <Image src="/images/scorecard/book.svg" alt="Reports" width={16} height={16} />
-          <span className="hidden sm:inline text-[14px]">Regulation Report</span>
-          <span className="sm:hidden text-[14px] ">Reports</span>
+          <span className="hidden sm:inline text-[14px]">Tracked Regulations</span>
+          <span className="sm:hidden text-[14px] ">Regulations</span>
         </Button>
       </div>
 

@@ -158,6 +158,14 @@ export default function RegIntelXPage() {
     if (searchParams.get('viewAll') == 'true') setShowHistory(true);
     else setShowHistory(false);
 
+    // Handle auto-passing question from dashboard
+    const questionParam = searchParams.get('question');
+    if (questionParam) {
+      // Auto-submit the question when it's passed from dashboard
+      handleQuestionClick(decodeURIComponent(questionParam));
+      return;
+    }
+
     const fetchSessions = async () => {
       try {
         const token = localStorage.getItem('access_token');
