@@ -500,9 +500,9 @@ export default function Dashboard() {
         <div className="bg-secondary dark:bg-gray-800 rounded-[16px] p-6 flex flex-col">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="text-[20px] font-bold text-white">DigitalReg Compliance Score Snapshot</h2>
+              <h2 className="text-[18px] font-bold text-white">Compliance Readiness Snapshot - from your DigitalReg Scorecard</h2>
               <p className="text-[16px] text-white mt-1">Your Regulatory Health at a Glance</p>
-              <p className="text-[14px] text-gray-400 mt-1">This scorecard measures your company's exposure to AI, crypto, and DeFi regulatory risk based on current filings, rules, and enforcement actions. Create your first Scorecard to see which regulations apply, where gaps exist, and how your compliance posture compares to peers.</p>
+              <p className="text-[14px] text-gray-400 mt-1">This snapshot shows your company’s latest compliance readiness score across AI, crypto, blockchain, and DeFi regulations. It highlights key risk areas from your most recent DigitalReg Scorecard.</p>
             </div>
             {/* <Button
               size="small"
@@ -820,13 +820,21 @@ export default function Dashboard() {
 
           {/* Enhanced CTA button */}
           <Button
-            onClick={() => router.push('/regintelx')}
+            onClick={() => {
+              const question = chatbotQuery.trim();
+              if (question) {
+                // Pass the question as a URL parameter
+                router.push(`/regintelx?question=${encodeURIComponent(question)}`);
+              } else {
+                router.push('/regintelx');
+              }
+            }}
             className="w-full text-[#FFFFFF] font-semibold py-[8px] rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center gap-3"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
             </svg>
-            <span>View Full Analysis in DigitalRegintel</span>
+            <span>Get Full Analysis in DigitalReg GPT</span>
           </Button>
         </div>
       </div>
