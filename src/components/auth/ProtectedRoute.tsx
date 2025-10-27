@@ -29,7 +29,7 @@ export default function ProtectedRoute({
   // Function to check if user has paid access (active subscription or valid trial)
   const hasValidAccess = (): boolean => {
     if (!userProfile) return false;
-    return hasPaidAccess(userProfile.subscription);
+    return hasPaidAccess(userProfile.subscription, userProfile.role);
   };
 
   useEffect(() => {

@@ -16,6 +16,7 @@ interface UserProfile {
   id: string;
   email: string;
   username: string;
+  role: 'admin' | 'user';
   subscription?: SubscriptionData;
   twofa_enabled: boolean;
   profile_image?: string; // GridFS file ID for profile image
