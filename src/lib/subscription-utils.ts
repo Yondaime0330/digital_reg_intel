@@ -118,7 +118,12 @@ export function getSubscriptionStatus(subscription?: SubscriptionData): Subscrip
 /**
  * Check if user has access to paid features
  */
-export function hasPaidAccess(subscription?: SubscriptionData): boolean {
+export function hasPaidAccess(subscription?: SubscriptionData, userRole?: 'admin' | 'user'): boolean {
+  // Admin users always have access regardless of subscription status
+  if (userRole === 'admin') {
+    return true;
+  }
+  
   const status = getSubscriptionStatus(subscription);
   return status.hasValidPayment;
 }
