@@ -296,6 +296,34 @@ export default function SignUp() {
     }
   };
 
+  const handleOtpPaste = (e: React.ClipboardEvent) => {
+    e.preventDefault();
+    const pastedData = e.clipboardData.getData('text').replace(/\D/g, ''); // Remove non-digits
+    
+    if (pastedData.length === 6) {
+      // If pasted data is exactly 6 digits, distribute it across all inputs
+      const otpArray = pastedData.split('');
+      setOtp(pastedData);
+      
+      // Focus the last input
+      inputRefs[5].current?.focus();
+    } else if (pastedData.length > 0) {
+      // If pasted data is less than 6 digits, fill from the current position
+      const currentIndex = inputRefs.findIndex(ref => ref.current === e.target);
+      const newOtp = otp.split('');
+      
+      for (let i = 0; i < pastedData.length && currentIndex + i < 6; i++) {
+        newOtp[currentIndex + i] = pastedData[i];
+      }
+      
+      setOtp(newOtp.join(''));
+      
+      // Focus the next empty input or the last filled input
+      const nextIndex = Math.min(currentIndex + pastedData.length, 5);
+      inputRefs[nextIndex].current?.focus();
+    }
+  };
+
   // Show loading while checking authentication
   if (authLoading) {
     return (
@@ -488,6 +516,7 @@ export default function SignUp() {
                   value={otp[index] || ''}
                   onChange={(e) => handleOtpChange(index, e.target.value)}
                   onKeyDown={(e) => handleOtpKeyDown(index, e)}
+                  onPaste={handleOtpPaste}
                   className="w-12 h-12 text-center text-lg font-bold pr-[16px]"
                 />
               ))}
