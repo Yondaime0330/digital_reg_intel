@@ -58,6 +58,9 @@ export default function RegIntelXPage() {
 
   // Add a ref to store the current session ID
   const currentSessionIdRef = useRef<string | null>(null);
+  
+  // Add a ref to track if question has been processed to prevent duplicate calls
+  const questionProcessedRef = useRef<boolean>(false);
 
   // Use useChat hook with streaming enabled
   const { messages, input, handleInputChange, handleSubmit, isLoading, append, setMessages, stop } =
@@ -160,8 +163,9 @@ export default function RegIntelXPage() {
 
     // Handle auto-passing question from dashboard
     const questionParam = searchParams.get('question');
-    if (questionParam) {
+    if (questionParam && !questionProcessedRef.current) {
       // Auto-submit the question when it's passed from dashboard
+      questionProcessedRef.current = true; // Mark as processed to prevent duplicate calls
       handleQuestionClick(decodeURIComponent(questionParam));
       return;
     }
@@ -545,6 +549,7 @@ export default function RegIntelXPage() {
     setMessages([]); // Clear messages using setMessages
     stop();
     localStorage.removeItem('currentSessionId');
+    questionProcessedRef.current = false; // Reset question processed flag
 
     // Remove sessionId from URL
     router.replace('/regintelx', { scroll: false });

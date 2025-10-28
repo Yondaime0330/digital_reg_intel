@@ -17,3 +17,4 @@ export { ComplianceReport, type IComplianceReport } from './ComplianceReport';
 export { ScorecardItem, type IScorecardItem } from './ScorecardItem';
 export { ScrappedDocument, type IScrappedDocument } from './ScrappedDocument';
 export { ScrappedDate, type IScrappedDate } from './ScrappedDate';
+export { AssessmentPreference, type IAssessmentPreference } from './AssessmentPreference';
