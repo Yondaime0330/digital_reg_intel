@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { ArrowLeft, CheckCircle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import Loader from '../ui/Loader';
@@ -77,6 +77,7 @@ export default function ComplianceAssessment() {
   const [answers, setAnswers] = useState<Record<number, string | string[]>>({});
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [preferencesLoaded, setPreferencesLoaded] = useState(false);
 
   const getUserData = async () => {
     const storedUser = localStorage.getItem('user');
@@ -105,6 +106,122 @@ export default function ComplianceAssessment() {
       companyName: companyProfile?.company_name || companyProfile?.name || null,
     };
   };
+
+  // Load saved preferences
+  const loadPreferences = async () => {
+    try {
+      const { userId } = await getUserData();
+      const token = localStorage.getItem('access_token');
+      
+      const response = await fetch(`/api/assessment-preferences?userId=${userId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        if (data.preferences) {
+          // Convert preferences back to the format expected by the component
+          const convertedAnswers: Record<number, string | string[]> = {};
+          
+          // Map industry focus
+          if (data.preferences.industry_focus && data.preferences.industry_focus.length > 0) {
+            convertedAnswers[1] = data.preferences.industry_focus.map((focus: string) => {
+              // Convert abbreviations back to full names
+              if (focus === 'AI') return 'Artificial Intelligence';
+              if (focus === 'DeFi') return 'Decentralized Finance (DeFi)';
+              if (focus === 'Crypto') return 'Cryptocurrency';
+              return focus;
+            });
+          }
+          
+          // Map jurisdictions
+          if (data.preferences.jurisdictions && data.preferences.jurisdictions.length > 0) {
+            convertedAnswers[2] = data.preferences.jurisdictions.map((jurisdiction: string) => {
+              // Convert abbreviations back to full names
+              if (jurisdiction === 'US') return 'United States';
+              if (jurisdiction === 'UK') return 'United Kingdom';
+              if (jurisdiction === 'EU') return 'European Union';
+              if (jurisdiction === 'Others') return 'Asia';
+              return jurisdiction;
+            });
+          }
+          
+          // Map boolean questions
+          convertedAnswers[3] = data.preferences.digital_assets ? 'Yes' : 'No';
+          convertedAnswers[4] = data.preferences.customer_financial_data ? 'Yes' : 'No';
+          convertedAnswers[5] = data.preferences.institutional_investors ? 'Yes' : 'No';
+          convertedAnswers[6] = data.preferences.trained_AI_models ? 'Yes' : 'No';
+          convertedAnswers[7] = data.preferences.custodial_services_or_crypto_wallets ? 'Yes' : 'No';
+          convertedAnswers[8] = data.preferences.decentralized_governance ? 'Yes' : 'No';
+          convertedAnswers[9] = data.preferences.financial_regulator ? 'Yes' : 'No';
+          convertedAnswers[10] = data.preferences.compliance_audits ? 'Yes' : 'No';
+          
+          setAnswers(convertedAnswers);
+        }
+      }
+    } catch (error) {
+      console.error('Error loading preferences:', error);
+    } finally {
+      setPreferencesLoaded(true);
+    }
+  };
+
+  // Save preferences
+  const savePreferences = async (newAnswers: Record<number, string | string[]>) => {
+    try {
+      const { userId, companyId } = await getUserData();
+      const token = localStorage.getItem('access_token');
+      
+      // Convert answers to the format expected by the API
+      const preferences = {
+        industry_focus: newAnswers[1] 
+          ? (Array.isArray(newAnswers[1]) ? newAnswers[1] : [newAnswers[1]]).map((a: string) => {
+              if (a === 'Artificial Intelligence') return 'AI';
+              if (a === 'Decentralized Finance (DeFi)') return 'DeFi';
+              if (a === 'Cryptocurrency') return 'Crypto';
+              return a;
+            })
+          : [],
+        jurisdictions: newAnswers[2] 
+          ? (Array.isArray(newAnswers[2]) ? newAnswers[2] : [newAnswers[2]]).map((a: string) => {
+              if (a === 'United States') return 'US';
+              if (a === 'United Kingdom') return 'UK';
+              if (a === 'European Union') return 'EU';
+              if (a === 'Asia') return 'Others';
+              return a;
+            })
+          : [],
+        digital_assets: newAnswers[3] === 'Yes',
+        customer_financial_data: newAnswers[4] === 'Yes',
+        institutional_investors: newAnswers[5] === 'Yes',
+        trained_AI_models: newAnswers[6] === 'Yes',
+        custodial_services_or_crypto_wallets: newAnswers[7] === 'Yes',
+        decentralized_governance: newAnswers[8] === 'Yes',
+        financial_regulator: newAnswers[9] === 'Yes',
+        compliance_audits: newAnswers[10] === 'Yes',
+      };
+
+      await fetch('/api/assessment-preferences', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          userId,
+          companyId,
+          preferences,
+        }),
+      });
+    } catch (error) {
+      console.error('Error saving preferences:', error);
+    }
+  };
+
+  // Load preferences on component mount
+  useEffect(() => {
+    loadPreferences();
+  }, []);
 
   const handleSubmit = async () => {
     // Check if all questions are answered
@@ -166,6 +283,22 @@ export default function ComplianceAssessment() {
     }
   };
 
+  // Show loading state while preferences are being loaded
+  if (!preferencesLoaded) {
+    return (
+      <div className="min-h-[calc(100vh-4.5rem)] bg-gray-50 px-4 sm:px-8 md:px-12">
+        <div className="max-w-7xl pt-6 sm:pt-10 mx-auto">
+          <div className="flex items-center justify-center min-h-[400px]">
+            <div className="flex items-center gap-3">
+              <Loader />
+              <span className="text-gray-600">Loading your previous selections...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-[calc(100vh-4.5rem)] bg-gray-50 px-4 sm:px-8 md:px-12">
       <div className="max-w-7xl pt-6 sm:pt-10 mx-auto">
@@ -222,8 +355,9 @@ export default function ComplianceAssessment() {
                             : Array.isArray(answers[question.id]) && answers[question.id].includes(option)
                         }
                         onChange={() => {
+                          let newAnswers;
                           if (isYesNo) {
-                            setAnswers({ ...answers, [question.id]: option });
+                            newAnswers = { ...answers, [question.id]: option };
                           } else {
                             const currentAnswer = answers[question.id];
                             const updated = Array.isArray(currentAnswer)
@@ -231,8 +365,11 @@ export default function ComplianceAssessment() {
                                 ? currentAnswer.filter((item) => item !== option)
                                 : [...currentAnswer, option]
                               : [option];
-                            setAnswers({ ...answers, [question.id]: updated });
+                            newAnswers = { ...answers, [question.id]: updated };
                           }
+                          setAnswers(newAnswers);
+                          // Save preferences when user makes a selection
+                          savePreferences(newAnswers);
                         }}
                         className={`
                           h-5 w-5 border-2 appearance-none cursor-pointer
