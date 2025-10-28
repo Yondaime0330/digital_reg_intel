@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 
 import Image from 'next/image';
@@ -48,6 +48,7 @@ export default function Regmonitor() {
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [addingToScorecard, setAddingToScorecard] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const dropdownRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const [showPopup, setShowPopup] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
@@ -219,6 +220,26 @@ export default function Regmonitor() {
   useEffect(() => {
     setCurrentPage(1);
   }, [selectedFilters, itemsPerPage]);
+
+  // Handle clicking outside dropdown to close it
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (openDropdown) {
+        const dropdownElement = dropdownRefs.current[openDropdown];
+        if (dropdownElement && !dropdownElement.contains(event.target as Node)) {
+          setOpenDropdown(null);
+        }
+      }
+    };
+
+    if (openDropdown) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [openDropdown]);
 
   const handleAddToScorecard = async (item: RegulationItem) => {
     setAddingToScorecard(item.id);
@@ -414,7 +435,11 @@ export default function Regmonitor() {
       {showFilters && (
         <div className="flex flex-wrap items-end gap-[8px] sm:gap-[5px] px-[12px] sm:px-[16px] py-[12px] sm:py-[16px] w-full bg-white rounded-[12px]  border border-[#D4D4D466] ">
           {Object.entries(filterOptions).map(([label, options], idx) => (
-            <div key={idx} className="relative text-xs text-gray-600 min-w-[148px] flex-shrink-0">
+            <div 
+              key={idx} 
+              ref={(el) => (dropdownRefs.current[label] = el)} 
+              className="relative text-xs text-gray-600 min-w-[148px] flex-shrink-0"
+            >
               <label className="mb-1 block font-medium text-gray-700 text-[14px]">{label}</label>
               <div
                 className="w-full relative appearance-none cursor-pointer border rounded-[50px] text-white bg-white text-[16px] px-[12px] py-[6px]"
