@@ -84,7 +84,7 @@ export default function HeroSection() {
           {/* Overlay - only in dark mode */}
           <div className="absolute inset-0 bg-black/70 rounded-2xl sm:rounded-3xl md:rounded-[35px] dark:block hidden"></div>
           {/* Navigation */}
-          <HomeHeader 
+          <HomeHeader
             scrollToFeatures={scrollToFeatures}
             scrollToAbout={scrollToAbout}
             scrollToPricing={scrollToPricing}
@@ -103,11 +103,15 @@ export default function HeroSection() {
                   Insight Your Unfair
                   <br className="hidden sm:block" />
                   Advantage */}
-                  Stay ahead of new digital regulations — before they disrupt your business.
+                  {/* Stay ahead of new digital regulations — before they disrupt your business. */}
+                  Most digital companies are betting regulators won’t notice.
+                  <br className="hidden sm:block" />
+                  <p className='font-light'>That's not a strategy.</p>
                 </h1>
               </div>
               <div className="w-full lg:w-[30%]">
-                <ul className="text-white text-sm sm:text-base lg:text-base leading-relaxed">
+                Built for <strong>CEOs, compliance leads, and investors</strong> who need to stay compliant and competitive — without adding legal overhead or staff burden.
+                {/* <ul className="text-white text-sm sm:text-base lg:text-base leading-relaxed">
                   For Executives & Investors Who Don’t Have Time for Regulatory Guesswork… or costly surprises.
                   <li className="flex items-start gap-3 text-[15px]">
                     <svg
@@ -160,7 +164,7 @@ export default function HeroSection() {
                       <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                     </svg>
                     Clear guidance on costs, risks, and deadlines</li>
-                </ul>
+                </ul> */}
               </div>
             </div>
 
@@ -175,7 +179,10 @@ export default function HeroSection() {
                 START 14-DAY TRIAL
               </Button>
               <span className="hidden sm:inline text-white text-[15px] md:w-[50%]">
-                Get 30-second summaries of regulatory changes that impact your revenue, fundraising, and product launches — with deadlines, risk levels, and next steps.
+                {/* Get 30-second summaries of regulatory changes that impact your revenue, fundraising, and product launches — with deadlines, risk levels, and next steps. */}
+                DigitalRegIntel shows what’s coming — <strong>tracking 1,100+ verified AI, Crypto, and DeFi regulations across 21 U.S. and EU agencies</strong> to flag risks before they hit your balance sheet.
+                <br className="hidden sm:block" />
+                It’s <strong>100× faster than manual research and 10× cheaper than law firms.</strong>
               </span>
             </div>
           </div>

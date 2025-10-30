@@ -23,6 +23,7 @@ export async function GET(request: NextRequest) {
     const urgency = searchParams.getAll('urgency');
     const status = searchParams.get('status');
     const sortBy = searchParams.get('sortBy') || 'urgency';
+    const core = searchParams.getAll('core');
 
     // Build filter query
     const filterQuery: any = {};
@@ -87,6 +88,12 @@ export async function GET(request: NextRequest) {
       filterQuery.matter = {
         $in: urgencyFilters,
       };
+    }
+
+    // Core filter
+    if (core.length > 0) {
+      const coreBools = core.map((c) => c === 'Yes');
+      filterQuery.core = { $in: coreBools };
     }
 
     // Get total count for pagination

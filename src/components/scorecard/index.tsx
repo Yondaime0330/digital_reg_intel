@@ -70,6 +70,7 @@ export default function Scorecard() {
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [isShowFilter, setFilterVisibility] = useState(false);
   const filterRef = useRef<HTMLDivElement>(null);
+  const dropdownRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const [filterOptions, setFilterOptions] =
     useState<Record<string, string[] | 'date-range'>>(defaultFilterOptions);
   const [totalReportCount, setTotalReportCount] = useState(0);
@@ -354,6 +355,26 @@ export default function Scorecard() {
     e.stopPropagation();
     setOpenDropdown(openDropdown === label ? null : label);
   };
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (openDropdown) {
+        const dropdownElement = dropdownRefs.current[openDropdown];
+        if (dropdownElement && !dropdownElement.contains(event.target as Node)) {
+          setOpenDropdown(null);
+        }
+      }
+    };
+
+    if (openDropdown) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [openDropdown]);
 
   // Format date for display
   const formatDate = (timestamp: string) => {
@@ -876,7 +897,13 @@ export default function Scorecard() {
                 <div ref={filterRef} className="p-4 md:p-6 border-b border-gray-100 bg-secondary">
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
                     {Object.entries(filterOptions).map(([label, options]) => (
-                      <div key={label} className="relative ">
+                      <div 
+                        key={label} 
+                        className="relative"
+                        ref={(el) => {
+                          dropdownRefs.current[label] = el;
+                        }}
+                      >
                         <label className="block text-[14px] font-medium text-gray-700 mb-2">
                           {label}
                         </label>
