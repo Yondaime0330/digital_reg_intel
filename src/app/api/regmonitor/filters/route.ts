@@ -21,6 +21,9 @@ export async function GET(request: NextRequest) {
       Regulation.distinct('matter').exec(),
     ]);
 
+    // Also fetch unique values for 'core' field (true or false)
+    const coreValues = await Regulation.distinct('core').exec();
+
     // Process domains/keywords
     const uniqueDomains = new Set<string>();
     domains.forEach((keyword: any) => {
@@ -103,6 +106,9 @@ export async function GET(request: NextRequest) {
         return (order[a] || 999) - (order[b] || 999);
       }),
       Status: ['All', 'Unread Only', 'Read Only'],
+      Core: coreValues.includes(true) || coreValues.includes(false)
+        ? ['Yes', 'No']
+        : [],
     };
 
     // Add counts for each filter option (optional, for better UX)
@@ -121,6 +127,10 @@ export async function GET(request: NextRequest) {
           High: await Regulation.countDocuments({ matter: 'HIGH' }),
           Medium: await Regulation.countDocuments({ matter: { $in: ['MEDIUM', 'MODERATE'] } }),
           Low: await Regulation.countDocuments({ matter: 'LOW' }),
+        },
+        byCore: {
+          Yes: await Regulation.countDocuments({ core: true }),
+          No: await Regulation.countDocuments({ core: false }),
         },
       },
     };

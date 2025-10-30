@@ -37,6 +37,7 @@ const defaultFilterOptions: Record<string, string[]> = {
   'Sort by Desc': ['Urgency', 'Date'],
   Urgency: [],
   Status: ['All', 'Unread Only', 'Read Only'],
+  Core: ['Yes', 'No'], // Added Core filter options
 };
 
 export default function Regmonitor() {
@@ -96,6 +97,9 @@ export default function Regmonitor() {
       }
       if (selectedFilters['Sort by Desc']?.length) {
         params.append('sortBy', selectedFilters['Sort by Desc'][0].toLowerCase());
+      }
+      if (selectedFilters.Core?.length) {
+        selectedFilters.Core.forEach((c) => params.append('core', c));
       }
 
       const url = `/api/regmonitor?${params.toString()}`;
@@ -392,7 +396,7 @@ export default function Regmonitor() {
   };
 
   return (
-    <section className="w-full flex flex-col  px-6 md:px-8 lg:px-4 gap-[16px] max-w-[1080px] mx-auto  py-[70px] lg:py-[3%]">
+    <section className="w-full flex flex-col  px-6 md:px-8 lg:px-4 gap-[16px] max-w-[1440px] mx-auto  py-[70px] lg:py-[3%]">
       {/* Page Title */}
       <div className="flex flex-wrap justify-between items-center gap-[10px] sm:gap-[5px]">
         <div className="flex flex-col gap-[4px] min-w-0">
@@ -433,74 +437,95 @@ export default function Regmonitor() {
 
       {/* Filters */}
       {showFilters && (
-        <div className="flex flex-wrap items-end gap-[8px] sm:gap-[5px] px-[12px] sm:px-[16px] py-[12px] sm:py-[16px] w-full bg-white rounded-[12px]  border border-[#D4D4D466] ">
-          {Object.entries(filterOptions).map(([label, options], idx) => (
-            <div 
-              key={idx} 
-              ref={(el) => (dropdownRefs.current[label] = el)} 
-              className="relative text-xs text-gray-600 min-w-[148px] flex-shrink-0"
-            >
-              <label className="mb-1 block font-medium text-gray-700 text-[14px]">{label}</label>
-              <div
-                className="w-full relative appearance-none cursor-pointer border rounded-[50px] text-white bg-white text-[16px] px-[12px] py-[6px]"
-                onClick={() => setOpenDropdown(openDropdown === label ? null : label)}
-              >
-                <span className="text-sm text-gray-700">
-                  {selectedFilters[label]?.length
-                    ? selectedFilters[label].length > 2
-                      ? `${selectedFilters[label].slice(0, 2).join(', ')}... (+${selectedFilters[label].length - 2})`
-                      : selectedFilters[label].join(', ')
-                    : label === 'Sort by Desc'
-                      ? 'Urgency'
-                      : label === 'Status'
-                        ? 'All'
-                        : 'Select'}
-                </span>
-                <Image
-                  src="/images/img_arrow_down.svg"
-                  alt="arrow_down"
-                  width={10}
-                  height={10}
-                  className="absolute right-[10px] top-1/2 -translate-y-1/2 h-[15px] w-[15px] text-white pointer-events-none"
-                />
-              </div>
-
-              {openDropdown === label && (
-                <div className="absolute z-10 mt-1 w-[calc(100vw-3rem)] sm:w-full max-w-[320px] border border-gray-300 rounded shadow bg-white max-h-40 overflow-y-auto p-2">
-                  {['Jurisdiction', 'Domain', 'Agency', 'Urgency'].includes(label)
-                    ? options.map((option) => (
-                      <label
-                        key={option}
-                        className="flex items-start gap-2 mb-1 text-sm text-gray-700"
-                      >
-                        <input
-                          type="checkbox"
-                          checked={selectedFilters[label]?.includes(option) || false}
-                          onChange={() => handleCheckboxChange(label, option)}
-                          className="accent-blue-500 w-4 h-4 mt-[2px] flex-shrink-0 text-[16px]"
-                        />
-                        <span className="leading-snug break-words text-[15px]">{option}</span>
-                      </label>
-                    ))
-                    : options.map((option) => (
-                      <div
-                        key={option}
-                        className="mb-1 px-2 py-1 rounded hover:bg-gray-100 cursor-pointer text-[15px] text-gray-700"
-                        onClick={() => handleSingleSelect(label, option)}
-                      >
-                        {option}
-                      </div>
-                    ))}
+        <div className="flex flex-col gap-3 px-3 py-3 w-full bg-white/95 rounded-xl border border-gray-100 shadow max-w-full overflow-x-visible">
+          <div className="flex flex-wrap items-end gap-3 overflow-visible">
+            {Object.entries(filterOptions).map(([label, options], idx) => (
+              label === 'Core' ? null : (
+                <div 
+                  key={idx} 
+                  ref={(el) => (dropdownRefs.current[label] = el)}
+                  className="relative min-w-[140px] max-w-[180px] flex-1 overflow-visible"
+                >
+                  <label className="block text-gray-700 font-medium mb-1 text-sm whitespace-nowrap">{label}</label>
+                  <div
+                    className="bg-white border border-gray-200 rounded-lg px-2 py-1 cursor-pointer flex items-center justify-between  min-h-[34px] text-[14px]"
+                    onClick={() => setOpenDropdown(openDropdown === label ? null : label)}
+                  >
+                    <span className="truncate text-gray-600">
+                      {selectedFilters[label]?.length
+                        ? selectedFilters[label].length > 2
+                          ? `${selectedFilters[label].slice(0, 2).join(', ')} (+${selectedFilters[label].length - 2})`
+                          : selectedFilters[label].join(', ')
+                        : label === 'Sort by Desc'
+                          ? 'Urgency'
+                          : label === 'Status'
+                            ? 'All'
+                            : 'Select'}
+                    </span>
+                    <Image
+                      src="/images/img_arrow_down.svg"
+                      alt="arrow_down"
+                      width={14}
+                      height={14}
+                      className="h-4 w-4 ml-1 text-white pointer-events-none"/>
+                  </div>
+                  {openDropdown === label && (
+                    <div className="absolute left-0 z-50 mt-1 w-max min-w-full border border-gray-200 rounded-lg shadow-lg bg-white max-h-72 overflow-y-auto p-1" style={{boxShadow: '0 4px 20px 0 rgba(0,0,0,0.07)'}}>
+                      {['Jurisdiction', 'Domain', 'Agency', 'Urgency'].includes(label)
+                        ? options.map((option) => (
+                            <label key={option} className="flex items-center gap-1.5 mb-0.5 text-gray-700 text-[14px]">
+                              <input
+                                type="checkbox"
+                                checked={selectedFilters[label]?.includes(option) || false}
+                                onChange={() => handleCheckboxChange(label, option)}
+                                className="accent-blue-500 w-3.5 h-3.5 flex-shrink-0"/>
+                              <span>{option}</span>
+                            </label>
+                        ))
+                        : options.map((option) => (
+                            <div
+                              key={option}
+                              className="mb-0.5 px-2 py-0.5 rounded hover:bg-gray-100 cursor-pointer text-gray-700 text-[14px]"
+                              onClick={() => handleSingleSelect(label, option)}
+                            >
+                              {option}
+                            </div>
+                        ))}
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
-          ))}
-          <Button
-            className="cursor-pointer border-[D4D4D466] rounded-[50px] text-white bg-white text-[14px] px-[12px] py-[6px] bg-gray-100 hover:bg-white"
-            onClick={resetFilters}
-          >
-            Reset Filter
-          </Button>
+              )
+            ))}
+
+            {/* Core filter as final column, styled lightly */}
+            {filterOptions.Core && filterOptions.Core.length > 0 && (
+              <div className="min-w-[120px] max-w-[160px] flex-1 bg-gray-50 border border-gray-100 rounded-lg px-2 py-1.5 ml-0 lg:ml-2">
+                <label className="block text-gray-700 font-medium mb-1 text-sm">Core Regulation</label>
+                <div className="flex flex-row text-xs text-gray-700 gap-[15px]">
+                  {filterOptions.Core.map((option) => (
+                    <label key={option} className="inline-flex items-center gap-1.5 mb-0.5">
+                      <input
+                        type="checkbox"
+                        checked={selectedFilters.Core?.includes(option) || false}
+                        onChange={() => handleCheckboxChange('Core', option)}
+                        className="accent-indigo-500 w-3.5 h-3.5 flex-shrink-0"
+                      />
+                      <span className="text-[14px]">{option === 'Yes' ? 'Yes' : 'No'}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="flex justify-end border-t pt-2 mt-2 gap-2">
+            <Button
+              className="cursor-pointer border-gray-200 rounded-lg text-black bg-gray-100 px-3 py-1.5 hover:bg-white text-sm font-normal"
+              onClick={resetFilters}
+            >
+              Reset
+            </Button>
+          </div>
         </div>
       )}
 
