@@ -58,6 +58,8 @@ export default function Regmonitor() {
   const [filterOptions, setFilterOptions] =
     useState<Record<string, string[]>>(defaultFilterOptions);
   const [filterCounts, setFilterCounts] = useState<any>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [activeQuery, setActiveQuery] = useState('');
 
   const fetchData = async () => {
     setLoading(true);
@@ -78,6 +80,11 @@ export default function Regmonitor() {
       // Add pagination params
       params.append('page', currentPage.toString());
       params.append('limit', itemsPerPage.toString());
+
+      // Add search param
+      if (activeQuery) {
+        params.append('q', activeQuery);
+      }
 
       // Add filter params
       if (selectedFilters.Domain?.length) {
@@ -196,10 +203,10 @@ export default function Regmonitor() {
     fetchFilterOptions();
   }, []);
 
-  // Fetch data when page, itemsPerPage, or filters change
+  // Fetch data when page, itemsPerPage, filters, or search change
   useEffect(() => {
     fetchData();
-  }, [currentPage, itemsPerPage, selectedFilters]);
+  }, [currentPage, itemsPerPage, selectedFilters, activeQuery]);
 
   const handleCheckboxChange = (category: string, option: string) => {
     setSelectedFilters((prev) => {
@@ -220,10 +227,10 @@ export default function Regmonitor() {
     setOpenDropdown(null);
   };
 
-  // Reset to page 1 when filters or itemsPerPage change
+  // Reset to page 1 when filters, itemsPerPage, or search change
   useEffect(() => {
     setCurrentPage(1);
-  }, [selectedFilters, itemsPerPage]);
+  }, [selectedFilters, itemsPerPage, activeQuery]);
 
   // Handle clicking outside dropdown to close it
   useEffect(() => {
@@ -407,7 +414,31 @@ export default function Regmonitor() {
             Manage your Regmonitor at any time.{' '}
           </p>
         </div>
-        <div className="flex gap-[8px] w-full sm:w-auto">
+        <div className="flex gap-[8px] w-full sm:w-auto items-center">
+          {/* Search box */}
+          <div className="flex items-center gap-2 bg-white rounded-lg border border-gray-200 px-3 py-2 w-full sm:w-[320px]">
+            <Image src="/images/img_search.svg" alt="search" width={16} height={16} />
+            <input
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') setActiveQuery(searchQuery.trim());
+              }}
+              placeholder="Search title, summary, text, keywords..."
+              className="flex-1 outline-none text-[14px] text-gray-800 bg-transparent"
+            />
+            {searchQuery && (
+              <button
+                aria-label="Clear search"
+                onClick={() => {
+                  setSearchQuery('');
+                }}
+                className="text-gray-500 hover:text-gray-700 text-sm"
+              >
+                ✕
+              </button>
+            )}
+          </div>
           <Button
             className={`flex-1 sm:flex-none px-4 py-3 cursor-pointer text-[14px] gap-[5px] border-[1px] border-[#E3EAF0] font-normal transition-all hover:bg-white text-black bg-secondary`}
             leftImage={{

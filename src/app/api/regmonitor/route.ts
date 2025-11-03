@@ -24,9 +24,29 @@ export async function GET(request: NextRequest) {
     const status = searchParams.get('status');
     const sortBy = searchParams.get('sortBy') || 'urgency';
     const core = searchParams.getAll('core');
+    const q = searchParams.get('q')?.trim();
 
     // Build filter query
     const filterQuery: any = {};
+    // Full-text-like search (supports partial sentence/substring matches)
+    if (q && q.length > 0) {
+      const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const rx = new RegExp(escaped, 'i');
+      const orClauses = [
+        { title: rx },
+        { summary: rx },
+        { document_text: rx },
+        { fulltext_content: rx },
+        { keywords: rx },
+        { agencies: rx },
+        { authors: rx },
+      ];
+
+      const baseFilter = { ...filterQuery };
+      // Reset and combine existing filters with search OR via $and
+      for (const key of Object.keys(filterQuery)) delete (filterQuery as any)[key];
+      (filterQuery as any).$and = [baseFilter, { $or: orClauses }];
+    }
 
     // Domain filter (keywords)
     if (domain.length > 0) {
@@ -97,14 +117,14 @@ export async function GET(request: NextRequest) {
     }
 
     // Get total count for pagination
-    const totalCount = await Regulation.countDocuments(filterQuery);
+    const totalCount = await Regulation.countDocuments(filterQuery as any);
 
     // Sort configuration
     let sortConfig: any = {};
     if (sortBy === 'date') {
       sortConfig = { sortDate: -1 };
     } else {
-      // Default to urgency sort (will be handled after fetching)
+      // Default to urgency sort (post transformation), but keep a stable date sort
       sortConfig = { sortDate: -1 };
     }
 
