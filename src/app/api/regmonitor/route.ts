@@ -28,24 +28,41 @@ export async function GET(request: NextRequest) {
 
     // Build filter query
     const filterQuery: any = {};
-    // Full-text-like search (supports partial sentence/substring matches)
+    // Full-text-like search (requires all words to be present in the document)
     if (q && q.length > 0) {
-      const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const rx = new RegExp(escaped, 'i');
-      const orClauses = [
-        { title: rx },
-        { summary: rx },
-        { document_text: rx },
-        { fulltext_content: rx },
-        { keywords: rx },
-        { agencies: rx },
-        { authors: rx },
-      ];
+      // Split query into individual words (trim and filter empty strings)
+      const words = q
+        .split(/\s+/)
+        .map(word => word.trim())
+        .filter(word => word.length > 0);
+      
+      if (words.length > 0) {
+        // For each word, create a regex pattern
+        const wordPatterns = words.map(word => {
+          const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          return new RegExp(escaped, 'i');
+        });
 
-      const baseFilter = { ...filterQuery };
-      // Reset and combine existing filters with search OR via $and
-      for (const key of Object.keys(filterQuery)) delete (filterQuery as any)[key];
-      (filterQuery as any).$and = [baseFilter, { $or: orClauses }];
+        // For each word, create an OR clause that checks all searchable fields
+        // This ensures each word appears in at least one field
+        const wordConditions = wordPatterns.map(rx => ({
+          $or: [
+            { title: rx },
+            { summary: rx },
+            { document_text: rx },
+            { fulltext_content: rx },
+            { keywords: rx },
+            { agencies: rx },
+            { authors: rx },
+          ],
+        }));
+
+        const baseFilter = { ...filterQuery };
+        // Reset and combine existing filters with search via $and
+        // This ensures ALL words must be present (AND condition)
+        for (const key of Object.keys(filterQuery)) delete (filterQuery as any)[key];
+        (filterQuery as any).$and = [baseFilter, ...wordConditions];
+      }
     }
 
     // Domain filter (keywords)

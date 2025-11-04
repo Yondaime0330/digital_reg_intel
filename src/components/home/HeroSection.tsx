@@ -108,15 +108,10 @@ export default function HeroSection() {
                 </h1>
                 <h3 className='text-white mt-3 text-[20px]'>
                   The smartest digital companies already have.
-                  <br />
                 </h3>
-                <h5 className='mt-2'>(→ Lowercase “guessing/knowing” reads smoother and mirrors Bloomberg/Stratechery cadence. “Already have” feels more natural than “already did.”)</h5>
               </div>
               <div className="w-full lg:w-[30%]">
                 Built for CEOs, compliance leaders, and investors who refuse to bleed cash on legal overhead or fall behind the regulatory curve.
-                <br />
-                (Perfect tone — sharp, credible, founder-grade. No change needed.)
-
                 {/* <ul className="text-white text-sm sm:text-base lg:text-base leading-relaxed">
                   For Executives & Investors Who Don’t Have Time for Regulatory Guesswork… or costly surprises.
                   <li className="flex items-start gap-3 text-[15px]">
@@ -242,8 +237,6 @@ export default function HeroSection() {
                     Always source-verified.
                   </li>
                 </ul>
-                <br className="hidden sm:block" />
-                (→ “Regulations and rule documents” keeps it accurate to your corpus; the parallel structure of the three lines gives a clean beat.)
               </span>
             </div>
           </div>
