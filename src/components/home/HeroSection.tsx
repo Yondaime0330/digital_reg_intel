@@ -104,13 +104,19 @@ export default function HeroSection() {
                   <br className="hidden sm:block" />
                   Advantage */}
                   {/* Stay ahead of new digital regulations — before they disrupt your business. */}
-                  Most digital companies are betting regulators won’t notice.
-                  <br className="hidden sm:block" />
-                  <p className='font-light'>That's not a strategy.</p>
+                  Stop guessing. Start knowing.
                 </h1>
+                <h3 className='text-white mt-3 text-[20px]'>
+                  The smartest digital companies already have.
+                  <br />
+                </h3>
+                <h5 className='mt-2'>(→ Lowercase “guessing/knowing” reads smoother and mirrors Bloomberg/Stratechery cadence. “Already have” feels more natural than “already did.”)</h5>
               </div>
               <div className="w-full lg:w-[30%]">
-                Built for <strong>CEOs, compliance leads, and investors</strong> who need to stay compliant and competitive — without adding legal overhead or staff burden.
+                Built for CEOs, compliance leaders, and investors who refuse to bleed cash on legal overhead or fall behind the regulatory curve.
+                <br />
+                (Perfect tone — sharp, credible, founder-grade. No change needed.)
+
                 {/* <ul className="text-white text-sm sm:text-base lg:text-base leading-relaxed">
                   For Executives & Investors Who Don’t Have Time for Regulatory Guesswork… or costly surprises.
                   <li className="flex items-start gap-3 text-[15px]">
@@ -179,10 +185,65 @@ export default function HeroSection() {
                 START 14-DAY TRIAL
               </Button>
               <span className="hidden sm:inline text-white text-[15px] md:w-[50%]">
-                {/* Get 30-second summaries of regulatory changes that impact your revenue, fundraising, and product launches — with deadlines, risk levels, and next steps. */}
-                DigitalRegIntel shows what’s coming — <strong>tracking 1,100+ verified AI, Crypto, and DeFi regulations across 21 U.S. and EU agencies</strong> to flag risks before they hit your balance sheet.
+                <ul className="text-white text-sm sm:text-base lg:text-base leading-relaxed">
+                  <strong>DigitalRegIntel monitors 1,100+ verified U.S. and EU digital-economy regulations and rule documents in real time</strong> — flagging only what’s verified, new, and material to your bottom line.
+                  <li className="flex items-start gap-3 text-[15px] mt-3">
+                    <svg
+                      className="w-5 h-5 mt-0.5 flex-shrink-0"
+                      fill="none"
+                      stroke="url(#gradient)"
+                      strokeWidth="2"
+                      viewBox="0 0 24 24"
+                    >
+                      <defs>
+                        <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stopColor="#295FD8" />
+                          <stop offset="100%" stopColor="#3FB1EA" />
+                        </linearGradient>
+                      </defs>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                    Faster than research.
+                  </li>
+                  <li className="flex items-start gap-3 text-[15px]">
+                    <svg
+                      className="w-5 h-5 mt-0.5 flex-shrink-0"
+                      fill="none"
+                      stroke="url(#gradient)"
+                      strokeWidth="2"
+                      viewBox="0 0 24 24"
+                    >
+                      <defs>
+                        <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stopColor="#295FD8" />
+                          <stop offset="100%" stopColor="#3FB1EA" />
+                        </linearGradient>
+                      </defs>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                    Cheaper than lawyers.
+                  </li>
+                  <li className="flex items-start gap-3 text-[15px]">
+                    <svg
+                      className="w-5 h-5 mt-0.5 flex-shrink-0"
+                      fill="none"
+                      stroke="url(#gradient)"
+                      strokeWidth="2"
+                      viewBox="0 0 24 24"
+                    >
+                      <defs>
+                        <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stopColor="#295FD8" />
+                          <stop offset="100%" stopColor="#3FB1EA" />
+                        </linearGradient>
+                      </defs>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                    Always source-verified.
+                  </li>
+                </ul>
                 <br className="hidden sm:block" />
-                It’s <strong>100× faster than manual research and 10× cheaper than law firms.</strong>
+                (→ “Regulations and rule documents” keeps it accurate to your corpus; the parallel structure of the three lines gives a clean beat.)
               </span>
             </div>
           </div>

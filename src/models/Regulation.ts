@@ -269,6 +269,15 @@ RegulationSchema.index({ sortDate: -1 });
 RegulationSchema.index({ matter: 1 });
 RegulationSchema.index({ keywords: 1 });
 RegulationSchema.index({ search_domain: 1 });
+// Text index for full-text search across major content fields
+// Note: creation is idempotent; MongoDB will ensure/reuse existing index
+RegulationSchema.index({
+  title: 'text',
+  summary: 'text',
+  document_text: 'text',
+  fulltext_content: 'text',
+  keywords: 'text',
+});
 
 // Export model
 export const Regulation: Model<IRegulation> =
