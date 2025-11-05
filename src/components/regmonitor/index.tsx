@@ -417,7 +417,7 @@ export default function Regmonitor() {
         <div className="flex gap-[8px] w-full sm:w-auto items-center">
           {/* Search box */}
           <div className="flex items-center gap-2 bg-white rounded-lg border border-gray-200 px-3 py-2 w-full sm:w-[320px]">
-            <Image src="/images/img_search.svg" alt="search" width={16} height={16} />
+            <Image src="/images/scorecard/search.svg" alt="search" width={16} height={16} />
             <input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
