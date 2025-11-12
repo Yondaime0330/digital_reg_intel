@@ -395,6 +395,30 @@ export default function Scorecard() {
     router.push(`/scorecard/details?id=${id}`);
   };
 
+  // Handle share click
+  const handleShareClick = async (id: string, companyName: string) => {
+    try {
+      // Generate shareable link
+      const companySlug = companyName && companyName !== 'Company' 
+        ? encodeURIComponent(companyName.toLowerCase().replace(/\s+/g, '-'))
+        : 'company';
+      const shareableLink = `${window.location.origin}/output/${companySlug}/${id}`;
+      
+      // Copy to clipboard
+      await navigator.clipboard.writeText(shareableLink);
+      toast.success('Shareable link copied to clipboard!', {
+        duration: 3000,
+        position: 'top-right',
+      });
+    } catch (error) {
+      console.error('Failed to copy link:', error);
+      toast.error('Failed to copy link. Please try again.', {
+        duration: 3000,
+        position: 'top-right',
+      });
+    }
+  };
+
   // Check company profile and handle assessment navigation
   const handleRunAssessment = async () => {
     try {
@@ -612,17 +636,30 @@ export default function Scorecard() {
                         {item.timestamp ? formatDate(item.timestamp) : 'N/A'}
                       </td>
                       <td className="px-4 py-4">
-                        <Button
-                          leftImage={{
-                            src: '/images/scorecard/eye.svg',
-                            width: 16,
-                            height: 16,
-                          }}
-                          onClick={() => handleViewClick(item.id)}
-                          className="bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 text-[14px] px-3 py-3"
-                        >
-                          View
-                        </Button>
+                        <div className="flex gap-2">
+                          <Button
+                            leftImage={{
+                              src: '/images/scorecard/eye.svg',
+                              width: 16,
+                              height: 16,
+                            }}
+                            onClick={() => handleViewClick(item.id)}
+                            className="bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 text-[14px] px-3 py-3"
+                          >
+                            View
+                          </Button>
+                          <Button
+                            leftImage={{
+                              src: '/images/img_icon_outline_user_group.svg',
+                              width: 16,
+                              height: 16,
+                            }}
+                            onClick={() => handleShareClick(item.id, item.company_name)}
+                            className="bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 text-[14px] px-3 py-3"
+                          >
+                            Share
+                          </Button>
+                        </div>
                       </td>
                     </tr>
                   ))
@@ -696,17 +733,30 @@ export default function Scorecard() {
                     <div className="text-[13px] text-muted">
                       {item.timestamp ? formatDate(item.timestamp) : 'N/A'}
                     </div>
-                    <Button
-                      leftImage={{
-                        src: '/images/scorecard/eye.svg',
-                        width: 16,
-                        height: 16,
-                      }}
-                      onClick={() => handleViewClick(item.id)}
-                      className="w-full bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 py-3 text-[14px]`"
-                    >
-                      View Details
-                    </Button>
+                    <div className="flex gap-2">
+                      <Button
+                        leftImage={{
+                          src: '/images/scorecard/eye.svg',
+                          width: 16,
+                          height: 16,
+                        }}
+                        onClick={() => handleViewClick(item.id)}
+                        className="flex-1 bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 py-3 text-[14px]"
+                      >
+                        View
+                      </Button>
+                      <Button
+                        leftImage={{
+                          src: '/images/img_icon_outline_user_group.svg',
+                          width: 16,
+                          height: 16,
+                        }}
+                        onClick={() => handleShareClick(item.id, item.company_name)}
+                        className="flex-1 bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 py-3 text-[14px]"
+                      >
+                        Share
+                      </Button>
+                    </div>
                   </div>
                 ))}
               </div>
