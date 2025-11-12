@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -44,6 +44,8 @@ export default function Dashboard() {
   const [chatbotSource, setChatbotSource] = useState('');
   const [loadingChatbot, setLoadingChatbot] = useState(false);
   const [chatbotError, setChatbotError] = useState<string | null>(null);
+  const [isMultiline, setIsMultiline] = useState(false);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const { refreshUserProfile } = useAuth();
 
@@ -326,6 +328,54 @@ export default function Dashboard() {
       fetchChatbotResponse(chatbotQuery);
     }
   }, [chatbotQuery]);
+
+  const checkAndUpdateMultilineState = useCallback(() => {
+    if (textareaRef.current) {
+      const textarea = textareaRef.current;
+      const value = textarea.value;
+      
+      // Reset height to get accurate scrollHeight
+      textarea.style.height = 'auto';
+      const scrollHeight = textarea.scrollHeight;
+      
+      // Check if text is empty or has no line breaks
+      const hasLineBreaks = value.includes('\n');
+      const isEmpty = !value.trim();
+      
+      // Calculate single line height more accurately
+      // Single line height should be around 42px (based on our h-[42px] class)
+      // Add a small buffer (5px) to account for any rounding differences
+      const singleLineMaxHeight = 50; // 42px height + some buffer
+      
+      // Determine if multiline: either has line breaks OR scrollHeight exceeds single line max
+      const isMulti = !isEmpty && (hasLineBreaks || scrollHeight > singleLineMaxHeight);
+      
+      setIsMultiline(isMulti);
+      
+      // Auto-resize textarea
+      if (isMulti) {
+        textarea.style.height = `${Math.min(scrollHeight, 200)}px`;
+      } else {
+        textarea.style.height = '42px';
+      }
+    }
+  }, []);
+
+  const handleTextareaChange = useCallback((e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    setChatbotQuery(e.target.value);
+    // Use requestAnimationFrame to ensure DOM is updated
+    requestAnimationFrame(() => {
+      checkAndUpdateMultilineState();
+    });
+  }, [checkAndUpdateMultilineState]);
+
+  // Sync textarea height and multiline state when query changes
+  useEffect(() => {
+    // Use requestAnimationFrame to ensure DOM is updated after state change
+    requestAnimationFrame(() => {
+      checkAndUpdateMultilineState();
+    });
+  }, [chatbotQuery, checkAndUpdateMultilineState]);
 
   const handleSuggestedPrompt = useCallback((prompt: string) => {
     setChatbotQuery(prompt);
@@ -682,41 +732,58 @@ export default function Dashboard() {
 
           {/* Enhanced input form */}
           <form onSubmit={handleChatbotSubmit} className="mb-6">
-            <div className="flex gap-3">
+            <div className={`flex gap-3 transition-all duration-300 ${isMultiline ? 'items-end' : 'items-center'}`}>
               <div className="relative flex-1">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                {/* Search icon - centered for single line, bottom for multiline */}
+                <div className={`absolute mb-[6px] left-4 pointer-events-none transition-all duration-300 ${isMultiline ? 'bottom-3' : 'inset-y-0 flex items-center'}`}>
                   <svg className="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                   </svg>
                 </div>
-                <input
-                  type="text"
-                  placeholder="Ask a regulatory question..."
+
+                {/* Send button - centered for single line, bottom for multiline */}
+                <div className={`absolute mb-[3px] right-4 transition-all duration-300 ${isMultiline ? 'bottom-3' : 'inset-y-0 flex items-center justify-center'}`}>
+                  <button
+                    type="submit"
+                    disabled={loadingChatbot || !chatbotQuery.trim()}
+                    className="flex items-center justify-center text-slate-400 hover:text-slate-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {loadingChatbot ? (
+                      <div className="animate-spin rounded-full h-5 w-5 border-2 border-slate-400 border-t-transparent"></div>
+                    ) : (
+                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 10l7-7m0 0l7 7m-7-7v18" />
+                      </svg>
+                    )}
+                  </button>
+                </div>
+
+                <textarea
+                  ref={textareaRef}
+                  placeholder="Ask anything"
                   value={chatbotQuery}
-                  onChange={(e) => setChatbotQuery(e.target.value)}
-                  className="w-full pl-12 pr-4 py-[8px] text-white placeholder-slate-400 rounded-xl border border-slate-600/50 dark:border-gray-600/50 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none transition-all duration-200"
+                  onChange={handleTextareaChange}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                      e.preventDefault();
+                      if (chatbotQuery.trim()) {
+                        fetchChatbotResponse(chatbotQuery);
+                      }
+                    }
+                  }}
+                  rows={1}
+                  className={`w-full text-white placeholder-slate-400 rounded-xl border border-slate-600/50 dark:border-gray-600/50 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none transition-all duration-300 resize-none overflow-hidden ${
+                    isMultiline
+                      ? 'pl-12 pr-12 py-3 min-h-[60px]'
+                      : 'pl-12 pr-12 py-[8px] h-[42px] leading-[26px]'
+                  }`}
+                  style={{
+                    minHeight: isMultiline ? '60px' : '42px',
+                    maxHeight: '200px'
+                  }}
                   disabled={loadingChatbot}
                 />
               </div>
-              <Button
-                type="submit"
-                disabled={loadingChatbot || !chatbotQuery.trim()}
-                className="px-6 py-[8px] text-[#FFFFFF] font-medium rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
-              >
-                {loadingChatbot ? (
-                  <div className="flex items-center gap-2">
-                    <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
-                    {/* <span>Processing</span> */}
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-2">
-                    <span>Ask</span>
-                    {/* <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
-                    </svg> */}
-                  </div>
-                )}
-              </Button>
             </div>
           </form>
 
