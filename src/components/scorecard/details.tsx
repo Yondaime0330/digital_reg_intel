@@ -11,48 +11,87 @@ const MarkdownSection = ({ title, content }: { title: string; content: string | 
 
   const contentArray = Array.isArray(content) ? content : [content];
 
+  // Helper function to split text into sentences and create paragraphs
+  const splitIntoSentences = (text: string): string[] => {
+    // Split by sentence endings (period, exclamation, question mark followed by space or end of string)
+    // But preserve existing newlines first
+    if (text.includes('\n')) {
+      return text.split('\n');
+    }
+    
+    // If no newlines, split by sentence endings
+    // Match: period/exclamation/question mark followed by space and capital letter, or end of string
+    const sentenceEndings = /([.!?])\s+(?=[A-Z])|([.!?])(?=\s*$)/g;
+    const sentences: string[] = [];
+    let lastIndex = 0;
+    let match;
+    
+    while ((match = sentenceEndings.exec(text)) !== null) {
+      const sentence = text.substring(lastIndex, match.index + match[0].length).trim();
+      if (sentence) {
+        sentences.push(sentence);
+      }
+      lastIndex = match.index + match[0].length;
+    }
+    
+    // Add remaining text
+    const remaining = text.substring(lastIndex).trim();
+    if (remaining) {
+      sentences.push(remaining);
+    }
+    
+    // If no sentence endings found, return the original text
+    return sentences.length > 0 ? sentences : [text];
+  };
+
   return (
     <div className="mb-6">
       {title && <h3 className="text-xl font-semibold text-gray-800 mb-3">{title}</h3>}
       <div className="space-y-2">
-        {contentArray.map((item, index) => (
-          <div key={index} className="text-base text-gray-700 leading-relaxed">
-            {item.split('\n').map((line, lineIndex) => {
-              // Handle bullet points
-              if (line.startsWith('- ') || line.startsWith('• ')) {
+        {contentArray.map((item, index) => {
+          const lines = splitIntoSentences(item);
+          return (
+            <div key={index} className="text-base text-gray-700 leading-relaxed">
+              {lines.map((line, lineIndex) => {
+                const trimmedLine = line.trim();
+                if (!trimmedLine) return null;
+                
+                // Handle bullet points
+                if (trimmedLine.startsWith('- ') || trimmedLine.startsWith('• ')) {
+                  return (
+                    <li key={lineIndex} className="ml-4 list-disc text-base text-gray-700 mb-2">
+                      {trimmedLine.substring(2)}
+                    </li>
+                  );
+                }
+                // Handle numbered items
+                if (/^\d+\./.test(trimmedLine)) {
+                  return (
+                    <li key={lineIndex} className="ml-4 list-decimal text-base text-gray-700 mb-2">
+                      {trimmedLine.replace(/^\d+\.\s*/, '')}
+                    </li>
+                  );
+                }
+                // Handle bold text and render as paragraph
+                const boldPattern = /\*\*(.*?)\*\*/g;
+                const parts = trimmedLine.split(boldPattern);
                 return (
-                  <li key={lineIndex} className="ml-4 list-disc text-base text-gray-700">
-                    {line.substring(2)}
-                  </li>
+                  <p key={lineIndex} className="mb-3 text-base text-gray-700 leading-relaxed text-justify">
+                    {parts.map((part, partIndex) =>
+                      partIndex % 2 === 1 ? (
+                        <strong key={partIndex} className="text-gray-900 font-semibold">
+                          {part}
+                        </strong>
+                      ) : (
+                        <span key={partIndex} className="text-[12px] sm:text-[13px] md:text-[16px]">{part}</span>
+                      )
+                    )}
+                  </p>
                 );
-              }
-              // Handle numbered items
-              if (/^\d+\./.test(line)) {
-                return (
-                  <li key={lineIndex} className="ml-4 list-decimal text-base text-gray-700">
-                    {line.replace(/^\d+\.\s*/, '')}
-                  </li>
-                );
-              }
-              // Handle bold text
-              const boldPattern = /\*\*(.*?)\*\*/g;
-              const parts = line.split(boldPattern);
-              return (
-                <p key={lineIndex} className="mb-2 text-base text-gray-700">
-                  {parts.map((part, partIndex) =>
-                    partIndex % 2 === 1 ? (
-                      <strong key={partIndex} className="text-gray-900 font-semibold">
-                        {part}
-                      </strong>
-                    ) : (
-                      <span key={partIndex} className="text-[12px] sm:text-[13px] md:text-[16px]">{part}</span>
-                    )
-                  )}
-                </p>
-              );
-            })}
-          </div>
-        ))}
+              })}
+            </div>
+          );
+        })}
       </div>
     </div>
   );
