@@ -13,11 +13,6 @@ import { Clock } from 'lucide-react';
 import './index.css';
 import { logChatActivity, logChatRunActivity, logChatViewActivity } from '@/lib/activity-logger';
 
-interface SuggestedQuestion {
-  id: string;
-  text: string;
-}
-
 interface Message {
   id?: number;
   text: string;
@@ -55,6 +50,7 @@ export default function RegIntelXPage() {
   const [newTitle, setNewTitle] = useState('');
   const [isLoadingSession, setIsLoadingSession] = useState<boolean>(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   // Add a ref to store the current session ID
   const currentSessionIdRef = useRef<string | null>(null);
@@ -103,25 +99,6 @@ export default function RegIntelXPage() {
       onResponse: (response) => {
       },
     });
-
-  const suggestedQuestions: SuggestedQuestion[] = [
-    {
-      id: '1',
-      text: 'Summarize the latest AI Act updates for a U.S. DeFi company.',
-    },
-    {
-      id: '2',
-      text: 'What changed in SEC enforcement last week?',
-    },
-    {
-      id: '3',
-      text: "What does ESMA's stablecoin guidance mean for my launch plan?",
-    },
-    {
-      id: '4',
-      text: 'Compare the regulatory risk in the U.S. vs EU for token issuers.',
-    },
-  ];
 
   // Initialize user and profile
   useEffect(() => {
@@ -555,11 +532,20 @@ export default function RegIntelXPage() {
     router.replace('/regintelx', { scroll: false });
   };
 
-  const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter' && !isLoading) {
+  const handleKeyPress = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === 'Enter' && !e.shiftKey && !isLoading) {
+      e.preventDefault();
       handleSendMessage();
     }
   };
+
+  // Auto-resize textarea
+  useEffect(() => {
+    if (textareaRef.current) {
+      textareaRef.current.style.height = 'auto';
+      textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 200)}px`;
+    }
+  }, [input]);
 
   function isSameDay(d1: Date, d2: Date) {
     return (
@@ -659,44 +645,52 @@ export default function RegIntelXPage() {
           </div>
         )}
 
-        <section className="flex justify-center items-center w-[100%] gap-[5px] mb-2">
+        <section className="flex justify-center items-end w-[100%] gap-[5px] mb-2">
           <div className="flex-1 relative w-full">
-            <Input
-              type="text"
-              value={input}
-              onChange={handleInputChange}
-              onKeyPress={handleKeyPress}
-              placeholder={
-                isLoading
-                  ? 'Please wait while DigitalReg GPT processes your request...'
-                  : 'Ask a standalone question about a rule, risk or change...'
-              }
-              disabled={isLoading}
-              name="message" // Add name attribute for form submission
-              className={`w-full rounded-xl pt-3 pr-[14px] pb-3 pl-[34px] font-medium text-left text-text-muted border-0 focus:outline-none focus:ring-2 focus:ring-primary-background shadow-[14px_27px_45px_#7090b033] text-[16px] ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
-              leftElement={<img src="/images/brain.png" alt="Input icon" className="w-3 h-4" />}
-            />
+            <div className="relative">
+              <img 
+                src="/images/brain.png" 
+                alt="Input icon" 
+                className="absolute left-[12px] top-[12px] w-[1rem] h-[1.3rem] z-10 pointer-events-none" 
+              />
+              <textarea
+                ref={textareaRef}
+                value={input}
+                onChange={handleInputChange}
+                onKeyDown={handleKeyPress}
+                placeholder={
+                  isLoading
+                    ? 'Please wait while DigitalReg GPT processes your request...'
+                    : 'Ask a standalone question about a rule, risk or change...'
+                }
+                disabled={isLoading}
+                name="message"
+                rows={3}
+                className={`w-full cursor-text rounded-[13px] pt-3 pr-[14px] pb-3 pl-[34px] font-medium text-left text-text-muted border-0 focus:outline-none focus:ring-2 focus:ring-primary-background shadow-[14px_27px_45px_#7090b033] text-[16px] resize-none overflow-y-auto min-h-[52px] hide-scrollbar ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
+                style={{ minHeight: '52px', maxHeight: '200px' }}
+              />
+            </div>
           </div>
 
           <div className="flex items-center gap-[5px]">
             <Button
-              text={isLoading ? 'Processing...' : 'Send'}
+              text={isLoading ? '' : ''}
               onClick={() => handleSendMessage()}
               disabled={isLoading}
               leftImage={
                 isLoading
                   ? {
                     src: '/images/brain.png',
-                    width: 13,
-                    height: 13,
+                    width: 15,
+                    height: 15,
                   }
                   : {
                     src: '/images/plane.png',
-                    width: 13,
-                    height: 13,
+                    width: 15,
+                    height: 15,
                   }
               }
-              className={`gap-1 md:text-[14px] py-3 ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
+              className={`gap-1 md:text-[14px] py-4 px-4 rounded-[50px] mb-[3px] ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
             />
           </div>
         </section>
@@ -829,31 +823,6 @@ export default function RegIntelXPage() {
                 </div>
               </section>
 
-              {/* Suggested Questions Section */}
-              <section className="flex flex-col gap-2 justify-start items-start w-full mt-8">
-                <h2 className="font-semibold text-left text-muted-light text-[14px]">
-                  💡 Try asking:
-                </h2>
-
-                <div className="flex flex-col gap-2 justify-start items-start w-full">
-                  {suggestedQuestions.map((question) => (
-                    <button
-                      key={question.id}
-                      onClick={() => handleQuestionClick(question.text)}
-                      className="flex flex-row gap-2 justify-center items-center w-auto bg-background-main rounded-[14px] pt-[6px] pr-[10px] pb-[6px] pl-3 hover:bg-gray-50 transition-colors"
-                    >
-                      <span className="text-left text-muted-light text-[16px]">
-                        {question.text}
-                      </span>
-                      <img
-                        src="/images/arrow_right.svg"
-                        alt="Arrow"
-                        className="w-[10px] h-[10px]"
-                      />
-                    </button>
-                  ))}
-                </div>
-              </section>
             </>
           ) : (
             // Chat Messages
