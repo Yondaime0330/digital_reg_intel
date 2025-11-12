@@ -10,16 +10,14 @@ const MarkdownSection = ({ title, content }: { title: string; content: string | 
 
   const contentArray = Array.isArray(content) ? content : [content];
 
-  // Helper function to split text into sentences and create paragraphs
+  // Helper function to split text into sentences
   const splitIntoSentences = (text: string): string[] => {
-    // Split by sentence endings (period, exclamation, question mark followed by space or end of string)
-    // But preserve existing newlines first
+    // First, split by newlines if they exist
     if (text.includes('\n')) {
-      return text.split('\n');
+      return text.split('\n').filter(line => line.trim().length > 0);
     }
     
-    // If no newlines, split by sentence endings
-    // Match: period/exclamation/question mark followed by space and capital letter, or end of string
+    // Split by sentence endings (period, exclamation, question mark followed by space and capital letter, or end of string)
     const sentenceEndings = /([.!?])\s+(?=[A-Z])|([.!?])(?=\s*$)/g;
     const sentences: string[] = [];
     let lastIndex = 0;
@@ -71,7 +69,7 @@ const MarkdownSection = ({ title, content }: { title: string; content: string | 
                     </li>
                   );
                 }
-                // Handle bold text and render as paragraph
+                // Handle bold text and render as paragraph with text-justify
                 const boldPattern = /\*\*(.*?)\*\*/g;
                 const parts = trimmedLine.split(boldPattern);
                 return (
@@ -163,16 +161,9 @@ export default function PublicScorecardView() {
   };
 
   return (
-    <section className="w-full flex flex-col px-6 gap-[24px] max-w-[1440px] mx-auto py-[70px] lg:py-[20px] bg-gradient-to-b from-gray-50 to-white min-h-screen">
-        {/* Page Title */}
-        <div className="flex flex-col gap-[4px]">
-          <h1 className="text-2xl font-semibold text-left text-gray-900">
-            Compliance Readiness Report
-          </h1>
-          <p className="text-lg text-gray-600">
-            View your detailed compliance assessment results
-          </p>
-        </div>
+    <main className="w-full min-h-screen bg-third">
+      <section className="w-full flex flex-col px-6 gap-[24px] max-w-[1440px] mx-auto py-[70px] lg:py-[20px] bg-gradient-to-b  min-h-screen">
+
         {loading ? (
           <div className="bg-white rounded-xl shadow-lg p-8 text-center">
             <h2 className="text-3xl font-bold text-gray-900 mb-4">Compliance Readiness Scorecard</h2>
@@ -311,6 +302,7 @@ export default function PublicScorecardView() {
           </div>
         ) : null}
       </section>
+    </main>
   );
 }
 

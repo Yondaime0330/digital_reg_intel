@@ -21,7 +21,7 @@ export default function ProtectedRoute({
   const [isChecking, setIsChecking] = useState(true);
 
   // Define public routes that don't require authentication
-  const publicRoutes = ['/contact', '/output'];
+  const publicRoutes = ['/contact'];
   
   // Define allowed routes for unpaid users (when trial has expired)
   const allowedRoutesForUnpaidUsers = ['/profile-settings', '/dashboard', "/contact"];

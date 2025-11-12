@@ -665,7 +665,7 @@ export default function RegIntelXPage() {
                 }
                 disabled={isLoading}
                 name="message"
-                rows={3}
+                rows={1}
                 className={`w-full cursor-text rounded-[13px] pt-3 pr-[14px] pb-3 pl-[34px] font-medium text-left text-text-muted border-0 focus:outline-none focus:ring-2 focus:ring-primary-background shadow-[14px_27px_45px_#7090b033] text-[16px] resize-none overflow-y-auto min-h-[52px] hide-scrollbar ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
                 style={{ minHeight: '52px', maxHeight: '200px' }}
               />
@@ -690,7 +690,7 @@ export default function RegIntelXPage() {
                     height: 15,
                   }
               }
-              className={`gap-1 md:text-[14px] py-4 px-4 rounded-[50px] mb-[3px] ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
+              className={`gap-1 md:text-[14px] py-4 px-4 rounded-[50px] mb-[7px] ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
             />
           </div>
         </section>

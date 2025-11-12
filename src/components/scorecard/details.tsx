@@ -11,16 +11,14 @@ const MarkdownSection = ({ title, content }: { title: string; content: string | 
 
   const contentArray = Array.isArray(content) ? content : [content];
 
-  // Helper function to split text into sentences and create paragraphs
+  // Helper function to split text into sentences
   const splitIntoSentences = (text: string): string[] => {
-    // Split by sentence endings (period, exclamation, question mark followed by space or end of string)
-    // But preserve existing newlines first
+    // First, split by newlines if they exist
     if (text.includes('\n')) {
-      return text.split('\n');
+      return text.split('\n').filter(line => line.trim().length > 0);
     }
     
-    // If no newlines, split by sentence endings
-    // Match: period/exclamation/question mark followed by space and capital letter, or end of string
+    // Split by sentence endings (period, exclamation, question mark followed by space and capital letter, or end of string)
     const sentenceEndings = /([.!?])\s+(?=[A-Z])|([.!?])(?=\s*$)/g;
     const sentences: string[] = [];
     let lastIndex = 0;
@@ -72,7 +70,7 @@ const MarkdownSection = ({ title, content }: { title: string; content: string | 
                     </li>
                   );
                 }
-                // Handle bold text and render as paragraph
+                // Handle bold text and render as paragraph with text-justify
                 const boldPattern = /\*\*(.*?)\*\*/g;
                 const parts = trimmedLine.split(boldPattern);
                 return (
