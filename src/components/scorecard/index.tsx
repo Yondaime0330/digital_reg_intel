@@ -406,10 +406,20 @@ export default function Scorecard() {
       
       // Copy to clipboard
       await navigator.clipboard.writeText(shareableLink);
-      toast.success('Shareable link copied to clipboard!', {
-        duration: 3000,
-        position: 'top-right',
-      });
+      toast.success(
+        (t) => (
+          <div className="flex flex-col gap-2">
+            <div className="font-medium">Link copied to clipboard!</div>
+            <div className="text-sm break-all bg-gray-100 p-2 rounded border border-gray-300 text-gray-700 font-mono">
+              {shareableLink}
+            </div>
+          </div>
+        ),
+        {
+          duration: 5000,
+          position: 'top-right',
+        }
+      );
     } catch (error) {
       console.error('Failed to copy link:', error);
       toast.error('Failed to copy link. Please try again.', {

@@ -539,11 +539,16 @@ export default function RegIntelXPage() {
     }
   };
 
-  // Auto-resize textarea
+  // Auto-resize textarea with maxRows support
   useEffect(() => {
     if (textareaRef.current) {
+      const maxRows = parseInt(textareaRef.current.getAttribute('data-max-rows') || '10', 10);
+      const lineHeight = 24; // Approximate line height in pixels (1.5rem for text-[16px])
+      const padding = 48; // Top and bottom padding (pt-6 + pb-6 = 24px + 24px)
+      const maxHeight = (maxRows * lineHeight) + padding;
+      
       textareaRef.current.style.height = 'auto';
-      textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 200)}px`;
+      textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, maxHeight)}px`;
     }
   }, [input]);
 
@@ -645,14 +650,19 @@ export default function RegIntelXPage() {
           </div>
         )}
 
-        <section className="flex justify-center items-end w-[100%] gap-[5px] mb-2">
-          <div className="flex-1 relative w-full">
-            <div className="relative">
-              <img 
-                src="/images/brain.png" 
-                alt="Input icon" 
-                className="absolute left-[12px] top-[12px] w-[1rem] h-[1.3rem] z-10 pointer-events-none" 
-              />
+        <section className="flex justify-center items-center w-[100%] mb-4">
+          <div className="relative w-full max-w-4xl">
+            <div className="relative flex items-center">
+              {/* Left icon - Plus or Brain */}
+              {/* <div className="absolute left-4 z-10 pointer-events-none">
+                <img 
+                  src="/images/brain.png" 
+                  alt="Input icon" 
+                  className="w-5 h-5 opacity-60" 
+                />
+              </div> */}
+              
+              {/* Textarea */}
               <textarea
                 ref={textareaRef}
                 value={input}
@@ -661,41 +671,53 @@ export default function RegIntelXPage() {
                 placeholder={
                   isLoading
                     ? 'Please wait while DigitalReg GPT processes your request...'
-                    : 'Ask a standalone question about a rule, risk or change...'
+                    : 'Ask anything...'
                 }
                 disabled={isLoading}
                 name="message"
                 rows={1}
-                className={`w-full cursor-text rounded-[13px] pt-3 pr-[14px] pb-3 pl-[34px] font-medium text-left text-text-muted border-0 focus:outline-none focus:ring-2 focus:ring-primary-background shadow-[14px_27px_45px_#7090b033] text-[16px] resize-none overflow-y-auto min-h-[52px] hide-scrollbar ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
-                style={{ minHeight: '52px', maxHeight: '200px' }}
+                data-max-rows={10}
+                className={`w-full cursor-text rounded-2xl pt-6 pr-16 pb-6 pl-14 font-normal text-left text-gray-700 bg-white border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 shadow-lg text-[16px] resize-none overflow-y-auto min-h-[120px] hide-scrollbar transition-all ${isLoading ? 'opacity-50 cursor-not-allowed' : 'hover:shadow-xl'}`}
+                style={{ minHeight: '120px', maxHeight: '288px' }}
               />
+              
+              {/* Send button - positioned inside on the right */}
+              <button
+                onClick={() => handleSendMessage()}
+                disabled={isLoading || !input.trim()}
+                className={`absolute right-3 bottom-3 w-10 h-10 rounded-full flex items-center justify-center transition-all ${
+                  isLoading || !input.trim()
+                    ? 'bg-gray-200 cursor-not-allowed opacity-50'
+                    : 'bg-blue-600 hover:bg-blue-700 cursor-pointer shadow-md hover:shadow-lg'
+                }`}
+              >
+                {isLoading ? (
+                  <img 
+                    src="/images/brain.png" 
+                    alt="Loading" 
+                    className="w-5 h-5 opacity-60"
+                  />
+                ) : (
+                  <svg 
+                    width="20" 
+                    height="20" 
+                    viewBox="0 0 24 24" 
+                    fill="none" 
+                    stroke="white" 
+                    strokeWidth="2" 
+                    strokeLinecap="round" 
+                    strokeLinejoin="round"
+                  >
+                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                  </svg>
+                )}
+              </button>
             </div>
           </div>
-
-          <div className="flex items-center gap-[5px]">
-            <Button
-              text={isLoading ? '' : ''}
-              onClick={() => handleSendMessage()}
-              disabled={isLoading}
-              leftImage={
-                isLoading
-                  ? {
-                    src: '/images/brain.png',
-                    width: 15,
-                    height: 15,
-                  }
-                  : {
-                    src: '/images/plane.png',
-                    width: 15,
-                    height: 15,
-                  }
-              }
-              className={`gap-1 md:text-[14px] py-4 px-4 rounded-[50px] mb-[7px] ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
-            />
-          </div>
         </section>
-        <p className="text-[14px] font-medium text-left text-text-muted">
-          Note: Each question is processed separately. For best results, include full context.
+        <p className="text-[13px] font-normal text-center text-gray-500 mt-2">
+          Each question is processed separately. For best results, include full context.
         </p>
       </>
     );
@@ -771,21 +793,21 @@ export default function RegIntelXPage() {
           scrollbarColor: '#cbd5e1 transparent', // Firefox scrollbar colors
         }}
       >
-        <div className="max-w-[1080px] mx-auto px-4 h-full flex flex-col justify-between">
+        <div className="max-w-[1080px] mx-auto px-4 h-full flex flex-col">
           {showHero ? (
-            // Hero content
-            <>
+            // Hero content with centered input
+            <div className="flex flex-col items-center justify-center min-h-full py-8">
               {/* Hero Section */}
-              <section className="flex flex-col gap-[8px] justify-center items-center w-full">
+              <section className="flex flex-col gap-[16px] justify-center items-center w-full mb-12">
                 {/* Avatar */}
-                <div className="flex flex-col items-center">
+                <div className="flex flex-col items-center mb-4">
                   {userProfile?.profile_image ? (
                     <Image
                       src={`/api/files/${userProfile.profile_image}`}
                       alt="User Avatar"
-                      width={48}
-                      height={48}
-                      className="w-[48px] h-[48px] object-cover border-[3px] border-blue-500 rounded-[50px]"
+                      width={64}
+                      height={64}
+                      className="w-[64px] h-[64px] object-cover border-[3px] border-blue-500 rounded-[50px]"
                       onError={(e) => {
                         // Fallback to default avatar if image fails to load
                         const target = e.currentTarget;
@@ -793,29 +815,28 @@ export default function RegIntelXPage() {
                       }}
                     />
                   ) : (
-                    <div className="w-[48px] h-[48px] bg-blue-500 rounded-[50px] flex items-center justify-center border-[3px] border-blue-500">
-                      <span className="font-semibold text-lg text-[#FFFFFF]">
+                    <div className="w-[64px] h-[64px] bg-blue-500 rounded-[50px] flex items-center justify-center border-[3px] border-blue-500">
+                      <span className="font-semibold text-xl text-[#FFFFFF]">
                         {userProfile?.username?.charAt(0)?.toUpperCase() || user?.username?.charAt(0)?.toUpperCase() || 'U'}
                       </span>
                     </div>
                   )}
-                  <div className="w-[4px] h-[30px] bg-blue-500"></div>
                 </div>
 
-                <div className="gap-[4px] flex flex-col">
-                  <h1 className="text-lg sm:text-xl md:text-3xl font-semibold font-[24px] text-center text-white max-w-[620px]">
-                  DigitalReg GPT — Your AI-powered regulatory intelligence agent
+                <div className="gap-[8px] flex flex-col items-center mb-6">
+                  <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-center text-white max-w-[800px]">
+                    DigitalReg GPT
                   </h1>
 
-                  <p className="text-[16px] text-center text-muted-light ">
-                    Not a chatbot. Your front line for regulatory clarity.
+                  <p className="text-[18px] text-center text-muted-light max-w-[600px]">
+                    Your AI-powered regulatory intelligence agent. Not a chatbot. Your front line for regulatory clarity.
                   </p>
                 </div>
 
                 {/* Info Card */}
-                <div className="flex flex-row gap-1 justify-start items-center w-full  max-w-[700px] bg-background-main rounded-lg p-2 shadow-sm">
-                  <Image src="/images/sparkles.png" alt="Sparkles" width={14} height={14} className="w-[14px] h-[14px]" />
-                  <p className="font-medium text-left flex-1 text-[#3fb1ea] bg-secondary  text-[14px] text-justify">
+                <div className="flex flex-row gap-2 justify-start items-center w-full max-w-[700px] bg-background-main rounded-lg p-3 shadow-sm mb-8">
+                  <Image src="/images/sparkles.png" alt="Sparkles" width={16} height={16} className="w-[16px] h-[16px]" />
+                  <p className="font-medium text-left flex-1 text-[#3fb1ea] bg-secondary text-[14px] text-justify">
                     Trained on real filings — not scraped blog content — DigitalReg GPT translates
                     evolving rules into structured, actionable insights for founders, executives,
                     and investors navigating global compliance.
@@ -823,10 +844,14 @@ export default function RegIntelXPage() {
                 </div>
               </section>
 
-            </>
+              {/* Centered Input Box - Claude.ai style */}
+              <div className="w-full max-w-4xl mx-auto">
+                {renderFooter()}
+              </div>
+            </div>
           ) : (
             // Chat Messages
-            <div className="fade-transition">
+            <div className="fade-transition py-6">
               {messages.map(renderMessage)}
               <div ref={messagesEndRef} />
             </div>
@@ -834,10 +859,12 @@ export default function RegIntelXPage() {
         </div>
       </div>
 
-      {/* Input Section - Always fixed at bottom */}
-      <div className="flex-shrink-0 pt-4 pb-[20px] max-w-[1080px] mx-auto w-full px-4">
-        {renderFooter()}
-      </div>
+      {/* Input Section - Fixed at bottom for chat mode */}
+      {!showHero && (
+        <div className="flex-shrink-0 pt-6 pb-8 max-w-[1080px] mx-auto w-full px-4">
+          {renderFooter()}
+        </div>
+      )}
 
       {/* History Modal */}
       {showHistory && (
