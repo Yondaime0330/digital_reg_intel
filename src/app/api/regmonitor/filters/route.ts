@@ -8,9 +8,9 @@ export async function GET(request: NextRequest) {
     await connectToMongoDB();
 
     // Get all unique values for each filter category
-    const [domains, sources, agencies, authors, matters] = await Promise.all([
-      // Get unique keywords (domains)
-      Regulation.distinct('keywords').exec(),
+    const [riskAreas, sources, agencies, authors, matters] = await Promise.all([
+      // Get unique domain values (risk areas)
+      Regulation.distinct('domain').exec(),
       // Get unique sources for jurisdiction mapping
       Regulation.distinct('source').exec(),
       // Get unique agencies
@@ -24,17 +24,17 @@ export async function GET(request: NextRequest) {
     // Also fetch unique values for 'core' field (true or false)
     const coreValues = await Regulation.distinct('core').exec();
 
-    // Process domains/keywords
-    const uniqueDomains = new Set<string>();
-    domains.forEach((keyword: any) => {
-      if (Array.isArray(keyword)) {
-        keyword.forEach((k: string) => {
-          if (k && typeof k === 'string') {
-            uniqueDomains.add(k.trim());
+    // Process risk areas (domain field)
+    const uniqueRiskAreas = new Set<string>();
+    riskAreas.forEach((riskArea: any) => {
+      if (Array.isArray(riskArea)) {
+        riskArea.forEach((r: string) => {
+          if (r && typeof r === 'string') {
+            uniqueRiskAreas.add(r.trim());
           }
         });
-      } else if (keyword && typeof keyword === 'string') {
-        uniqueDomains.add(keyword.trim());
+      } else if (riskArea && typeof riskArea === 'string') {
+        uniqueRiskAreas.add(riskArea.trim());
       }
     });
 
@@ -83,7 +83,7 @@ export async function GET(request: NextRequest) {
     });
 
     // Sort options alphabetically
-    const sortedDomains = Array.from(uniqueDomains).sort((a, b) =>
+    const sortedRiskAreas = Array.from(uniqueRiskAreas).sort((a, b) =>
       a.toLowerCase().localeCompare(b.toLowerCase())
     );
 
@@ -93,7 +93,7 @@ export async function GET(request: NextRequest) {
 
     // Build filter options object
     const filterOptions = {
-      Domain: sortedDomains.slice(0, 50), // Limit to top 50 most common domains
+      'Risk Area': sortedRiskAreas.slice(0, 50), // Limit to top 50 most common risk areas
       Jurisdiction: Array.from(jurisdictions).sort(),
       Agency: [
         ...sortedAgencies.slice(0, 20), // Top 20 agencies

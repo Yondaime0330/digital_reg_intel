@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
     const limit = parseInt(searchParams.get('limit') || '10', 10);
 
     // Get filter params
-    const domain = searchParams.getAll('domain');
+    const riskArea = searchParams.getAll('riskArea');
     const jurisdiction = searchParams.getAll('jurisdiction');
     const agency = searchParams.getAll('agency');
     const urgency = searchParams.getAll('urgency');
@@ -65,10 +65,10 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    // Domain filter (keywords)
-    if (domain.length > 0) {
-      filterQuery.keywords = {
-        $in: domain.map((d) => new RegExp(d, 'i')),
+    // Risk Area filter (domain field)
+    if (riskArea.length > 0) {
+      filterQuery.domain = {
+        $in: riskArea.map((r) => new RegExp(r, 'i')),
       };
     }
 

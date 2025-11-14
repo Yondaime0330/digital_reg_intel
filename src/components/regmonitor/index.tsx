@@ -31,7 +31,7 @@ interface RegulationItem {
 
 // Initial empty filter options, will be populated from API
 const defaultFilterOptions: Record<string, string[]> = {
-  Domain: [],
+  'Risk Area': [],
   Jurisdiction: [],
   Agency: [],
   'Sort by Desc': ['Urgency', 'Date'],
@@ -87,8 +87,8 @@ export default function Regmonitor() {
       }
 
       // Add filter params
-      if (selectedFilters.Domain?.length) {
-        selectedFilters.Domain.forEach((d) => params.append('domain', d));
+      if (selectedFilters['Risk Area']?.length) {
+        selectedFilters['Risk Area'].forEach((r) => params.append('riskArea', r));
       }
       if (selectedFilters.Jurisdiction?.length) {
         selectedFilters.Jurisdiction.forEach((j) => params.append('jurisdiction', j));
@@ -502,7 +502,7 @@ export default function Regmonitor() {
                   </div>
                   {openDropdown === label && (
                     <div className="absolute left-0 z-50 mt-1 w-max min-w-full border border-gray-200 rounded-lg shadow-lg bg-white max-h-72 overflow-y-auto p-1" style={{boxShadow: '0 4px 20px 0 rgba(0,0,0,0.07)'}}>
-                      {['Jurisdiction', 'Domain', 'Agency', 'Urgency'].includes(label)
+                      {['Jurisdiction', 'Risk Area', 'Agency', 'Urgency'].includes(label)
                         ? options.map((option) => (
                             <label key={option} className="flex items-center gap-1.5 mb-0.5 text-gray-700 text-[14px]">
                               <input
