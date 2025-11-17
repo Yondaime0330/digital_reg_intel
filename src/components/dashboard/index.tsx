@@ -333,25 +333,25 @@ export default function Dashboard() {
     if (textareaRef.current) {
       const textarea = textareaRef.current;
       const value = textarea.value;
-      
+
       // Reset height to get accurate scrollHeight
       textarea.style.height = 'auto';
       const scrollHeight = textarea.scrollHeight;
-      
+
       // Check if text is empty or has no line breaks
       const hasLineBreaks = value.includes('\n');
       const isEmpty = !value.trim();
-      
+
       // Calculate single line height more accurately
       // Single line height should be around 42px (based on our h-[42px] class)
       // Add a small buffer (5px) to account for any rounding differences
       const singleLineMaxHeight = 50; // 42px height + some buffer
-      
+
       // Determine if multiline: either has line breaks OR scrollHeight exceeds single line max
       const isMulti = !isEmpty && (hasLineBreaks || scrollHeight > singleLineMaxHeight);
-      
+
       setIsMultiline(isMulti);
-      
+
       // Auto-resize textarea
       if (isMulti) {
         textarea.style.height = `${Math.min(scrollHeight, 200)}px`;
@@ -496,228 +496,6 @@ export default function Dashboard() {
 
       {/* Top Row - Hero Insights */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-        {/* Today's Critical Updates */}
-        <div className="bg-secondary dark:bg-gray-800 rounded-[16px] p-6">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h2 className="text-[20px] font-bold text-white">Today's Critical Updates</h2>
-              <p className="text-[16px] text-white mt-1">What Changed — and Why It Matters</p>
-              <p className="text-[14px] text-gray-400 mt-1">Daily high-impact regulatory moves across U.S. and EU agencies. Each update is tagged by risk level (High, Medium, Low) so you know what deserves immediate attention.</p>
-            </div>
-            {/* <Button
-              size="small"
-              className="text-[12px] py-2 px-3"
-              onClick={() => userId && fetchRecentChanges(userId)}
-              disabled={loadingChanges}
-            >
-              {loadingChanges ? 'Refreshing...' : 'Refresh'}
-            </Button> */}
-          </div>
-          <div className="space-y-4">
-            {errorMessage && (
-              <div className="bg-yellow-100 dark:bg-yellow-900 border border-yellow-300 dark:border-yellow-700 rounded-lg p-3 mb-4">
-                <p className="text-yellow-800 dark:text-yellow-200 text-sm">{errorMessage}</p>
-              </div>
-            )}
-            {loadingChanges ? (
-              <div className="text-center py-4">
-                <p className="text-gray-300">Loading recent changes...</p>
-              </div>
-            ) : criticalUpdates.length === 0 ? (
-              <div className="text-center py-4">
-                <p className="text-gray-300">No recent changes since your last login.</p>
-              </div>
-            ) : (
-              criticalUpdates.map((update, index) => (
-                <div key={index} className="border border-gray-200 rounded-xl cursor-pointer p-3" onClick={() => router.push('/regmonitor/details?id=' + update.id)}>
-                  <div className="flex items-start justify-between mb-2">
-                    <h3 className="text-[16px] font-semibold text-white flex-1 cursor-pointer" title={update.title}>{formatString(update.title)}</h3>
-                  </div>
-                  {/* <p className="text-[14px] text-gray-300 mb-3">{update.impact}</p> */}
-                  <div className='flex justify-between items-center'>
-                    <span className={`px-2 py-1 rounded-full text-[13px] font-medium ${getSeverityColor(update.severity)}`}>
-                      {update.severity}
-                    </span>
-                    <p className="text-[14px] text-gray-300 mb-3 italic">Effective {formatDate(update.updated_at, 'MMM d, yyyy')}</p>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-
-        {/* DigitalReg Compliance Score Snapshot */}
-        <div className="bg-secondary dark:bg-gray-800 rounded-[16px] p-6 flex flex-col">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h2 className="text-[18px] font-bold text-white">Compliance Readiness Snapshot - from your DigitalReg Scorecard</h2>
-              <p className="text-[16px] text-white mt-1">Your Regulatory Health at a Glance</p>
-              <p className="text-[14px] text-gray-400 mt-1">This snapshot shows your company’s latest compliance readiness score across AI, crypto, blockchain, and DeFi regulations. It highlights key risk areas from your most recent DigitalReg Scorecard.</p>
-            </div>
-            {/* <Button
-              size="small"
-              className="text-[12px] py-2 px-3"
-              onClick={() => userId && fetchComplianceScore(userId)}
-              disabled={complianceDataLoading}
-            >
-              {complianceDataLoading ? 'Refreshing...' : 'Refresh'}
-            </Button> */}
-          </div>
-
-          {complianceDataError && (
-            <div className="bg-yellow-100 dark:bg-yellow-900 border border-yellow-300 dark:border-yellow-700 rounded-lg p-3 mb-4">
-              <p className="text-yellow-800 dark:text-yellow-200 text-sm">{complianceDataError}</p>
-            </div>
-          )}
-
-          <div className='flex flex-1 flex-col justify-center items-center'>
-            {complianceDataLoading ? (
-              <div className="text-center py-8">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
-                <p className="text-gray-300">Loading compliance score...</p>
-              </div>
-            ) : (
-              <>
-                <div className="flex items-center justify-center mb-4">
-                  <div className="relative w-32 h-32">
-                    <svg className="w-32 h-32 transform -rotate-90" viewBox="0 0 100 100">
-                      <circle
-                        cx="50"
-                        cy="50"
-                        r="40"
-                        stroke="rgb(243 247 251)"
-                        strokeWidth="8"
-                        fill="none"
-                        className="text-gray-700 dark:text-gray-600"
-                      />
-                      <circle
-                        cx="50"
-                        cy="50"
-                        r="40"
-                        stroke="currentColor"
-                        strokeWidth="8"
-                        fill="none"
-                        strokeDasharray={strokeDasharray}
-                        className={scoreColor}
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <span className={`text-2xl font-bold ${scoreColor}`}>
-                        {complianceScore}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-                <div className="text-center">
-                  <div className="flex items-center justify-center gap-2 mb-2">
-                    <p className="text-[16px] text-white">{riskLevelText}</p>
-                  </div>
-                  <p className="text-[16px] text-gray-300 mb-4">Date of last Scorecard: {lastScorecardDate}</p>
-                  <Button onClick={() => router.push('/scorecard')} className="w-full">
-                    {complianceScore === 0 && highRiskAreas === 0 ? 'Create your first Scorecard' : 'View full Scorecard'}
-                  </Button>
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Middle Row - Interactive Modules */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-        {/* DigitalReg Monitor Preview */}
-        <div className="bg-secondary dark:bg-gray-800 rounded-[16px] p-6">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2">
-              <div>
-                <h2 className="text-[20px] font-bold text-white">DigitalReg Monitor Preview</h2>
-                <p className="text-[16px] text-white mt-1">Your Personalized Regulatory Feed</p>
-                <p className="text-[14px] text-gray-400 mt-1">Track all new and pending rules from agencies relevant to your business — across <strong>AI, Crypto, Blockchain, and DeFi.</strong> Click any item to view full regulatory context, enforcement actions, and cross-agency links.</p>
-              </div>
-            </div>
-            {/* <Button
-              size="small"
-              className="text-[12px] py-2 px-3"
-              onClick={() => userId && fetchMiniFeed(userId, activeFilters)}
-              disabled={loadingMiniFeed}
-            >
-              {loadingMiniFeed ? 'Refreshing...' : 'Refresh'}
-            </Button> */}
-          </div>
-
-          {/* Filter chips */}
-          <div className="flex flex-wrap gap-2 mb-4">
-            {['U.S.', 'EU', 'AI', 'Crypto', 'DeFi'].map((filter) => (
-              <button
-                key={filter}
-                onClick={() => handleFilterToggle(filter)}
-                className={`px-3 py-1 text-sm rounded-full transition-colors border ${activeFilters.includes(filter)
-                  ? 'bg-blue-500 text-[#FFFFFF]'
-                  : 'hover:bg-gray-500 hover:text-[#FFFFFF] '
-                  }`}
-              >
-                {filter}
-              </button>
-            ))}
-          </div>
-
-          {/* Error message */}
-          {miniFeedError && (
-            <div className="bg-yellow-100 dark:bg-yellow-900 border border-yellow-300 dark:border-yellow-700 rounded-lg p-3 mb-4">
-              <p className="text-yellow-800 dark:text-yellow-200 text-sm">{miniFeedError}</p>
-            </div>
-          )}
-
-          {/* Mini feed */}
-          <div className="space-y-3 mb-4">
-            {loadingMiniFeed ? (
-              <div className="text-center py-4">
-                <p className="text-gray-300">Loading updates...</p>
-              </div>
-            ) : miniFeedUpdates.length === 0 ? (
-              <div className="text-center py-4">
-                <p className="text-gray-300">No updates found for the selected filters.</p>
-              </div>
-            ) : (
-              miniFeedUpdates.map((update, index) => (
-                <div
-                  key={index}
-                  onClick={() => router.push(`/regmonitor/details?id=${update.id}`)}
-                  className={`flex items-center justify-between p-3 border rounded-xl cursor-pointer ${update.isNew ? 'border-green-400 bg-green-50 dark:bg-green-900/20' : 'border-gray-200'
-                    }`
-                  }
-                >
-                  <div className="flex-1">
-                    <p className="text-[16px] text-white cursor-pointer" title={update.title}>{formatString(update.title)}</p>
-                    <div className="flex items-center gap-2 mt-1 flex-wrap">
-                      <span className="text-[13px] text-gray-300">{update.region}</span>
-                      <span className="text-[13px] text-gray-300">•</span>
-                      <div className="flex items-center gap-1 flex-wrap">
-                        {update?.keywords.map((_it: string, idx: number) => (
-                          <span
-                            key={idx}
-                            className="px-[6px] py-[2px] text-center rounded-full bg-[#28C76F1A] text-[#28C76F] text-[12px] whitespace-nowrap"
-                          >
-                            {_it}
-                          </span>
-                        ))}
-                      </div>
-                      {update.isNew && (
-                        <span className="text-[13px] text-green-400 font-medium">NEW</span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-
-          <Button onClick={() => router.push('/regmonitor')} className="w-full">
-            View full Feed
-          </Button>
-        </div>
-
         {/* DigitalReg GPT Quick Query */}
         <div className="bg-secondary dark:bg-gray-800 rounded-[16px] p-6">
           <div className="flex items-center justify-between mb-4">
@@ -772,11 +550,10 @@ export default function Dashboard() {
                     }
                   }}
                   rows={1}
-                  className={`w-full text-white placeholder-slate-400 rounded-xl border border-slate-600/50 dark:border-gray-600/50 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none transition-all duration-300 resize-none overflow-hidden ${
-                    isMultiline
-                      ? 'pl-12 pr-12 py-3 min-h-[60px]'
-                      : 'pl-12 pr-12 py-[8px] h-[42px] leading-[26px]'
-                  }`}
+                  className={`w-full text-white placeholder-slate-400 rounded-xl border border-slate-600/50 dark:border-gray-600/50 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none transition-all duration-300 resize-none overflow-hidden ${isMultiline
+                    ? 'pl-12 pr-12 py-3 min-h-[60px]'
+                    : 'pl-12 pr-12 py-[8px] h-[42px] leading-[26px]'
+                    }`}
                   style={{
                     minHeight: isMultiline ? '60px' : '42px',
                     maxHeight: '200px'
@@ -903,6 +680,229 @@ export default function Dashboard() {
             </svg>
             <span>Get Full Analysis in DigitalReg GPT</span>
           </Button>
+        </div>
+        {/* DigitalReg Monitor Preview */}
+        <div className="bg-secondary dark:bg-gray-800 rounded-[16px] p-6">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2">
+              <div>
+                <h2 className="text-[20px] font-bold text-white">DigitalReg Monitor Preview</h2>
+                <p className="text-[16px] text-white mt-1">Your Personalized Regulatory Feed</p>
+                <p className="text-[14px] text-gray-400 mt-1">Track all new and pending rules from agencies relevant to your business — across <strong>AI, Crypto, Blockchain, and DeFi.</strong> Click any item to view full regulatory context, enforcement actions, and cross-agency links.</p>
+              </div>
+            </div>
+            {/* <Button
+              size="small"
+              className="text-[12px] py-2 px-3"
+              onClick={() => userId && fetchMiniFeed(userId, activeFilters)}
+              disabled={loadingMiniFeed}
+            >
+              {loadingMiniFeed ? 'Refreshing...' : 'Refresh'}
+            </Button> */}
+          </div>
+
+          {/* Filter chips */}
+          <div className="flex flex-wrap gap-2 mb-4">
+            {['U.S.', 'EU', 'AI', 'Crypto', 'DeFi'].map((filter) => (
+              <button
+                key={filter}
+                onClick={() => handleFilterToggle(filter)}
+                className={`px-3 py-1 text-sm rounded-full transition-colors border ${activeFilters.includes(filter)
+                  ? 'bg-blue-500 text-[#FFFFFF]'
+                  : 'hover:bg-gray-500 hover:text-[#FFFFFF] '
+                  }`}
+              >
+                {filter}
+              </button>
+            ))}
+          </div>
+
+          {/* Error message */}
+          {miniFeedError && (
+            <div className="bg-yellow-100 dark:bg-yellow-900 border border-yellow-300 dark:border-yellow-700 rounded-lg p-3 mb-4">
+              <p className="text-yellow-800 dark:text-yellow-200 text-sm">{miniFeedError}</p>
+            </div>
+          )}
+
+          {/* Mini feed */}
+          <div className="space-y-3 mb-4">
+            {loadingMiniFeed ? (
+              <div className="text-center py-4">
+                <p className="text-gray-300">Loading updates...</p>
+              </div>
+            ) : miniFeedUpdates.length === 0 ? (
+              <div className="text-center py-4">
+                <p className="text-gray-300">No updates found for the selected filters.</p>
+              </div>
+            ) : (
+              miniFeedUpdates.map((update, index) => (
+                <div
+                  key={index}
+                  onClick={() => router.push(`/regmonitor/details?id=${update.id}`)}
+                  className={`flex items-center justify-between p-3 border rounded-xl cursor-pointer ${update.isNew ? 'border-green-400 bg-green-50 dark:bg-green-900/20' : 'border-gray-200'
+                    }`
+                  }
+                >
+                  <div className="flex-1">
+                    <p className="text-[16px] text-white cursor-pointer" title={update.title}>{formatString(update.title)}</p>
+                    <div className="flex items-center gap-2 mt-1 flex-wrap">
+                      <span className="text-[13px] text-gray-300">{update.region}</span>
+                      <span className="text-[13px] text-gray-300">•</span>
+                      <div className="flex items-center gap-1 flex-wrap">
+                        {update?.keywords.map((_it: string, idx: number) => (
+                          <span
+                            key={idx}
+                            className="px-[6px] py-[2px] text-center rounded-full bg-[#28C76F1A] text-[#28C76F] text-[12px] whitespace-nowrap"
+                          >
+                            {_it}
+                          </span>
+                        ))}
+                      </div>
+                      {update.isNew && (
+                        <span className="text-[13px] text-green-400 font-medium">NEW</span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          <Button onClick={() => router.push('/regmonitor')} className="w-full">
+            View full Feed
+          </Button>
+        </div>
+      </div>
+
+      {/* Middle Row - Interactive Modules */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+
+
+        {/* DigitalReg Compliance Score Snapshot */}
+        <div className="bg-secondary dark:bg-gray-800 rounded-[16px] p-6 flex flex-col">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h2 className="text-[18px] font-bold text-white">Compliance Readiness Snapshot - from your DigitalReg Scorecard</h2>
+              <p className="text-[16px] text-white mt-1">Your Regulatory Health at a Glance</p>
+              <p className="text-[14px] text-gray-400 mt-1">This snapshot shows your company’s latest compliance readiness score across AI, crypto, blockchain, and DeFi regulations. It highlights key risk areas from your most recent DigitalReg Scorecard.</p>
+            </div>
+            {/* <Button
+              size="small"
+              className="text-[12px] py-2 px-3"
+              onClick={() => userId && fetchComplianceScore(userId)}
+              disabled={complianceDataLoading}
+            >
+              {complianceDataLoading ? 'Refreshing...' : 'Refresh'}
+            </Button> */}
+          </div>
+
+          {complianceDataError && (
+            <div className="bg-yellow-100 dark:bg-yellow-900 border border-yellow-300 dark:border-yellow-700 rounded-lg p-3 mb-4">
+              <p className="text-yellow-800 dark:text-yellow-200 text-sm">{complianceDataError}</p>
+            </div>
+          )}
+
+          <div className='flex flex-1 flex-col justify-center items-center'>
+            {complianceDataLoading ? (
+              <div className="text-center py-8">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
+                <p className="text-gray-300">Loading compliance score...</p>
+              </div>
+            ) : (
+              <>
+                <div className="flex items-center justify-center mb-4">
+                  <div className="relative w-32 h-32">
+                    <svg className="w-32 h-32 transform -rotate-90" viewBox="0 0 100 100">
+                      <circle
+                        cx="50"
+                        cy="50"
+                        r="40"
+                        stroke="rgb(243 247 251)"
+                        strokeWidth="8"
+                        fill="none"
+                        className="text-gray-700 dark:text-gray-600"
+                      />
+                      <circle
+                        cx="50"
+                        cy="50"
+                        r="40"
+                        stroke="currentColor"
+                        strokeWidth="8"
+                        fill="none"
+                        strokeDasharray={strokeDasharray}
+                        className={scoreColor}
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <span className={`text-2xl font-bold ${scoreColor}`}>
+                        {complianceScore}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div className="text-center">
+                  <div className="flex items-center justify-center gap-2 mb-2">
+                    <p className="text-[16px] text-white">{riskLevelText}</p>
+                  </div>
+                  <p className="text-[16px] text-gray-300 mb-4">Date of last Scorecard: {lastScorecardDate}</p>
+                  <Button onClick={() => router.push('/scorecard')} className="w-full">
+                    {complianceScore === 0 && highRiskAreas === 0 ? 'Create your first Scorecard' : 'View full Scorecard'}
+                  </Button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+
+        {/* Today's Critical Updates */}
+        <div className="bg-secondary dark:bg-gray-800 rounded-[16px] p-6">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h2 className="text-[20px] font-bold text-white">Today's Critical Updates</h2>
+              <p className="text-[16px] text-white mt-1">What Changed — and Why It Matters</p>
+              <p className="text-[14px] text-gray-400 mt-1">Daily high-impact regulatory moves across U.S. and EU agencies. Each update is tagged by risk level (High, Medium, Low) so you know what deserves immediate attention.</p>
+            </div>
+            {/* <Button
+              size="small"
+              className="text-[12px] py-2 px-3"
+              onClick={() => userId && fetchRecentChanges(userId)}
+              disabled={loadingChanges}
+            >
+              {loadingChanges ? 'Refreshing...' : 'Refresh'}
+            </Button> */}
+          </div>
+          <div className="space-y-4">
+            {errorMessage && (
+              <div className="bg-yellow-100 dark:bg-yellow-900 border border-yellow-300 dark:border-yellow-700 rounded-lg p-3 mb-4">
+                <p className="text-yellow-800 dark:text-yellow-200 text-sm">{errorMessage}</p>
+              </div>
+            )}
+            {loadingChanges ? (
+              <div className="text-center py-4">
+                <p className="text-gray-300">Loading recent changes...</p>
+              </div>
+            ) : criticalUpdates.length === 0 ? (
+              <div className="text-center py-4">
+                <p className="text-gray-300">No recent changes since your last login.</p>
+              </div>
+            ) : (
+              criticalUpdates.map((update, index) => (
+                <div key={index} className="border border-gray-200 rounded-xl cursor-pointer p-3" onClick={() => router.push('/regmonitor/details?id=' + update.id)}>
+                  <div className="flex items-start justify-between mb-2">
+                    <h3 className="text-[16px] font-semibold text-white flex-1 cursor-pointer" title={update.title}>{formatString(update.title)}</h3>
+                  </div>
+                  {/* <p className="text-[14px] text-gray-300 mb-3">{update.impact}</p> */}
+                  <div className='flex justify-between items-center'>
+                    <span className={`px-2 py-1 rounded-full text-[13px] font-medium ${getSeverityColor(update.severity)}`}>
+                      {update.severity}
+                    </span>
+                    <p className="text-[14px] text-gray-300 mb-3 italic">Effective {formatDate(update.updated_at, 'MMM d, yyyy')}</p>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
         </div>
       </div>
 
