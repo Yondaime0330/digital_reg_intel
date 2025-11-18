@@ -97,9 +97,9 @@ const ScrappedDatesCard: React.FC<ScrappedDatesCardProps> = ({ daysBack = 30 }) 
                 <h3 className="text-[20px] font-semibold text-gray-900">
                     Recent Regulatory Activity
                 </h3>
-                <span className="text-[14px] text-gray-500">
+                {/* <span className="text-[14px] text-gray-500">
                     Last {daysBack} days
-                </span>
+                </span> */}
             </div>
 
             <div className="mb-4">

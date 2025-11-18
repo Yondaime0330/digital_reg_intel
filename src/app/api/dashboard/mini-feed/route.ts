@@ -199,7 +199,7 @@ export async function GET(request: NextRequest) {
     // Fetch regulations with the applied filters
     const regulations = await Regulation.find(filterQuery)
       .sort({ sortDate: -1, matter: -1 }) // Sort by date (newest first) and then by urgency
-      .limit(7) // Limit to 7 most relevant changes for mini feed
+      .limit(3) // Limit to 7 most relevant changes for mini feed
       .lean()
       .exec();
 
