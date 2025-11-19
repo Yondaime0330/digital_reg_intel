@@ -43,6 +43,8 @@ export interface IUser extends Document {
   suspended_reason?: string;
   expiration_date?: Date;
   signup_data?: SignupData; // Temporary data during signup process
+  password_reset_token?: string;
+  password_reset_expires?: Date;
   created_at: Date;
   updated_at?: Date;
 }
@@ -95,6 +97,8 @@ const UserSchema = new Schema<IUser>(
     suspended_reason: String,
     expiration_date: Date,
     signup_data: SignupDataSchema, // Temporary data during signup process
+    password_reset_token: String,
+    password_reset_expires: Date,
     created_at: { type: Date, default: Date.now },
     updated_at: Date,
   },

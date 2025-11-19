@@ -487,13 +487,6 @@ export default function Dashboard() {
 
   return (
     <section className="max-w-[1440px] mx-auto px-6 py-[70px] lg:py-[3%]">
-      {/* Page Title */}
-      <div className="mb-8">
-        <h1 className="text-[30px] font-semibold text-white mb-2">
-          Hey {userName || 'User'} - here's what's happening with your activities today
-        </h1>
-      </div>
-
       {/* Top Row - Hero Insights */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         {/* DigitalReg GPT Quick Query */}
@@ -501,9 +494,10 @@ export default function Dashboard() {
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <div>
-                <h2 className="text-[20px] font-bold text-white">DigitalReg GPT Quick Query</h2>
-                <p className="text-[16px] text-white mt-1">Ask the Regulation — Get the Insight.</p>
-                <p className="text-[14px] text-gray-400 mt-1">Type any question (e.g., "What does DORA require for cloud vendors?") and DigitalReg GPT explains obligations, deadlines, and business impact — in seconds. Powered by verified U.S. and EU regulatory sources.</p>
+                <h2 className="text-[20px] font-bold text-white">DigitalReg GPT — Quick Query</h2>
+                <p className="text-[16px] text-white mt-1">Fast, accurate regulatory analysis</p>
+                <p className="text-[14px] text-gray-400 mt-1">Below the query box in Subtext (small, gray, optional):
+                  Instant analysis from verified U.S. and EU regulatory sources.</p>
               </div>
             </div>
           </div>
@@ -538,7 +532,7 @@ export default function Dashboard() {
 
                 <textarea
                   ref={textareaRef}
-                  placeholder="Ask anything"
+                  placeholder="Ask a regulatory question…"
                   value={chatbotQuery}
                   onChange={handleTextareaChange}
                   onKeyDown={(e) => {
@@ -594,7 +588,7 @@ export default function Dashboard() {
                 </div>
               </div>
             </div>
-          ) : chatbotResponse ? (
+          ) : chatbotResponse && (
             <div className="rounded-xl p-6 mb-6  border border-slate-600/30 dark:border-gray-600/30">
               <div className="flex items-start gap-4">
                 <div className="w-8 h-8 bg-gradient-to-r from-green-500 to-emerald-600 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
@@ -613,54 +607,8 @@ export default function Dashboard() {
                 </div>
               </div>
             </div>
-          ) : (
-            <div className="rounded-xl p-6 mb-6  border border-slate-600/30 dark:border-gray-600/30">
-              <div className="flex items-start gap-4">
-                <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
-                  <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-                  </svg>
-                </div>
-                <div className="flex-1">
-                  <p className="text-[16px] leading-relaxed mb-2">
-                    Ask a regulatory question to get an instant AI-powered response from DigitalReg GPT.
-                  </p>
-                  <p className="text-slate-400 text-sm">Powered by advanced regulatory intelligence</p>
-                </div>
-              </div>
-            </div>
           )}
 
-          {/* Enhanced suggested prompts */}
-          <div className="mb-6">
-            <h3 className="text-lg font-semibold text-white mb-4">Quick Start Questions</h3>
-            <div className="grid grid-cols-1 gap-3">
-              {suggestedPrompts && suggestedPrompts.length > 0 ? (
-                suggestedPrompts.map((prompt, index) => (
-                  <button
-                    key={index}
-                    onClick={() => handleSuggestedPrompt(prompt)}
-                    className="flex items-center cursor-pointer gap-3 p-4 rounded-xl border border-slate-600/30 dark:border-gray-600/30 hover:border-blue-500/50"
-                    disabled={loadingChatbot}
-                  >
-                    <div className="w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0">
-                      <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-                      </svg>
-                    </div>
-                    <span className="text-[16px]  cursor-pointer font-medium transition-colors duration-200">{prompt}</span>
-                    <svg className="w-4 h-4 text-slate-400 group-hover:text-white ml-auto transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                    </svg>
-                  </button>
-                ))
-              ) : (
-                <div className="text-center py-4">
-                  <p className="text-gray-300">Loading suggested questions...</p>
-                </div>
-              )}
-            </div>
-          </div>
 
           {/* Enhanced CTA button */}
           <Button
@@ -675,12 +623,95 @@ export default function Dashboard() {
             }}
             className="w-full text-[#FFFFFF] font-semibold py-[8px] rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center gap-3"
           >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            {/* <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-            </svg>
-            <span>Get Full Analysis in DigitalReg GPT</span>
+            </svg> */}
+            <span>Get Full Analysis in DigitalReg GPT →</span>
           </Button>
         </div>
+
+        {/* DigitalReg Compliance Score Snapshot */}
+        <div className="bg-secondary dark:bg-gray-800 rounded-[16px] p-6 flex flex-col">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h2 className="text-[18px] font-bold text-white">Compliance Readiness Snapshot - from your DigitalReg Scorecard</h2>
+              <p className="text-[16px] text-white mt-1">Your Regulatory Health at a Glance</p>
+              <p className="text-[14px] text-gray-400 mt-1">This snapshot shows your company’s latest compliance readiness score across AI, crypto, blockchain, and DeFi regulations. It highlights key risk areas from your most recent DigitalReg Scorecard.</p>
+            </div>
+            {/* <Button
+              size="small"
+              className="text-[12px] py-2 px-3"
+              onClick={() => userId && fetchComplianceScore(userId)}
+              disabled={complianceDataLoading}
+            >
+              {complianceDataLoading ? 'Refreshing...' : 'Refresh'}
+            </Button> */}
+          </div>
+
+          {complianceDataError && (
+            <div className="bg-yellow-100 dark:bg-yellow-900 border border-yellow-300 dark:border-yellow-700 rounded-lg p-3 mb-4">
+              <p className="text-yellow-800 dark:text-yellow-200 text-sm">{complianceDataError}</p>
+            </div>
+          )}
+
+          <div className='flex flex-1 flex-col justify-center items-center'>
+            {complianceDataLoading ? (
+              <div className="text-center py-8">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
+                <p className="text-gray-300">Loading compliance score...</p>
+              </div>
+            ) : (
+              <>
+                <div className="flex items-center justify-center mb-4">
+                  <div className="relative w-32 h-32">
+                    <svg className="w-32 h-32 transform -rotate-90" viewBox="0 0 100 100">
+                      <circle
+                        cx="50"
+                        cy="50"
+                        r="40"
+                        stroke="rgb(243 247 251)"
+                        strokeWidth="8"
+                        fill="none"
+                        className="text-gray-700 dark:text-gray-600"
+                      />
+                      <circle
+                        cx="50"
+                        cy="50"
+                        r="40"
+                        stroke="currentColor"
+                        strokeWidth="8"
+                        fill="none"
+                        strokeDasharray={strokeDasharray}
+                        className={scoreColor}
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <span className={`text-2xl font-bold ${scoreColor}`}>
+                        {complianceScore}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div className="text-center">
+                  <div className="flex items-center justify-center gap-2 mb-2">
+                    <p className="text-[16px] text-white">{riskLevelText}</p>
+                  </div>
+                  <p className="text-[16px] text-gray-300 mb-4">Date of last Scorecard: {lastScorecardDate}</p>
+                  <Button onClick={() => router.push('/scorecard')} className="w-full">
+                    {complianceScore === 0 && highRiskAreas === 0 ? 'Create your first Scorecard' : 'View full Scorecard'}
+                  </Button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Middle Row - Interactive Modules */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+
+
         {/* DigitalReg Monitor Preview */}
         <div className="bg-secondary dark:bg-gray-800 rounded-[16px] p-6">
           <div className="flex items-center justify-between mb-4">
@@ -772,137 +803,59 @@ export default function Dashboard() {
             View full Feed
           </Button>
         </div>
-      </div>
 
-      {/* Middle Row - Interactive Modules */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-
-
-        {/* DigitalReg Compliance Score Snapshot */}
-        <div className="bg-secondary dark:bg-gray-800 rounded-[16px] p-6 flex flex-col">
+        {/* Recent Activity */}
+        <div className="bg-secondary dark:bg-gray-800 rounded-[16px] p-6">
           <div className="flex items-center justify-between mb-4">
-            <div>
-              <h2 className="text-[18px] font-bold text-white">Compliance Readiness Snapshot - from your DigitalReg Scorecard</h2>
-              <p className="text-[16px] text-white mt-1">Your Regulatory Health at a Glance</p>
-              <p className="text-[14px] text-gray-400 mt-1">This snapshot shows your company’s latest compliance readiness score across AI, crypto, blockchain, and DeFi regulations. It highlights key risk areas from your most recent DigitalReg Scorecard.</p>
-            </div>
+            <h2 className="text-[20px] font-bold text-white">Recent Activity</h2>
             {/* <Button
               size="small"
               className="text-[12px] py-2 px-3"
-              onClick={() => userId && fetchComplianceScore(userId)}
-              disabled={complianceDataLoading}
+              onClick={() => userId && fetchUserActivity(userId)}
+              disabled={loadingActivity}
             >
-              {complianceDataLoading ? 'Refreshing...' : 'Refresh'}
+              {loadingActivity ? 'Refreshing...' : 'Refresh'}
             </Button> */}
           </div>
 
-          {complianceDataError && (
+          {activityError && (
             <div className="bg-yellow-100 dark:bg-yellow-900 border border-yellow-300 dark:border-yellow-700 rounded-lg p-3 mb-4">
-              <p className="text-yellow-800 dark:text-yellow-200 text-sm">{complianceDataError}</p>
+              <p className="text-yellow-800 dark:text-yellow-200 text-sm">{activityError}</p>
             </div>
           )}
 
-          <div className='flex flex-1 flex-col justify-center items-center'>
-            {complianceDataLoading ? (
-              <div className="text-center py-8">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
-                <p className="text-gray-300">Loading compliance score...</p>
+          <div className="space-y-3 mb-4">
+            {loadingActivity ? (
+              <div className="text-center py-4">
+                <p className="text-gray-300">Loading recent activity...</p>
+              </div>
+            ) : recentActivity.length === 0 ? (
+              <div className="text-center py-4">
+                <p className="text-gray-300">No recent activity found. Start by running a scorecard or asking a question!</p>
               </div>
             ) : (
-              <>
-                <div className="flex items-center justify-center mb-4">
-                  <div className="relative w-32 h-32">
-                    <svg className="w-32 h-32 transform -rotate-90" viewBox="0 0 100 100">
-                      <circle
-                        cx="50"
-                        cy="50"
-                        r="40"
-                        stroke="rgb(243 247 251)"
-                        strokeWidth="8"
-                        fill="none"
-                        className="text-gray-700 dark:text-gray-600"
-                      />
-                      <circle
-                        cx="50"
-                        cy="50"
-                        r="40"
-                        stroke="currentColor"
-                        strokeWidth="8"
-                        fill="none"
-                        strokeDasharray={strokeDasharray}
-                        className={scoreColor}
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <span className={`text-2xl font-bold ${scoreColor}`}>
-                        {complianceScore}
-                      </span>
-                    </div>
+              recentActivity.map((activity, index) => (
+                <div
+                  key={index}
+                  className="flex items-center justify-between p-3 border border-gray-200 rounded-xl cursor-pointer transition-colors"
+                  onClick={() => {
+                    if (activity.link) {
+                      router.push(activity.link);
+                    }
+                  }}
+                >
+                  <div className="flex-1">
+                    <p className="text-[16px] text-white  cursor-pointer" title={activity.action || activity.title}>{formatString(activity.action || activity.title)}</p>
+                    <p className="text-[13px] text-gray-300  cursor-pointer">{activity.timestamp}</p>
                   </div>
-                </div>
-                <div className="text-center">
-                  <div className="flex items-center justify-center gap-2 mb-2">
-                    <p className="text-[16px] text-white">{riskLevelText}</p>
-                  </div>
-                  <p className="text-[16px] text-gray-300 mb-4">Date of last Scorecard: {lastScorecardDate}</p>
-                  <Button onClick={() => router.push('/scorecard')} className="w-full">
-                    {complianceScore === 0 && highRiskAreas === 0 ? 'Create your first Scorecard' : 'View full Scorecard'}
-                  </Button>
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-
-        {/* Today's Critical Updates */}
-        <div className="bg-secondary dark:bg-gray-800 rounded-[16px] p-6">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h2 className="text-[20px] font-bold text-white">Today's Critical Updates</h2>
-              <p className="text-[16px] text-white mt-1">What Changed — and Why It Matters</p>
-              <p className="text-[14px] text-gray-400 mt-1">Daily high-impact regulatory moves across U.S. and EU agencies. Each update is tagged by risk level (High, Medium, Low) so you know what deserves immediate attention.</p>
-            </div>
-            {/* <Button
-              size="small"
-              className="text-[12px] py-2 px-3"
-              onClick={() => userId && fetchRecentChanges(userId)}
-              disabled={loadingChanges}
-            >
-              {loadingChanges ? 'Refreshing...' : 'Refresh'}
-            </Button> */}
-          </div>
-          <div className="space-y-4">
-            {errorMessage && (
-              <div className="bg-yellow-100 dark:bg-yellow-900 border border-yellow-300 dark:border-yellow-700 rounded-lg p-3 mb-4">
-                <p className="text-yellow-800 dark:text-yellow-200 text-sm">{errorMessage}</p>
-              </div>
-            )}
-            {loadingChanges ? (
-              <div className="text-center py-4">
-                <p className="text-gray-300">Loading recent changes...</p>
-              </div>
-            ) : criticalUpdates.length === 0 ? (
-              <div className="text-center py-4">
-                <p className="text-gray-300">No recent changes since your last login.</p>
-              </div>
-            ) : (
-              criticalUpdates.map((update, index) => (
-                <div key={index} className="border border-gray-200 rounded-xl cursor-pointer p-3" onClick={() => router.push('/regmonitor/details?id=' + update.id)}>
-                  <div className="flex items-start justify-between mb-2">
-                    <h3 className="text-[16px] font-semibold text-white flex-1 cursor-pointer" title={update.title}>{formatString(update.title)}</h3>
-                  </div>
-                  {/* <p className="text-[14px] text-gray-300 mb-3">{update.impact}</p> */}
-                  <div className='flex justify-between items-center'>
-                    <span className={`px-2 py-1 rounded-full text-[13px] font-medium ${getSeverityColor(update.severity)}`}>
-                      {update.severity}
-                    </span>
-                    <p className="text-[14px] text-gray-300 mb-3 italic">Effective {formatDate(update.updated_at, 'MMM d, yyyy')}</p>
-                  </div>
+                  <span className="text-[13px] text-blue-400 hover:text-blue-300  cursor-pointer">→</span>
                 </div>
               ))
             )}
           </div>
+          <Button onClick={() => router.push('/regintelx')} className="w-full">
+            View all activity
+          </Button>
         </div>
       </div>
 
@@ -957,58 +910,55 @@ export default function Dashboard() {
           </Button>
         </div>
 
-        {/* Recent Activity */}
+
+        {/* Today's Critical Updates */}
         <div className="bg-secondary dark:bg-gray-800 rounded-[16px] p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-[20px] font-bold text-white">Recent Activity</h2>
+            <div>
+              <h2 className="text-[20px] font-bold text-white">Today's Critical Updates</h2>
+              <p className="text-[16px] text-white mt-1">What Changed — and Why It Matters</p>
+              <p className="text-[14px] text-gray-400 mt-1">Daily high-impact regulatory moves across U.S. and EU agencies. Each update is tagged by risk level (High, Medium, Low) so you know what deserves immediate attention.</p>
+            </div>
             {/* <Button
               size="small"
               className="text-[12px] py-2 px-3"
-              onClick={() => userId && fetchUserActivity(userId)}
-              disabled={loadingActivity}
+              onClick={() => userId && fetchRecentChanges(userId)}
+              disabled={loadingChanges}
             >
-              {loadingActivity ? 'Refreshing...' : 'Refresh'}
+              {loadingChanges ? 'Refreshing...' : 'Refresh'}
             </Button> */}
           </div>
-
-          {activityError && (
-            <div className="bg-yellow-100 dark:bg-yellow-900 border border-yellow-300 dark:border-yellow-700 rounded-lg p-3 mb-4">
-              <p className="text-yellow-800 dark:text-yellow-200 text-sm">{activityError}</p>
-            </div>
-          )}
-
-          <div className="space-y-3 mb-4">
-            {loadingActivity ? (
-              <div className="text-center py-4">
-                <p className="text-gray-300">Loading recent activity...</p>
+          <div className="space-y-4">
+            {errorMessage && (
+              <div className="bg-yellow-100 dark:bg-yellow-900 border border-yellow-300 dark:border-yellow-700 rounded-lg p-3 mb-4">
+                <p className="text-yellow-800 dark:text-yellow-200 text-sm">{errorMessage}</p>
               </div>
-            ) : recentActivity.length === 0 ? (
+            )}
+            {loadingChanges ? (
               <div className="text-center py-4">
-                <p className="text-gray-300">No recent activity found. Start by running a scorecard or asking a question!</p>
+                <p className="text-gray-300">Loading recent changes...</p>
+              </div>
+            ) : criticalUpdates.length === 0 ? (
+              <div className="text-center py-4">
+                <p className="text-gray-300">No recent changes since your last login.</p>
               </div>
             ) : (
-              recentActivity.map((activity, index) => (
-                <div
-                  key={index}
-                  className="flex items-center justify-between p-3 border border-gray-200 rounded-xl cursor-pointer transition-colors"
-                  onClick={() => {
-                    if (activity.link) {
-                      router.push(activity.link);
-                    }
-                  }}
-                >
-                  <div className="flex-1">
-                    <p className="text-[16px] text-white  cursor-pointer" title={activity.action || activity.title}>{formatString(activity.action || activity.title)}</p>
-                    <p className="text-[13px] text-gray-300  cursor-pointer">{activity.timestamp}</p>
+              criticalUpdates.map((update, index) => (
+                <div key={index} className="border border-gray-200 rounded-xl cursor-pointer p-3" onClick={() => router.push('/regmonitor/details?id=' + update.id)}>
+                  <div className="flex items-start justify-between mb-2">
+                    <h3 className="text-[16px] font-semibold text-white flex-1 cursor-pointer" title={update.title}>{formatString(update.title)}</h3>
                   </div>
-                  <span className="text-[13px] text-blue-400 hover:text-blue-300  cursor-pointer">→</span>
+                  {/* <p className="text-[14px] text-gray-300 mb-3">{update.impact}</p> */}
+                  <div className='flex justify-between items-center'>
+                    <span className={`px-2 py-1 rounded-full text-[13px] font-medium ${getSeverityColor(update.severity)}`}>
+                      {update.severity}
+                    </span>
+                    <p className="text-[14px] text-gray-300 mb-3 italic">Effective {formatDate(update.updated_at, 'MMM d, yyyy')}</p>
+                  </div>
                 </div>
               ))
             )}
           </div>
-          <Button onClick={() => router.push('/regintelx')} className="w-full">
-            View all activity
-          </Button>
         </div>
       </div>
 
