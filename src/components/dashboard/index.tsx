@@ -704,7 +704,7 @@ export default function Dashboard() {
                 onClick={() => handleFilterToggle(filter)}
                 className={`px-3 py-1 text-sm rounded-full transition-colors ${
                   activeFilters.includes(filter)
-                    ? 'bg-blue-500 text-white'
+                    ? 'bg-blue-500 text-[#FFFFFF]'
                     : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600'
                 }`}
               >
