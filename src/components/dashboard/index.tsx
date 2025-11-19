@@ -1,7 +1,6 @@
 'use client';
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
 
 import Button from '../ui/Button';
 import { useRouter } from 'next/navigation';
@@ -494,10 +493,8 @@ export default function Dashboard() {
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <div>
-                <h2 className="text-[20px] font-bold text-white">DigitalReg GPT — Quick Query</h2>
-                <p className="text-[16px] text-white mt-1">Fast, accurate regulatory analysis</p>
-                <p className="text-[14px] text-gray-400 mt-1">Below the query box in Subtext (small, gray, optional):
-                  Instant analysis from verified U.S. and EU regulatory sources.</p>
+                <h2 className="text-[20px] font-bold text-white">DigitalReg GPT - Quick Query</h2>
+                <p className="text-[16px] text-white mt-1">Instant regulatory insight from verified U.S. & EU sources.</p>
               </div>
             </div>
           </div>
@@ -513,22 +510,7 @@ export default function Dashboard() {
                   </svg>
                 </div>
 
-                {/* Send button - centered for single line, bottom for multiline */}
-                <div className={`absolute mb-[3px] right-4 transition-all duration-300 ${isMultiline ? 'bottom-3' : 'inset-y-0 flex items-center justify-center'}`}>
-                  <button
-                    type="submit"
-                    disabled={loadingChatbot || !chatbotQuery.trim()}
-                    className="flex items-center justify-center text-slate-400 hover:text-slate-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    {loadingChatbot ? (
-                      <div className="animate-spin rounded-full h-5 w-5 border-2 border-slate-400 border-t-transparent"></div>
-                    ) : (
-                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 10l7-7m0 0l7 7m-7-7v18" />
-                      </svg>
-                    )}
-                  </button>
-                </div>
+
 
                 <textarea
                   ref={textareaRef}
@@ -611,41 +593,24 @@ export default function Dashboard() {
 
 
           {/* Enhanced CTA button */}
-          <Button
-            onClick={() => {
-              const question = chatbotQuery.trim();
-              if (question) {
-                // Pass the question as a URL parameter
-                router.push(`/regintelx?question=${encodeURIComponent(question)}`);
-              } else {
-                router.push('/regintelx');
-              }
-            }}
-            className="w-full text-[#FFFFFF] font-semibold py-[8px] rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center gap-3"
-          >
-            {/* <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-            </svg> */}
-            <span>Get Full Analysis in DigitalReg GPT →</span>
-          </Button>
+          <span className='text-[#295fd8] bold cursor-pointer hover:underline' onClick={() => {
+            const question = chatbotQuery.trim();
+            if (question) {
+              // Pass the question as a URL parameter
+              router.push(`/regintelx?question=${encodeURIComponent(question)}`);
+            } else {
+              router.push('/regintelx');
+            }
+          }}>View full analysis in DigitalReg GPT →</span>
         </div>
 
         {/* DigitalReg Compliance Score Snapshot */}
         <div className="bg-secondary dark:bg-gray-800 rounded-[16px] p-6 flex flex-col">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="text-[18px] font-bold text-white">Compliance Readiness Snapshot - from your DigitalReg Scorecard</h2>
-              <p className="text-[16px] text-white mt-1">Your Regulatory Health at a Glance</p>
-              <p className="text-[14px] text-gray-400 mt-1">This snapshot shows your company’s latest compliance readiness score across AI, crypto, blockchain, and DeFi regulations. It highlights key risk areas from your most recent DigitalReg Scorecard.</p>
+              <h2 className="text-[18px] font-bold text-white">Compliance Readiness Snapshot</h2>
+              <p className="text-[16px] text-white mt-1">Your Compliance Readiness Score</p>
             </div>
-            {/* <Button
-              size="small"
-              className="text-[12px] py-2 px-3"
-              onClick={() => userId && fetchComplianceScore(userId)}
-              disabled={complianceDataLoading}
-            >
-              {complianceDataLoading ? 'Refreshing...' : 'Refresh'}
-            </Button> */}
           </div>
 
           {complianceDataError && (
@@ -697,11 +662,11 @@ export default function Dashboard() {
                   <div className="flex items-center justify-center gap-2 mb-2">
                     <p className="text-[16px] text-white">{riskLevelText}</p>
                   </div>
-                  <p className="text-[16px] text-gray-300 mb-4">Date of last Scorecard: {lastScorecardDate}</p>
-                  <Button onClick={() => router.push('/scorecard')} className="w-full">
+                  <p className="text-[16px] text-gray-300 mb-4">Last updated: {lastScorecardDate}</p>
+                </div>
+                  <Button onClick={() => router.push('/scorecard')} className="w-full rounded-[8px]">
                     {complianceScore === 0 && highRiskAreas === 0 ? 'Create your first Scorecard' : 'View full Scorecard'}
                   </Button>
-                </div>
               </>
             )}
           </div>
@@ -718,8 +683,7 @@ export default function Dashboard() {
             <div className="flex items-center gap-2">
               <div>
                 <h2 className="text-[20px] font-bold text-white">DigitalReg Monitor Preview</h2>
-                <p className="text-[16px] text-white mt-1">Your Personalized Regulatory Feed</p>
-                <p className="text-[14px] text-gray-400 mt-1">Track all new and pending rules from agencies relevant to your business — across <strong>AI, Crypto, Blockchain, and DeFi.</strong> Click any item to view full regulatory context, enforcement actions, and cross-agency links.</p>
+                <p className="text-[14px] text-gray-400 mt-1">Latest regulatory updates across AI, Crypto, Blockchain, and DeFi.</p>
               </div>
             </div>
             {/* <Button
@@ -738,10 +702,11 @@ export default function Dashboard() {
               <button
                 key={filter}
                 onClick={() => handleFilterToggle(filter)}
-                className={`px-3 py-1 text-sm rounded-full transition-colors border ${activeFilters.includes(filter)
-                  ? 'bg-blue-500 text-[#FFFFFF]'
-                  : 'hover:bg-gray-500 hover:text-[#FFFFFF] '
-                  }`}
+                className={`px-3 py-1 text-sm rounded-full transition-colors ${
+                  activeFilters.includes(filter)
+                    ? 'bg-blue-500 text-white'
+                    : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600'
+                }`}
               >
                 {filter}
               </button>
@@ -766,42 +731,80 @@ export default function Dashboard() {
                 <p className="text-gray-300">No updates found for the selected filters.</p>
               </div>
             ) : (
-              miniFeedUpdates.map((update, index) => (
-                <div
-                  key={index}
-                  onClick={() => router.push(`/regmonitor/details?id=${update.id}`)}
-                  className={`flex items-center justify-between p-3 border rounded-xl cursor-pointer ${update.isNew ? 'border-green-400 bg-green-50 dark:bg-green-900/20' : 'border-gray-200'
-                    }`
-                  }
-                >
-                  <div className="flex-1">
-                    <p className="text-[16px] text-white cursor-pointer" title={update.title}>{formatString(update.title)}</p>
-                    <div className="flex items-center gap-2 mt-1 flex-wrap">
-                      <span className="text-[13px] text-gray-300">{update.region}</span>
-                      <span className="text-[13px] text-gray-300">•</span>
-                      <div className="flex items-center gap-1 flex-wrap">
-                        {update?.keywords.map((_it: string, idx: number) => (
-                          <span
-                            key={idx}
-                            className="px-[6px] py-[2px] text-center rounded-full bg-[#28C76F1A] text-[#28C76F] text-[12px] whitespace-nowrap"
-                          >
-                            {_it}
-                          </span>
-                        ))}
+              miniFeedUpdates.map((update, index) => {
+                const severityColor = getSeverityColor(update.severity);
+                
+                const updateDate = update.updated_at 
+                  ? formatDate(new Date(update.updated_at), 'MMM d, yyyy')
+                  : update.effectiveDate
+                  ? formatDate(new Date(update.effectiveDate), 'MMM d, yyyy')
+                  : 'N/A';
+                
+                const agencyName = update.agencies && Array.isArray(update.agencies) && update.agencies.length > 0
+                  ? update.agencies[0]
+                  : update.source || 'N/A';
+
+                return (
+                  <div
+                    key={index}
+                    onClick={() => router.push(`/regmonitor/details?id=${update.id}`)}
+                    className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700/50 border border-gray-200 dark:border-gray-600 rounded-xl cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                  >
+                    <div className="flex-1">
+                      {/* Severity badge and date */}
+                      <div className="flex items-center gap-2 mb-2">
+                        <span className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${severityColor}`}>
+                          {update.severity || 'Low'}
+                        </span>
+                        <span className="text-gray-400 dark:text-gray-400">•</span>
+                        <span className="text-[12px] text-gray-500 dark:text-gray-400">{updateDate}</span>
                       </div>
-                      {update.isNew && (
-                        <span className="text-[13px] text-green-400 font-medium">NEW</span>
-                      )}
+                      
+                      {/* Headline */}
+                      <p className="text-[16px] font-bold text-gray-900 dark:text-white mb-2" title={update.title}>
+                        {formatString(update.title)}
+                      </p>
+                      
+                      {/* Agency and tags */}
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-[13px] text-gray-600 dark:text-gray-300">{agencyName}</span>
+                        <span className="text-gray-400 dark:text-gray-400">•</span>
+                        <div className="flex items-center gap-1 flex-wrap">
+                          {update?.keywords && update.keywords.length > 0 ? (
+                            update.keywords.slice(0, 2).map((keyword: string, idx: number) => (
+                              <span
+                                key={idx}
+                                className="px-2 py-0.5 text-center rounded-full bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-300 text-[11px] whitespace-nowrap"
+                              >
+                                {keyword}
+                              </span>
+                            ))
+                          ) : update.region ? (
+                            <span className="px-2 py-0.5 text-center rounded-full bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-300 text-[11px] whitespace-nowrap">
+                              {update.region}
+                            </span>
+                          ) : null}
+                        </div>
+                      </div>
+                    </div>
+                    
+                    {/* Right arrow icon */}
+                    <div className="ml-4 flex-shrink-0">
+                      <svg className="w-5 h-5 text-gray-400 dark:text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                      </svg>
                     </div>
                   </div>
-                </div>
-              ))
+                );
+              })
             )}
           </div>
 
-          <Button onClick={() => router.push('/regmonitor')} className="w-full">
-            View full Feed
-          </Button>
+          <div className="flex justify-end">
+            <Button onClick={() => router.push('/regmonitor')} className="rounded-[8px]">
+              View Full Feed →
+            </Button>
+          </div>
         </div>
 
         {/* Recent Activity */}
