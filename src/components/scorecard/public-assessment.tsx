@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { ArrowLeft, CheckCircle } from 'lucide-react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import Loader from '../ui/Loader';
 import toast from 'react-hot-toast';
 import { Input } from '../ui/input';
@@ -95,7 +95,6 @@ const industryOptions = [
 
 export default function PublicComplianceAssessment() {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const [loading, setLoading] = useState(false);
   const [answers, setAnswers] = useState<Record<number, string | string[]>>({});
   
