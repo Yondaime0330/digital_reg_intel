@@ -246,7 +246,7 @@ export default function ComplianceAssessment() {
               // Map full names to abbreviations
               if (a === 'Artificial Intelligence') return 'AI';
               if (a === 'Decentralized Finance (DeFi)') return 'DeFi';
-              if (a === 'Cryptocurrency') return 'Crypto';
+              if (a === 'Cryptocurrency') return 'Cryptocurrency';
               return a;
             })
           : [],
@@ -256,7 +256,7 @@ export default function ComplianceAssessment() {
               if (a === 'United States') return 'US';
               if (a === 'United Kingdom') return 'UK';
               if (a === 'European Union') return 'EU';
-              if (a === 'Asia') return 'Others';
+              if (a === 'Asia') return 'Asia';
               return a;
             })
           : [],
