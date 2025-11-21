@@ -406,12 +406,36 @@ export default function ComplianceAssessment() {
           <button
             onClick={handleSubmit}
             disabled={loading}
-            className="flex items-center justify-center gap-2 bg-[#2A5BD7] text-[#FFFFFF] px-8 py-3 rounded-md text-base sm:text-lg font-medium hover:bg-blue-700 transition-colors disabled:opacity-70 disabled:cursor-not-allowed"
+            className={`
+              flex items-center justify-center gap-2 
+              bg-[#2A5BD7] text-[#FFFFFF] 
+              px-8 py-3 rounded-md 
+              text-base sm:text-lg font-medium 
+              hover:bg-blue-700 
+              transition-all duration-300
+              disabled:cursor-not-allowed
+              relative overflow-hidden
+              ${loading 
+                ? 'animate-pulse shadow-lg shadow-blue-500/50' 
+                : 'hover:shadow-md'
+              }
+            `}
           >
             {loading ? (
               <>
-                <span>Processing...</span>
-                <Loader />
+                <span className="relative z-10 flex items-center gap-2">
+                  <span>Processing</span>
+                  <span className="flex gap-1">
+                    <span className="animate-bounce" style={{ animationDelay: '0ms' }}>.</span>
+                    <span className="animate-bounce" style={{ animationDelay: '150ms' }}>.</span>
+                    <span className="animate-bounce" style={{ animationDelay: '300ms' }}>.</span>
+                  </span>
+                </span>
+                <div className="relative z-10">
+                  <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent" />
+                </div>
+                {/* Shimmer effect */}
+                <div className="absolute inset-0 -translate-x-full animate-shimmer bg-gradient-to-r from-transparent via-white/20 to-transparent" />
               </>
             ) : (
               <>

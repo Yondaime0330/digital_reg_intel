@@ -138,6 +138,16 @@ module.exports = {
       fontFamily: {
         'clash': ['Clash Display', 'sans-serif'],
         'dm': ['DM Sans', 'sans-serif']
+      },
+      // Animations
+      keyframes: {
+        shimmer: {
+          '0%': { transform: 'translateX(-100%)' },
+          '100%': { transform: 'translateX(100%)' }
+        }
+      },
+      animation: {
+        shimmer: 'shimmer 2s infinite'
       }
     }
   },
