@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { connectToMongoDB } from '@/lib/mongodb';
 import { Scorecard } from '@/models';
+import { User } from '@/models/User';
+import { verifyToken } from '@/lib/auth';
 import mongoose from 'mongoose';
 
 // Force dynamic rendering to prevent static generation errors
@@ -26,16 +28,41 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
       return NextResponse.json({ error: 'Invalid scorecard ID format' }, { status: 400 });
     }
 
-    // Fetch the scorecard with only required fields and verify ownership
-    const scorecard = await Scorecard.findOne({
-      _id: id,
-      user: userId, // Ensure the scorecard belongs to the requesting user
-    })
+    // Check if user is admin by verifying token and checking role
+    let isAdmin = false;
+    try {
+      const authHeader = request.headers.get('authorization');
+      const token = authHeader?.replace('Bearer ', '') || request.cookies.get('access_token')?.value;
+      
+      if (token) {
+        const payload = verifyToken(token);
+        if (payload) {
+          const user = await User.findById(payload.userId)
+            .select('role')
+            .lean()
+            .exec();
+          isAdmin = user?.role === 'admin';
+        }
+      }
+    } catch (error) {
+      // If token verification fails, continue with normal user check
+      console.error('Error checking admin status:', error);
+    }
+
+    // Build query - if admin, don't filter by user
+    const query: any = { _id: id };
+    if (!isAdmin) {
+      query.user = userId; // Only check ownership if not admin
+    }
+
+    // Fetch the scorecard with all required fields
+    const scorecard = await Scorecard.findOne(query)
       .select({
         _id: 1,
-        'input.company': 1,
+        input: 1,
         result: 1,
         created_at: 1,
+        user: 1,
       })
       .lean()
       .exec();

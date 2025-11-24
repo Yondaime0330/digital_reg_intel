@@ -102,6 +102,7 @@ export default function ComplianceReport() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const reportId = searchParams.get('id');
+  const from = searchParams.get('from');
 
   useEffect(() => {
     const fetchReport = async () => {
@@ -398,11 +399,17 @@ export default function ComplianceReport() {
       {/* Footer */}
       <div className="mt-8 flex justify-center">
         <button
-          onClick={() => router.push('/scorecard')}
+          onClick={() => {
+            if (from === 'scorecard-history') {
+              router.push('/scorecard-history');
+            } else {
+              router.push('/scorecard');
+            }
+          }}
           className="group flex items-center gap-3 px-6 py-3 bg-gradient-to-r from-[#295FD8] to-[#3FB1EA] rounded-xl shadow-md hover:shadow-lg transition-all duration-200 text-[#FFFFFF] font-medium hover:opacity-90 text-base"
         >
           <ArrowLeft className="w-5 h-5 transition-transform group-hover:-translate-x-1" />
-          Return to Scorecard Dashboard
+          {from === 'scorecard-history' ? 'Return to Scorecard History' : 'Return to Scorecard Dashboard'}
         </button>
       </div>
     </section>

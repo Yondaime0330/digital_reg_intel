@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Loader2, AlertTriangle, Info } from 'lucide-react';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 
 // Simple Markdown renderer component for better display
 const MarkdownSection = ({ title, content }: { title: string; content: string | string[] }) => {
@@ -99,6 +99,7 @@ export default function PublicScorecardView() {
   const [report, setReport] = useState<any>(null);
   const [error, setError] = useState<string>('');
   const params = useParams();
+  const router = useRouter();
   const reportId = params?.id as string;
 
   useEffect(() => {
@@ -281,6 +282,24 @@ export default function PublicScorecardView() {
               )}
 
               {/* Note: "Changes Since Last Assessment" section is intentionally excluded from public view */}
+
+              {/* Call to Action Section */}
+              <div className="mt-8 mb-8 p-8 bg-gradient-to-r from-[#295FD8] to-[#3FB1EA] rounded-xl shadow-lg">
+                <div className="text-center">
+                  <h3 className="text-2xl font-bold text-[#FFFFFF] mb-3">
+                    Watch Your Risk Score Change – 30 Days Free
+                  </h3>
+                  <p className="text-white/90 mb-6 text-lg">
+                    Sign up now to track your compliance score over time and get personalized regulatory updates
+                  </p>
+                  <button
+                    onClick={() => router.push('/auth/sign-up')}
+                    className="bg-white text-[#295FD8] px-8 py-4 rounded-lg font-semibold text-lg hover:bg-gray-100 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105"
+                  >
+                    Start Your Free Trial
+                  </button>
+                </div>
+              </div>
 
               {/* Report Metadata */}
               <div className="mt-8 pt-6 border-t border-gray-200">
