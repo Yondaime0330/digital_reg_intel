@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { ArrowLeft, CheckCircle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import Image from 'next/image';
 import Loader from '../ui/Loader';
 import toast from 'react-hot-toast';
 import { Input } from '../ui/input';
@@ -282,6 +283,18 @@ export default function PublicComplianceAssessment() {
   return (
     <div className="min-h-[calc(100vh-4.5rem)] bg-gray-50 px-4 sm:px-8 md:px-12">
       <div className="max-w-7xl pt-6 sm:pt-10 mx-auto">
+        {/* Logo Section */}
+        <div className="flex justify-center mb-8">
+          <Image
+            src="/images/scorecard/scorecard-logo.png"
+            alt="DigitalReg Intel Logo"
+            width={120}
+            height={50}
+            className="object-contain"
+            priority
+          />
+        </div>
+
         {/* Header */}
         <div className="mb-6">
           <div className="flex items-center gap-2 mb-4">

@@ -17,7 +17,8 @@ import {
   Calendar,
   Activity,
   Database,
-  Users
+  Users,
+  History
 } from 'lucide-react';
 
 interface MenuItem {
@@ -42,7 +43,8 @@ const icons = {
   calendar: (className: string) => <Calendar className={className} size={16} />,
   activity: (className: string) => <Activity className={className} size={16} />,
   database: (className: string) => <Database className={className} size={16} />,
-  users: (className: string) => <Users className={className} size={16} />
+  users: (className: string) => <Users className={className} size={16} />,
+  history: (className: string) => <History className={className} size={16} />
 };
 
 const SidebarMenu = () => {
@@ -135,6 +137,13 @@ const SidebarMenu = () => {
       iconName: 'users',
       href: '/user-management',
       active: pathname === '/user-management'
+    },
+    {
+      id: 'scorecard-history',
+      label: 'Scorecard History',
+      iconName: 'history',
+      href: '/scorecard-history',
+      active: pathname === '/scorecard-history'
     }
   ]
 
