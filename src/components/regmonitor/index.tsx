@@ -587,7 +587,7 @@ export default function Regmonitor() {
             <p className="text-muted text-[14px]">
               Showing {startIndex + 1}-{Math.min(endIndex, totalCount)} of{' '}
               {totalCount.toLocaleString()} assessments
-              {filterCounts && ` (Total in database: ${filterCounts.totalRegulations})`}
+              {/* {filterCounts && ` (Total in database: ${filterCounts.totalRegulations})`} */}
             </p>
             <div className="flex items-center gap-2">
               <label className="text-muted text-[14px]">Items per page:</label>
