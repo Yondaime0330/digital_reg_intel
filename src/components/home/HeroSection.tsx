@@ -93,167 +93,135 @@ export default function HeroSection() {
           />
 
           {/* Hero content */}
-          <div className="w-full flex flex-col max-w-7xl mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 mt-8 sm:mt-12 md:mt-16 lg:mt-20 xl:mt-24 gap-4 sm:gap-6 md:gap-8 relative z-10">
-            {/* Left: Headline & CTA */}
-            <div className="w-full flex flex-col lg:flex-row justify-between items-start lg:items-start gap-6 lg:gap-8">
-              <div className="w-full lg:w-[70%]">
-                <h1 className="leading-[0.95] tracking-[-0.02em] text-3xl sm:text-5xl font-medium text-white">
-                  {/* Make Regulatory
-                  <br className="hidden sm:block" />
-                  Insight Your Unfair
-                  <br className="hidden sm:block" />
-                  Advantage */}
-                  {/* Stay ahead of new digital regulations — before they disrupt your business. */}
-                  Stop guessing. Start knowing.
-                </h1>
-                <h3 className='text-white mt-3 text-[20px]'>
-                  The smartest digital companies already have.
-                </h3>
-              </div>
-              <div className="w-full lg:w-[30%]">
-                Built for CEOs, compliance leaders, and investors who refuse to bleed cash on legal overhead or fall behind the regulatory curve.
-                {/* <ul className="text-white text-sm sm:text-base lg:text-base leading-relaxed">
-                  For Executives & Investors Who Don’t Have Time for Regulatory Guesswork… or costly surprises.
-                  <li className="flex items-start gap-3 text-[15px]">
-                    <svg
-                      className="w-5 h-5 mt-0.5 flex-shrink-0"
-                      fill="none"
-                      stroke="url(#gradient)"
-                      strokeWidth="2"
-                      viewBox="0 0 24 24"
-                    >
-                      <defs>
-                        <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#295FD8" />
-                          <stop offset="100%" stopColor="#3FB1EA" />
-                        </linearGradient>
-                      </defs>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                    </svg>
-                    30 seconds to understand any regulation’s business impact</li>
-                  <li className="flex items-start gap-3 text-[15px]">
-                    <svg
-                      className="w-5 h-5 mt-0.5 flex-shrink-0"
-                      fill="none"
-                      stroke="url(#gradient)"
-                      strokeWidth="2"
-                      viewBox="0 0 24 24"
-                    >
-                      <defs>
-                        <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#295FD8" />
-                          <stop offset="100%" stopColor="#3FB1EA" />
-                        </linearGradient>
-                      </defs>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                    </svg>
-                    Board-ready compliance briefings</li>
-                  <li className="flex items-start gap-3 text-[15px]">
-                    <svg
-                      className="w-5 h-5 mt-0.5 flex-shrink-0"
-                      fill="none"
-                      stroke="url(#gradient)"
-                      strokeWidth="2"
-                      viewBox="0 0 24 24"
-                    >
-                      <defs>
-                        <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#295FD8" />
-                          <stop offset="100%" stopColor="#3FB1EA" />
-                        </linearGradient>
-                      </defs>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                    </svg>
-                    Clear guidance on costs, risks, and deadlines</li>
-                </ul> */}
+          <div className="w-full flex flex-col lg:flex-row max-w-7xl mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 mt-8 sm:mt-12 md:mt-16 lg:mt-20 xl:mt-24 gap-8 lg:gap-12 relative z-10">
+            {/* Left Column: Text Content */}
+            <div className="w-full lg:w-1/2 flex flex-col gap-6">
+              {/* Main Heading */}
+              <h1 className="text-lg md:text-xl font-bold text-white">
+                You're one compliance question away from losing a $10M+ deal or your next round.
+              </h1>
+
+              {/* Introductory Paragraph */}
+              <p className="text-base md:text-lg text-white">
+                Investors, enterprise prospects, and regulators are all asking the same thing right now:
+              </p>
+
+              {/* Quoted Question */}
+              <p className="text-lg md:text-xl text-white italic">
+                "Are you actually compliant with the AI Act, MiCA, SEC digital-asset rules, and AMLR?"
+              </p>
+
+              {/* Problem Statement */}
+              <p className="text-base md:text-lg text-white">
+                Most teams Google it. Pay lawyers $650/hour. Or pray.
+              </p>
+
+              {/* Solution/CTA Description */}
+              <p className="text-lg md:text-xl font-bold text-white">
+                DigitalRegIntel gives you the exact, cited answer in under 60 seconds — the kind of answer you can paste directly into an RFP, DDQ, or board deck.
+              </p>
+
+              {/* Feature List */}
+              <ul className="space-y-3">
+                <li className="flex items-start gap-3">
+                  <svg
+                    className="w-5 h-5 mt-0.5 flex-shrink-0"
+                    fill="none"
+                    stroke="url(#hero-check-1)"
+                    strokeWidth="2"
+                    viewBox="0 0 24 24"
+                  >
+                    <defs>
+                      <linearGradient id="hero-check-1" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stopColor="#295FD8" />
+                        <stop offset="100%" stopColor="#3FB1EA" />
+                      </linearGradient>
+                    </defs>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                  <span className="text-base md:text-lg text-white">
+                    21 U.S. & EU agencies monitored daily
+                  </span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <svg
+                    className="w-5 h-5 mt-0.5 flex-shrink-0"
+                    fill="none"
+                    stroke="url(#hero-check-2)"
+                    strokeWidth="2"
+                    viewBox="0 0 24 24"
+                  >
+                    <defs>
+                      <linearGradient id="hero-check-2" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stopColor="#295FD8" />
+                        <stop offset="100%" stopColor="#3FB1EA" />
+                      </linearGradient>
+                    </defs>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                  <span className="text-base md:text-lg text-white">
+                    1,100+ official documents only — zero open-web data
+                  </span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <svg
+                    className="w-5 h-5 mt-0.5 flex-shrink-0"
+                    fill="none"
+                    stroke="url(#hero-check-3)"
+                    strokeWidth="2"
+                    viewBox="0 0 24 24"
+                  >
+                    <defs>
+                      <linearGradient id="hero-check-3" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stopColor="#295FD8" />
+                        <stop offset="100%" stopColor="#3FB1EA" />
+                      </linearGradient>
+                    </defs>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                  <span className="text-base md:text-lg text-white">
+                    Built for the Ops lead, Chief of Staff, or founder who just got handed the compliance problem
+                  </span>
+                </li>
+              </ul>
+
+              {/* Regulatory Sources Box */}
+              <div className="bg-gray-100/20 border border-gray-300/30 rounded-lg p-4 mt-4">
+                <p className="font-bold text-white text-sm md:text-base mb-2">
+                  Uses only official regulatory sources
+                </p>
+                <p className="text-white text-sm md:text-base">
+                  FederalRegister.gov · SEC.gov · FinCEN.gov · ESMA · EBA · ECB · EUR-Lex
+                </p>
               </div>
             </div>
 
-            <div className="flex flex-col items-start gap-3 sm:gap-4">
-              <Button
-                onClick={() => router.push("/auth/sign-up")}
-                variant="gradient"
-                size="xl"
-                ripple
-                className="h-11 sm:h-12 md:h-13 lg:h-14 px-4 sm:px-5 md:px-6 lg:px-7 rounded-full shadow-[0_8px_20px_rgba(42,98,230,0.25)] hover:shadow-[0_12px_24px_rgba(42,98,230,0.35)]"
+            {/* Right Column: Visual and CTA */}
+            <div className="w-full lg:w-1/2 flex flex-col gap-6">
+              {/* Product Screenshot Placeholder */}
+              <img
+                      src="/images/home/computer.png"
+                      alt="Computer"
+                    />
+
+              {/* Primary CTA Button */}
+              <button
+                onClick={() => router.push("/scorecard/create")}
+                className="w-full bg-gradient-to-r from-[#295FD8] to-[#3FB1EA] text-[#FFFFFF] font-bold py-4 px-6 rounded-lg text-lg hover:opacity-90 transition-opacity duration-200 shadow-lg"
               >
-                START 14-DAY TRIAL
-              </Button>
-              <span className="hidden sm:inline text-white text-[15px] md:w-[50%]">
-                <ul className="text-white text-sm sm:text-base lg:text-base leading-relaxed">
-                  <strong>DigitalRegIntel monitors 1,100+ verified U.S. and EU digital-economy regulations and rule documents in real time</strong> — flagging only what’s verified, new, and material to your bottom line.
-                  <li className="flex items-start gap-3 text-[15px] mt-3">
-                    <svg
-                      className="w-5 h-5 mt-0.5 flex-shrink-0"
-                      fill="none"
-                      stroke="url(#gradient)"
-                      strokeWidth="2"
-                      viewBox="0 0 24 24"
-                    >
-                      <defs>
-                        <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#295FD8" />
-                          <stop offset="100%" stopColor="#3FB1EA" />
-                        </linearGradient>
-                      </defs>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                    </svg>
-                    Faster than research.
-                  </li>
-                  <li className="flex items-start gap-3 text-[15px]">
-                    <svg
-                      className="w-5 h-5 mt-0.5 flex-shrink-0"
-                      fill="none"
-                      stroke="url(#gradient)"
-                      strokeWidth="2"
-                      viewBox="0 0 24 24"
-                    >
-                      <defs>
-                        <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#295FD8" />
-                          <stop offset="100%" stopColor="#3FB1EA" />
-                        </linearGradient>
-                      </defs>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                    </svg>
-                    Cheaper than lawyers.
-                  </li>
-                  <li className="flex items-start gap-3 text-[15px]">
-                    <svg
-                      className="w-5 h-5 mt-0.5 flex-shrink-0"
-                      fill="none"
-                      stroke="url(#gradient)"
-                      strokeWidth="2"
-                      viewBox="0 0 24 24"
-                    >
-                      <defs>
-                        <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#295FD8" />
-                          <stop offset="100%" stopColor="#3FB1EA" />
-                        </linearGradient>
-                      </defs>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                    </svg>
-                    Always source-verified.
-                  </li>
-                </ul>
-              </span>
+                Get Your Free Compliance Scorecard (60 seconds)
+              </button>
+
+              {/* Secondary CTA */}
+              <button
+                onClick={() => router.push("/auth/sign-up")}
+                className="text-gray-500 hover:text-white text-base md:text-lg transition-colors duration-200 text-center"
+              >
+                Or start 14-day free trial directly → No card required
+              </button>
             </div>
           </div>
         </div>
-      </div>
-      {/* Background Computer Image with Responsive Masking */}
-      <div className="absolute w-full h-full bottom-0">
-        {/* <img
-          src="/images/home/play.png"
-          alt="Computer"
-          className="absolute w-[50%] lg:w-[47%] h-auto right-[10%] bottom-0 z-[99]"
-        /> */}
-        <img
-          src="/images/home/computer.png"
-          alt="Computer"
-          className="absolute w-[50%] lg:w-[47%]  h-auto right-[10%] bottom-0"
-        />
       </div>
     </section>
   );

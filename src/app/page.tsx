@@ -2,16 +2,40 @@ import { Metadata } from 'next';
 import HomePage from 'components/home/HomePage';
 
 export const metadata: Metadata = {
-  title: 'Stay ahead of new digital regulations — before they disrupt your business',
+  title: 'Compliance Answers in 60 Seconds | AI Act, MiCA, SEC Rules | DigitalRegIntel',
   description:
-    'Get 30-second summaries of regulatory changes that impact your revenue, fundraising, and product launches — with deadlines, risk levels, and next steps.',
+    'Answer investor DDQs and enterprise RFPs instantly. Get cited compliance answers for AI Act, MiCA, SEC digital-asset rules in under 60 seconds. Free scorecard, no card required.',
   keywords:
-    'regulatory intelligence, AI compliance, crypto regulation, DeFi compliance, blockchain regulatory, regulatory agent, compliance platform, regulatory insights, digital regulations',
+    'AI Act compliance, MiCA compliance, SEC digital asset rules, compliance answers, investor DDQ, RFP compliance, regulatory intelligence, AI compliance, crypto regulation, DeFi compliance, blockchain regulatory, compliance platform',
 
   openGraph: {
-    title: 'Stay ahead of new digital regulations — before they disrupt your business',
+    title: 'Compliance Answers in 60 Seconds | AI Act, MiCA, SEC Rules',
     description:
-      'Get 30-second summaries of regulatory changes that impact your revenue, fundraising, and product launches — with deadlines, risk levels, and next steps.',
+      'Stop Googling compliance questions. Get cited answers for investor DDQs and enterprise RFPs instantly. Free compliance scorecard in 60 seconds.',
+    type: 'website',
+    url: 'https://digitalregintel.com',
+    images: [
+      {
+        url: 'https://digitalregintel.com/images/og-compliance-scorecard.png',
+        width: 1200,
+        height: 630,
+        alt: 'DigitalRegIntel Compliance Scorecard',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Compliance Answers in 60 Seconds | AI Act, MiCA, SEC Rules',
+    description:
+      'Stop Googling compliance questions. Get cited answers for investor DDQs and enterprise RFPs instantly. Free scorecard.',
+    images: ['https://digitalregintel.com/images/og-compliance-scorecard.png'],
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+  alternates: {
+    canonical: 'https://digitalregintel.com',
   },
 };
 

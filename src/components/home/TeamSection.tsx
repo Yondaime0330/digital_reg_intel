@@ -1,132 +1,78 @@
 'use client';
-import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 
 export default function TeamSection() {
+  const router = useRouter();
 
-  const contents = [
-    "Powered by a large-language model trained exclusively on U.S. & EU digital regulations — **not a generic AI chatbot**",
-    "Built on a proprietary cross-agency database with **real-time change detection** and **official citations** you can trust",
-    "Tracking all major US & EU agencies **daily** (SEC, CFTC, ESMA, ECB, etc. — show logos) **100% verified sources** — never blogs, never scraped text",
-    "Unlike Google Alerts — which misses most regulatory updates and provides raw links with no context — **DigitalRegIntel delivers clear, prioritized business impact**"
-  ]
+  const steps = [
+    {
+      number: 1,
+      mainText: "Tell us your business model + jurisdictions",
+      subText: "4-5 quick questions"
+    },
+    {
+      number: 2,
+      mainText: "We identify the specific regulations and guidance that apply to your business",
+      subText: "Your actual risk surface"
+    },
+    {
+      number: 3,
+      mainText: "Get your personalized risk score, priority regulations, and recommended actions",
+      subText: "Know exactly where to focus"
+    }
+  ];
 
-  // Function to render text with bold formatting
-  const renderTextWithBold = (text: string) => {
-    const parts = text.split(/(\*\*.*?\*\*)/g);
-    return parts.map((part, index) => {
-      if (part.startsWith('**') && part.endsWith('**')) {
-        return <strong key={index}>{part.slice(2, -2)}</strong>;
-      }
-      return part;
-    });
+  const handleScorecardClick = () => {
+    router.push("/scorecard/create");
   };
 
   return (
-    <section className="w-full mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 py-8 sm:py-10 md:py-12 lg:py-14 xl:py-16" id="credibility">
-      <div className="flex flex-col lg:flex-row gap-6 sm:gap-8 md:gap-10 lg:gap-12 xl:gap-14 justify-center items-stretch w-full max-w-[1080px] mx-auto">
-        {/* Left Content */}
-        <div className="flex flex-col gap-3 sm:gap-4 md:gap-5 lg:gap-6 w-full lg:w-1/2 justify-center">
-          <ul className="space-y-3">
-            {contents.map((item, index) => (
-              <li key={index} className="flex items-start gap-3">
-                <svg
-                  className="w-5 h-5 mt-0.5 flex-shrink-0"
-                  fill="none"
-                  stroke="url(#gradient)"
-                  strokeWidth="2"
-                  viewBox="0 0 24 24"
-                >
-                  <defs>
-                    <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="#295FD8" />
-                      <stop offset="100%" stopColor="#3FB1EA" />
-                    </linearGradient>
-                  </defs>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                </svg>
-                <span className="text-gray-700 text-[16px] font-dm font-medium leading-relaxed">
-                  {renderTextWithBold(item)}
-                </span>
-              </li>
-            ))}
-          </ul>
+    <section id="credibility" className="w-full bg-white py-16 px-4">
+      <div className="max-w-6xl mx-auto space-y-12">
+        {/* Main Heading */}
+        <h2 className="text-3xl md:text-4xl  font-bold text-black text-center">
+          Three steps. Under two minutes.
+        </h2>
+
+        {/* Three Steps - Horizontal Layout */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-6">
+          {steps.map((step) => (
+            <div key={step.number} className="flex flex-col items-center text-center space-y-4">
+              {/* Blue Circle with Number */}
+              <div className="w-16 h-16 bg-gradient-to-r from-[#295FD8] to-[#3FB1EA] rounded-full flex items-center justify-center">
+                <span className="text-[#FFFFFF] text-2xl font-bold">{step.number}</span>
+              </div>
+              
+              {/* Main Text */}
+              <p className="text-lg md:text-xl font-bold text-black">
+                {step.mainText}
+              </p>
+              
+              {/* Sub Text */}
+              <p className="text-sm md:text-base text-gray-600">
+                {step.subText}
+              </p>
+            </div>
+          ))}
         </div>
 
-        {/* Agency Logos */}
-        <div className="w-full lg:w-[48%] flex justify-center lg:justify-end items-center">
-          <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl p-6 sm:p-8 shadow-lg border border-blue-100">
-            <div className="text-center mb-6">
-              {/* <h3 className="text-lg font-semibold text-gray-800 mb-2">Trusted by Leading Agencies</h3> */}
-              <p className="text-[16px] text-gray-600">Real-time monitoring across major regulatory bodies</p>
-            </div>
-            <div className="grid grid-cols-2 gap-6 sm:gap-8 w-full max-w-[500px]">
-              {/* Row 1 */}
-              <div className="flex justify-center items-center bg-white rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow duration-300">
-                <Image
-                  src="/images/agency-logos/1.png"
-                  alt="CFTC Logo"
-                  width={160}
-                  height={100}
-                  className="h-auto object-contain"
-                  priority={false}
-                />
-              </div>
-              <div className="flex justify-center items-center bg-white rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow duration-300">
-                <Image
-                  src="/images/agency-logos/2.png"
-                  alt="SEC Logo"
-                  width={160}
-                  height={100}
-                  className="h-auto object-contain"
-                  priority={false}
-                />
-              </div>
-              {/* Row 2 */}
-              <div className="flex justify-center items-center bg-white rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow duration-300">
-                <Image
-                  src="/images/agency-logos/3.png"
-                  alt="ESMA Logo"
-                  width={160}
-                  height={100}
-                  className="h-auto object-contain"
-                  priority={false}
-                />
-              </div>
-              <div className="flex justify-center items-center bg-white rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow duration-300">
-                <Image
-                  src="/images/agency-logos/4.png"
-                  alt="ECB Logo"
-                  width={160}
-                  height={100}
-                  className="h-auto object-contain"
-                  priority={false}
-                />
-              </div>
-              {/* Row 3 */}
-              <div className="flex justify-center items-center bg-white rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow duration-300">
-                <Image
-                  src="/images/agency-logos/5.png"
-                  alt="FTC Logo"
-                  width={160}
-                  height={100}
-                  className="h-auto object-contain"
-                  priority={false}
-                />
-              </div>
-              <div className="flex justify-center items-center bg-white rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow duration-300">
-                <Image
-                  src="/images/agency-logos/6.png"
-                  alt="European Commission Logo"
-                  width={160}
-                  height={100}
-                  className="h-auto object-contain"
-                  priority={false}
-                />
-              </div>
-            </div>
-          </div>
+        {/* Product Screenshot Placeholder */}
+        {/* <div className="w-full border border-gray-300 rounded-lg p-12 flex items-center justify-center min-h-[400px] bg-gray-50">
+          <p className="text-black text-center">
+            [PRODUCT SCREENSHOT: Scorecard output showing risk score (red/amber/green) + 3-4 flagged regulations]
+          </p>
+        </div> */}
+
+        {/* Call-to-Action Button */}
+        <div className="flex justify-center">
+          <button
+            onClick={handleScorecardClick}
+            className="bg-gradient-to-r from-[#295FD8] to-[#3FB1EA] text-[#FFFFFF] font-bold py-4 px-8 rounded-lg text-lg hover:opacity-90 transition-opacity duration-200 shadow-lg"
+          >
+            Get Your Free Compliance Scorecard (60 seconds)
+          </button>
         </div>
       </div>
     </section>
-  )
+  );
 }

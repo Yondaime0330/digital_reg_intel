@@ -17,14 +17,13 @@ export default function HomePage() {
     <main className="w-full bg-main">
       {/* <Header /> */}
       <HeroSection />
+      <AboutUsSection />
       <TeamSection />
       <FeaturesSection />
+      <ComparisonSection />
       <ROISection />
       <InvestorSection />
-      {/* <ComparisonSection />
-      <PricingSection /> */}
       <FAQSection />
-      <AboutUsSection />
       <FooterSection />
     </main>
   )
