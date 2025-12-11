@@ -215,52 +215,6 @@ const HomeHeader = ({
             />
           </div>
 
-          {/* Center: Nav links (desktop) */}
-          <nav className="hidden lg:flex items-center gap-4 xl:gap-6">
-            {scrollToFeatures && (
-              <button
-                onClick={scrollToFeatures}
-                className="text-[var(--text-primary)] text-sm xl:text-base hover:opacity-80 transition-opacity cursor-pointer"
-              >
-                Features
-              </button>
-            )}
-            {scrollToPricing && (
-              <button
-                onClick={scrollToPricing}
-                className="text-[var(--text-primary)] text-sm xl:text-base hover:opacity-80 transition-opacity cursor-pointer"
-              >
-                Pricing
-              </button>
-            )}
-            {scrollToInvestor && (
-              <button
-                onClick={scrollToInvestor}
-                className="text-[var(--text-primary)] text-sm xl:text-base hover:opacity-80 transition-opacity cursor-pointer"
-              >
-                Investor
-              </button>
-            )}
-            {scrollToFAQ && (
-              <button
-                onClick={scrollToFAQ}
-                className="text-[var(--text-primary)] text-sm xl:text-base hover:opacity-80 transition-opacity cursor-pointer"
-              >
-                FAQ
-              </button>
-            )}
-            {scrollToAbout && (
-              <button
-                onClick={scrollToAbout}
-                className="text-[var(--text-primary)] text-sm xl:text-base hover:opacity-80 transition-opacity cursor-pointer"
-              >
-                About
-              </button>
-            )}
-          </nav>
-
-
-
           {/* Right: Actions */}
           <div className="hidden lg:flex items-center gap-2 sm:gap-3">
             {/* Search Input */}
@@ -316,6 +270,14 @@ const HomeHeader = ({
                   >
                     LOGIN
                   </Link>
+                  {!isAuthenticated && (
+                    <Link
+                      href="/scorecard/create"
+                      className="hidden md:inline-flex text-xs lg:text-sm px-3 lg:px-4 py-2 rounded-full bg-[var(--button-primary-bg)] text-[var(--button-primary-text)] hover:opacity-90 transition-opacity"
+                    >
+                      Get Your Free Scorecard
+                    </Link>
+                  )}
                 </>
               )
             )}

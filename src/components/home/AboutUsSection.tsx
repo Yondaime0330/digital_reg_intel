@@ -1,170 +1,99 @@
 'use client';
-import { useState, useEffect } from 'react';
-import Image from 'next/image';
-import Button from '@/components/ui/Button';
-import { useRouter } from 'next/navigation';
-
-interface TeamMember {
-  name: string;
-  role: string;
-  bio: string;
-  image: string;
-  linkedin?: string;
-}
 
 export default function AboutUsSection() {
-  const router = useRouter();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-
-  const teamMembers: TeamMember[] = [
+  const complianceScenarios = [
     {
-      name: 'Sarah Chen',
-      role: 'CEO & Co-Founder',
-      bio: 'Former SEC enforcement attorney with 15+ years in financial regulation. Led compliance teams at Goldman Sachs and JPMorgan.',
-      image: '/images/team/sarah-chen.jpg',
-      linkedin: 'https://linkedin.com/in/sarahchen'
+      icon: (
+        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+      ),
+      boldStatement: "You just got a 38-page compliance questionnaire from a Fortune 200 prospect",
+      description: "And the deal stalls if you can't answer AI Act / DORA / MICA by next week."
     },
     {
-      name: 'Marcus Rodriguez',
-      role: 'CTO & Co-Founder',
-      bio: 'Ex-Google AI researcher specializing in natural language processing. PhD in Computer Science from Stanford.',
-      image: '/images/team/marcus-rodriguez.jpg',
-      linkedin: 'https://linkedin.com/in/marcusrodriguez'
+      icon: (
+        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      ),
+      boldStatement: "Your lead investor dropped a surprise regulatory DD addendum",
+      description: "Suddenly everyone is looking at you to explain SEC token rules, MICA licensing, or AMLR."
     },
     {
-      name: 'Dr. Emily Watson',
-      role: 'Head of Regulatory Intelligence',
-      bio: 'Former Federal Reserve economist with deep expertise in digital asset regulation and fintech policy.',
-      image: '/images/team/emily-watson.jpg',
-      linkedin: 'https://linkedin.com/in/emilywatson'
+      icon: (
+        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 002 2 2 2 0 002-2v-1a2 2 0 012-2h2.945M15 15v3a2 2 0 01-2 2H5a2 2 0 01-2-2v-3m14 0V9a2 2 0 00-2-2H5a2 2 0 00-2 2v6m14 0h2M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2m-6 0h6" />
+        </svg>
+      ),
+      boldStatement: "You're about to launch in Europe (or just realized 18% of users are already there)",
+      description: "And you have no idea which rule will fine you €35M or delay you 6 months."
     }
   ];
-
-  const values = [
-    {
-      icon: (
-        <svg className="w-8 h-8 text-[#FFFFFF]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-      ),
-      title: 'Accuracy First',
-      description: 'Every insight is grounded in verified data from official U.S. and EU sources and reviewed by regulatory experts.'
-    },
-    {
-      icon: (
-        <svg className="w-8 h-8 text-[#FFFFFF]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-        </svg>
-      ),
-      title: 'Speed Matters',
-      description: 'Technology moves fast. So should compliance. We monitor and surface rule changes in real time—so your team never falls behind.'
-    },
-    {
-      icon: (
-        <svg className="w-8 h-8 text-[#FFFFFF]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
-        </svg>
-      ),
-      title: 'Human Expertise',
-      description: 'AI built by regulatory professionals who understand the nuance behind every rule, policy, and enforcement trend.'
-    },
-    {
-      icon: (
-        <svg className="w-8 h-8 text-[#FFFFFF]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-        </svg>
-      ),
-      title: 'Clarity Always',
-      description: 'We turn dense, fragmented regulations into clear business intelligence—so you can act, not interpret.'
-    }
-  ];
-
-  if (!mounted) return null;
 
   return (
-    <section id="about" className="w-full relative bg-white">
-      {/* Hero Section */}
-      <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 md:py-24">
-        <div className="text-center max-w-4xl mx-auto mb-16">
-          <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-clash font-medium text-gray-900 mb-6">
-            About{' '}
+    <section id="about" className="w-full bg-gradient-to-b from-white to-gray-50/50 py-5 px-4">
+      <div className="max-w-6xl mx-auto space-y-16">
+        {/* Title - Centered with Gradient Accent */}
+        <div className="text-center">
+          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+            This is the exact moment{' '}
             <span className="bg-gradient-to-r from-[#295FD8] to-[#3FB1EA] bg-clip-text text-transparent">
-              DigitalRegIntel
+              you're living right now
             </span>
           </h2>
-          <div className=" text-left text-justify" >
-            <p className="text-[16px] sm:text-lg text-gray-600 font-dm leading-relaxed max-w-3xl mx-auto mb-6">
-              Technology is moving faster than regulators can adapt. Across AI, Crypto, and DeFi, agencies are racing to respond—but the process is fragmented, opaque, and increasingly high-stakes for digital businesses.
-            </p>
-            <p className="text-[16px] sm:text-lg text-gray-600 font-dm leading-relaxed max-w-3xl mx-auto mb-6">
-              <b>DigitalRegIntel</b> gives companies the visibility to identify regulatory risk early, make informed decisions, and keep growing with confidence.
-            </p>
-            <p className="text-[16px] sm:text-lg text-gray-600 font-dm leading-relaxed max-w-3xl mx-auto">
-              Founded by technology, policy, and operational leaders with experience across global regulation and enterprise software, DigitalRegIntel monitors and analyzes rulemaking across 20+ U.S. and EU agencies—turning complex legal changes into clear, timely business intelligence.
-            </p>
-            <p className="text-[16px] sm:text-lg text-gray-600 font-dm leading-relaxed max-w-3xl mx-auto mt-4">
-              From startups to Fortune 500 enterprises, we help organizations replace slow, manual compliance tracking with real-time regulatory foresight—so they can move faster, stay compliant, and stay competitive.
-            </p>
-          </div>
         </div>
 
-        {/* Mission & Vision */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 mb-16">
-          <div className="bg-gradient-to-br from-[#295FD8]/10 to-[#3FB1EA]/10 p-6 sm:p-8 rounded-2xl">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-12 h-12 bg-gradient-to-r from-[#295FD8] to-[#3FB1EA] rounded-xl flex items-center justify-center">
-                <svg className="w-6 h-6 text-[#FFFFFF]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                </svg>
-              </div>
-              <h3 className="text-xl sm:text-2xl font-clash font-semibold text-gray-900">Our Mission</h3>
-            </div>
-            <p className="text-gray-700 font-dm leading-relaxed">
-              To make regulatory intelligence fast, transparent, and actionable—so every business in the digital economy can identify risk early and make informed decisions to stay ahead of an ever-changing market.
-            </p>
-          </div>
-
-          <div className="bg-gradient-to-br from-[#3FB1EA]/10 to-[#295FD8]/10 p-6 sm:p-8 rounded-2xl">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-12 h-12 bg-gradient-to-r from-[#3FB1EA] to-[#295FD8] rounded-xl flex items-center justify-center">
-                <svg className="w-6 h-6 text-[#FFFFFF]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                </svg>
-              </div>
-              <h3 className="text-xl sm:text-2xl font-clash font-semibold text-gray-900">Our Vision</h3>
-            </div>
-            <p className="text-gray-700 font-dm leading-relaxed">
-              A world where regulatory compliance keeps pace with innovation—where companies anticipate and adapt to global rule changes before they become costly problems.
-            </p>
-          </div>
-        </div>
-
-        {/* Values Section */}
-        <div className="mb-16">
-          <h3 className="text-2xl sm:text-3xl md:text-4xl font-clash font-semibold text-gray-900 text-center mb-12">
-            Our Values
-          </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
-            {values.map((value, index) => (
-              <div key={index} className="text-center p-6 sm:p-8 bg-white border border-gray-200 rounded-2xl hover:shadow-lg transition-all duration-300">
-                <div className="w-16 h-16 bg-gradient-to-r from-[#295FD8] to-[#3FB1EA] rounded-2xl flex items-center justify-center mx-auto mb-4 text-white">
-                  {value.icon}
+        {/* Three Scenarios - Modern Card Design */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+          {complianceScenarios.map((scenario, index) => (
+            <div
+              key={index}
+              className="group relative bg-white border-2 border-gray-200 rounded-2xl p-6 md:p-8 shadow-sm hover:shadow-xl transition-all duration-300 hover:border-[#295FD8]/50"
+            >
+              {/* Gradient Border on Hover */}
+              <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-[#295FD8]/10 to-[#3FB1EA]/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+              
+              <div className="relative z-10 space-y-4 text-center">
+                {/* Icon with Gradient Background */}
+                <div className="d-block mx-auto w-12 h-12 bg-gradient-to-r from-[#295FD8] to-[#3FB1EA] rounded-xl flex items-center justify-center text-[#FFFFFF] group-hover:scale-110 transition-transform duration-300">
+                  {scenario.icon}
                 </div>
-                <h4 className="text-lg sm:text-xl font-clash font-semibold text-gray-900 mb-3">
-                  {value.title}
-                </h4>
-                <p className="text-gray-600 font-dm leading-relaxed">
-                  {value.description}
-                </p>
+
+                {/* Content */}
+                <div className="space-y-3">
+                  <p className="text-lg md:text-xl font-bold text-gray-900 leading-tight">
+                    {scenario.boldStatement}
+                  </p>
+                  <p className="text-base md:text-lg text-gray-600 leading-relaxed">
+                    {scenario.description}
+                  </p>
+                </div>
               </div>
-            ))}
+            </div>
+          ))}
+        </div>
+
+        {/* Concluding Text - Enhanced Design */}
+        <div className="relative">
+          {/* Background Gradient Box */}
+          <div className="bg-gradient-to-r from-[#295FD8]/5 to-[#3FB1EA]/5 rounded-2xl p-8 md:p-12 border border-[#295FD8]/20">
+            <div className="space-y-6 text-center">
+              <p className="text-2xl md:text-3xl lg:text-4xl font-bold text-gray-900 leading-tight">
+                You didn't sign up to be the compliance person.
+              </p>
+              <p className="text-2xl md:text-3xl lg:text-4xl font-bold text-gray-900 leading-tight">
+                You just became the one whose answer decides whether{' '}
+                <span className="bg-gradient-to-r from-[#295FD8] to-[#3FB1EA] bg-clip-text text-transparent">
+                  the round closes
+                </span>{' '}
+                or{' '}
+                <span className="bg-gradient-to-r from-[#295FD8] to-[#3FB1EA] bg-clip-text text-transparent">
+                  the deal stalls
+                </span>
+                .
+              </p>
+            </div>
           </div>
         </div>
       </div>
