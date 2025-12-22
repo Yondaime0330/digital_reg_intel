@@ -9,23 +9,27 @@ export default function FAQSection() {
   const faqData: FAQItem[] = [
     {
       question: 'Do I need a lawyer or compliance background?',
-      answer: 'No — built for operators, founders, and Chiefs of Staff.',
+      answer: 'No. DigitalRegIntel is built for operators, founders, and Chiefs of Staff who\'ve been handed compliance questions without formal legal training. The platform translates regulatory text into clear, actionable answers — with citations you can rely on.',
     },
     {
       question: 'Is this just ChatGPT with a wrapper?',
-      answer: 'No. DigitalReg GPT is trained only on official regulatory texts — zero open-web data, zero hallucinations.',
+      answer: 'No. DigitalReg GPT analyzes questions against verified, official regulatory source documents only — not open-web data — and provides citation-linked answers so you can trace every claim back to the underlying regulation.',
     },
     {
       question: 'Can I cancel anytime?',
-      answer: 'Yes — no contracts, no hidden fees.',
+      answer: 'Yes. You can cancel at any time. There are no contracts, no hidden fees, and no cancellation calls required.',
     },
     {
       question: 'What happens after the 14-day trial?',
-      answer: 'You choose monthly or annual billing. No card required to start.',
+      answer: 'At the end of the 14-day trial, your subscription continues on either monthly or annual billing unless you cancel before the trial ends. You\'ll receive reminders before any charge is applied.',
     },
     {
-      question: 'What\'s included in the free Scorecard?',
-      answer: 'Your personalized risk score, the specific regulations that apply to your business, and prioritized next steps — no credit card, no commitment.',
+      question: 'What\'s included in the FREE Compliance Scorecard?',
+      answer: 'The Compliance Scorecard provides: A personalized regulatory risk score, The specific regulations that apply to your business, Prioritized next steps based on your business model and jurisdictions. The Scorecard is free to run and does not require a credit card. If you want to explore the underlying regulations, ask follow-up questions, or monitor changes over time, you can start a 14-day free trial with full platform access.',
+    },
+    {
+      question: 'What happens to my data?',
+      answer: 'We store only the information required to run your account and generate results. Your inputs are not used to train public models and are not shared with third parties.',
     },
   ];
 
@@ -64,7 +68,7 @@ export default function FAQSection() {
                     <h3 className="text-lg md:text-xl font-bold text-gray-900 leading-tight">
                       {faq.question}
                     </h3>
-                    <p className="text-base md:text-lg text-gray-600 leading-relaxed">
+                    <p className="text-[17px] md:text-[18px] text-gray-700 leading-[1.55]">
                       {faq.answer}
                     </p>
                   </div>

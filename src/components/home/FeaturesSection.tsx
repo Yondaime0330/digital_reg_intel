@@ -6,16 +6,20 @@ export default function FeaturesSection() {
 
   const features = [
     {
+      heading: "Compliance Scorecard (on demand)",
+      description: "Instant, board- and investor-ready gap analysis showing where you're exposed and what to fix first."
+    },
+    {
       heading: "DigitalReg GPT",
-      description: "Ask anything, get cited answers in under 60 seconds"
+      description: "Ask plain-English questions like \"Do we need MiCA licensing?\" and get direct answers grounded in verified regulatory text, with citations for every claim"
     },
     {
       heading: "Weekly Enforcement Index + personalized brief",
-      description: "Know where regulators are striking next"
+      description: "A 5-minute summary of what changed, where regulatory pressure is increasing, and what to do next."
     },
     {
-      heading: "Monitor",
-      description: "Real-time feed customized to your agencies, topics, and risk areas"
+      heading: "Regulatory Monitor",
+      description: "A real-time feed filtered by your jurisdictions, agencies, and risk areas — so you don't miss what matters."
     }
   ];
 
@@ -24,15 +28,15 @@ export default function FeaturesSection() {
   };
 
   return (
-    <section id="features" className="w-full bg-white py-16 px-4">
+    <section id="features" className="w-full bg-white py-16 px-4 mb-10 md:mb-12">
       <div className="max-w-4xl mx-auto space-y-12">
         {/* Title and Subtitle */}
         <div className="text-center space-y-3">
           <h2 className="text-3xl md:text-4xl font-bold text-gray-900">
-            What you unlock in the 14-day trial
+            What you get in the 14-day free trial
           </h2>
           <p className="text-lg md:text-xl text-gray-600">
-            After your Scorecard, unlock the full platform:
+            During the trial, you can run the Compliance Scorecard on demand — and use it as the entry point into deeper regulatory answers and ongoing monitoring.
           </p>
         </div>
 
@@ -89,7 +93,7 @@ export default function FeaturesSection() {
             onClick={handleTrialClick}
             className="bg-gradient-to-r from-[#295FD8] to-[#3FB1EA] text-[#FFFFFF] font-bold py-4 px-8 rounded-lg text-lg hover:opacity-90 transition-opacity duration-200 shadow-lg"
           >
-            Start 14-Day Free Trial Today
+            Start 14-day free trial
           </button>
         </div>
       </div>
