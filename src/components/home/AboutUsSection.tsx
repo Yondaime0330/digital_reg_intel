@@ -9,7 +9,13 @@ export default function AboutUsSection() {
         </svg>
       ),
       boldStatement: "You just got a 38-page compliance questionnaire from a Fortune 200 prospect",
-      description: "And the deal stalls if you can't answer AI Act / DORA / MICA by next week."
+      description: (
+        <>
+          And the deal stalls if you can't answer AI Act / DORA / MiCA by next week.
+          <br />
+          <span className="font-semibold">Section 12</span> is asking about AI Act risk classification.
+        </>
+      )
     },
     {
       icon: (
@@ -18,7 +24,7 @@ export default function AboutUsSection() {
         </svg>
       ),
       boldStatement: "Your lead investor dropped a surprise regulatory DD addendum",
-      description: "Suddenly everyone is looking at you to explain SEC token rules, MICA licensing, or AMLR."
+      description: "Suddenly everyone is looking at you to explain your MiCA licensing status and SEC exposure."
     },
     {
       icon: (
@@ -26,7 +32,7 @@ export default function AboutUsSection() {
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 002 2 2 2 0 002-2v-1a2 2 0 012-2h2.945M15 15v3a2 2 0 01-2 2H5a2 2 0 01-2-2v-3m14 0V9a2 2 0 00-2-2H5a2 2 0 00-2 2v6m14 0h2M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2m-6 0h6" />
         </svg>
       ),
-      boldStatement: "You're about to launch in Europe (or just realized 18% of users are already there)",
+      boldStatement: "You're about to launch in Europe (or just realized ~20% of users are already there)",
       description: "And you have no idea which rule will fine you €35M or delay you 6 months."
     }
   ];
@@ -45,7 +51,7 @@ export default function AboutUsSection() {
         </div>
 
         {/* Three Scenarios - Modern Card Design */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 mt-6 md:mt-8">
           {complianceScenarios.map((scenario, index) => (
             <div
               key={index}
@@ -65,7 +71,7 @@ export default function AboutUsSection() {
                   <p className="text-lg md:text-xl font-bold text-gray-900 leading-tight">
                     {scenario.boldStatement}
                   </p>
-                  <p className="text-base md:text-lg text-gray-600 leading-relaxed">
+                  <p className="text-[16px] md:text-[17px] text-gray-600 leading-[1.55]">
                     {scenario.description}
                   </p>
                 </div>
@@ -74,24 +80,17 @@ export default function AboutUsSection() {
           ))}
         </div>
 
-        {/* Concluding Text - Enhanced Design */}
-        <div className="relative">
-          {/* Background Gradient Box */}
-          <div className="bg-gradient-to-r from-[#295FD8]/5 to-[#3FB1EA]/5 rounded-2xl p-8 md:p-12 border border-[#295FD8]/20">
-            <div className="space-y-6 text-center">
-              <p className="text-2xl md:text-3xl lg:text-4xl font-bold text-gray-900 leading-tight">
+        {/* Emotional Hook Block */}
+        <div className="mt-10 md:mt-14">
+          <div className="bg-[#F6F9FC] rounded-xl p-8 md:p-12 max-w-6xl mx-auto">
+            <div className="space-y-4 md:space-y-5 text-left">
+              <p className="text-[26px] md:text-[28px] font-semibold text-gray-900 leading-[1.3]">
                 You didn't sign up to be the compliance person.
               </p>
-              <p className="text-2xl md:text-3xl lg:text-4xl font-bold text-gray-900 leading-tight">
-                You just became the one whose answer decides whether{' '}
-                <span className="bg-gradient-to-r from-[#295FD8] to-[#3FB1EA] bg-clip-text text-transparent">
-                  the round closes
-                </span>{' '}
-                or{' '}
-                <span className="bg-gradient-to-r from-[#295FD8] to-[#3FB1EA] bg-clip-text text-transparent">
-                  the deal stalls
-                </span>
-                .
+              <p className="text-[22px] md:text-[24px] font-normal text-gray-900 leading-[1.45]">
+                Now you're the one whose answer decides whether{' '}
+                <span className="font-semibold">the round closes</span> — or{' '}
+                <span className="font-semibold">the deal stalls</span>.
               </p>
             </div>
           </div>

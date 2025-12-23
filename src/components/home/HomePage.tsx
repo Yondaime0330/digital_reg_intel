@@ -3,6 +3,7 @@
 import HeroSection from './HeroSection';
 import FeaturesSection from './FeaturesSection';
 import AboutUsSection from './AboutUsSection';
+import WhenTeamsUseSection from './WhenTeamsUseSection';
 import TeamSection from './TeamSection';
 import ComparisonSection from './ComparisonSection';
 import PricingSection from './PricingSection';
@@ -15,9 +16,9 @@ import { Suspense } from 'react';
 export default function HomePage() {
   return (
     <main className="w-full bg-main">
-      {/* <Header /> */}
       <HeroSection />
       <AboutUsSection />
+      <WhenTeamsUseSection />
       <TeamSection />
       <FeaturesSection />
       <ComparisonSection />

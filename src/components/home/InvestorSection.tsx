@@ -35,15 +35,10 @@ export default function InvestorSection() {
           Get Your Free Compliance Scorecard (60 seconds)
         </button>
 
-        {/* Link below button */}
-        <div>
-          <button
-            onClick={handleTrialClick}
-            className="text-blue-200 hover:text-white underline text-base md:text-lg transition-colors duration-200"
-          >
-            Or start my 14-day free trial now → No card required
-          </button>
-        </div>
+        {/* Reassurance line */}
+        <p className="text-[#FFFFFF] text-[16px]">
+          Includes full platform access with a 14-day free trial. Credit card required.
+        </p>
       </div>
     </section>
   );

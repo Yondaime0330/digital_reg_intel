@@ -93,10 +93,10 @@ export default function ROISection() {
           Pricing
         </h2>
         <div className="w-full max-w-[1080px] mx-auto">
-          <p className="text-center text-[18px] text-gray-600 mb-2">Most teams spend $50K–$200K/year on RegTech + outside counsel to stay on top of this.</p>
+          <p className="text-center text-[18px] text-gray-600 mb-2">Most teams spend $50K–$200K per year on RegTech platforms and outside counsel to stay on top of this.</p>
           <h3 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold font-clash  mb-6 text-center">
             DigitalRegIntel is <span className="bg-gradient-to-r from-[#295FD8] to-[#3FB1EA] bg-clip-text text-transparent">
-              $395/Month
+              $395 / month
             </span>
           </h3>
 
@@ -116,22 +116,16 @@ export default function ROISection() {
                   </div>
 
                   <Button
-                    text="Start 14-Day Free Trial → No card required"
+                    text="Start 14-Day Free Trial"
                     className="w-full bg-gradient-to-r from-[#295FD8] to-[#3FB1EA] text-white hover:opacity-90 font-semibold py-3 px-6 rounded-lg transition-opacity text-[#FFFFFF]"
                     onClick={() => handleSelectMonthly()}
                   />
                 </div>
               </div>
 
-              {/* Yearly Plan - Recommended */}
-              <div className="relative bg-white border-2 border-[#295FD8] rounded-xl p-8">
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                  <div className="bg-[#295FD8] text-[#FFFFFF] font-bold px-3 py-1 rounded-full text-[14px]">
-                    Most Popular
-                  </div>
-                </div>
-
-                <div className="space-y-1">
+              {/* Yearly Plan */}
+              <div className="bg-white border-2 border-gray-200 rounded-xl p-8 hover:border-[#295FD8] transition-colors">
+                <div className="space-y-4">
                   <div>
                     <h3 className="text-[25px] font-clash font-semibold text-gray-900">Yearly</h3>
                   </div>
@@ -142,15 +136,11 @@ export default function ROISection() {
                   </div>
 
                   <p className="text-sm text-gray-600">
-                    ($3,900 yearly - save 20%)
-                  </p>
-
-                  <p className="text-sm text-[#295FD8] font-medium">
-                    Lock in founder pricing before January increase
+                    ($3,900 billed annually — save 20%)
                   </p>
 
                   <Button
-                    text="Start 14-Day Free Trial → No card required"
+                    text="Start 14-Day Free Trial"
                     className="w-full bg-gradient-to-r from-[#295FD8] to-[#3FB1EA] text-white hover:opacity-90 font-semibold py-3 px-6 rounded-lg transition-opacity text-[#FFFFFF]"
                     onClick={() => handleSelectYearly()}
                   />
@@ -176,7 +166,7 @@ export default function ROISection() {
                 <svg className="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                 </svg>
-                <span>Price locked forever if you sign up before Jan 31</span>
+                <span>Cancel anytime — no sales calls, no auto-charge</span>
               </div>
             </div>
           </div>
