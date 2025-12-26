@@ -104,31 +104,26 @@ export default function ROISection() {
           <div className=" mx-auto mt-8">
             <div className="grid grid-cols-1 md:grid-cols-2  gap-6 sm:gap-8 md:gap-10">
               {/* Monthly Plan */}
-              <div className="bg-white border-2 border-gray-200 rounded-xl p-8 hover:border-[#295FD8] transition-colors">
+              <div className="bg-white border-2 border-gray-200 rounded-xl p-8 hover:border-[#295FD8] transition-colors flex flex-col justify-between">
                 <div className="space-y-4">
-                  <div>
-                    <h3 className="text-[25px] font-clash font-semibold text-gray-900">Monthly</h3>
-                  </div>
+                  <h3 className="text-[25px] font-clash font-semibold text-gray-900">Mo1nthly</h3>
 
                   <div className="flex items-baseline gap-2">
                     <span className="text-3xl font-clash font-bold text-gray-900">$395</span>
                     <span className="text-xl text-gray-600">/ month</span>
                   </div>
-
-                  <Button
-                    text="Start 14-Day Free Trial"
-                    className="w-full bg-gradient-to-r from-[#295FD8] to-[#3FB1EA] text-white hover:opacity-90 font-semibold py-3 px-6 rounded-lg transition-opacity text-[#FFFFFF]"
-                    onClick={() => handleSelectMonthly()}
-                  />
                 </div>
+                <Button
+                  text="Start 14-Day Free Trial"
+                  className="w-full bg-gradient-to-r from-[#295FD8] to-[#3FB1EA] text-white hover:opacity-90 font-semibold py-3 px-6 rounded-lg transition-opacity text-[#FFFFFF]"
+                  onClick={() => handleSelectMonthly()}
+                />
               </div>
 
               {/* Yearly Plan */}
               <div className="bg-white border-2 border-gray-200 rounded-xl p-8 hover:border-[#295FD8] transition-colors">
                 <div className="space-y-4">
-                  <div>
                     <h3 className="text-[25px] font-clash font-semibold text-gray-900">Yearly</h3>
-                  </div>
 
                   <div className="flex items-baseline gap-2">
                     <span className="text-3xl font-clash font-bold text-gray-900">$325</span>
