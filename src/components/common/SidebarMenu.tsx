@@ -18,7 +18,8 @@ import {
   Activity,
   Database,
   Users,
-  History
+  History,
+  ClipboardList
 } from 'lucide-react';
 
 interface MenuItem {
@@ -44,7 +45,8 @@ const icons = {
   activity: (className: string) => <Activity className={className} size={16} />,
   database: (className: string) => <Database className={className} size={16} />,
   users: (className: string) => <Users className={className} size={16} />,
-  history: (className: string) => <History className={className} size={16} />
+  history: (className: string) => <History className={className} size={16} />,
+  clipboard: (className: string) => <ClipboardList className={className} size={16} />
 };
 
 const SidebarMenu = () => {
@@ -78,6 +80,13 @@ const SidebarMenu = () => {
       iconName: 'puzzle',
       href: '/scorecard',
       active: pathname === '/scorecard'
+    },
+    {
+      id: 'drsr',
+      label: 'DRSR',
+      iconName: 'clipboard',
+      href: '/drsr',
+      active: pathname?.startsWith('/drsr')
     },
     // {
     //   id: 'schedule-update',

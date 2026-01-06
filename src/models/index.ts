@@ -18,3 +18,4 @@ export { ScorecardItem, type IScorecardItem } from './ScorecardItem';
 export { ScrappedDocument, type IScrappedDocument } from './ScrappedDocument';
 export { ScrappedDate, type IScrappedDate } from './ScrappedDate';
 export { AssessmentPreference, type IAssessmentPreference } from './AssessmentPreference';
+export { DRSR, type IDRSR } from './DRSR';
