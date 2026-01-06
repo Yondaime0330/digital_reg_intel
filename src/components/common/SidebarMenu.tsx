@@ -74,13 +74,13 @@ const SidebarMenu = () => {
       href: '/regmonitor',
       active: pathname === '/regmonitor'
     },
-    {
-      id: 'scorecard',
-      label: 'DigitalReg Scorecard',
-      iconName: 'puzzle',
-      href: '/scorecard',
-      active: pathname === '/scorecard'
-    },
+    // {
+    //   id: 'scorecard',
+    //   label: 'DigitalReg Scorecard',
+    //   iconName: 'puzzle',
+    //   href: '/scorecard',
+    //   active: pathname === '/scorecard'
+    // },
     {
       id: 'drsr',
       label: 'DRSR',
@@ -147,13 +147,13 @@ const SidebarMenu = () => {
       href: '/user-management',
       active: pathname === '/user-management'
     },
-    {
-      id: 'scorecard-history',
-      label: 'Scorecard History',
-      iconName: 'history',
-      href: '/scorecard-history',
-      active: pathname === '/scorecard-history'
-    }
+    // {
+    //   id: 'scorecard-history',
+    //   label: 'Scorecard History',
+    //   iconName: 'history',
+    //   href: '/scorecard-history',
+    //   active: pathname === '/scorecard-history'
+    // }
   ]
 
   // Combine base menu items with admin items if user is admin
