@@ -192,7 +192,7 @@ export default function DRSRList() {
                     </h3>
                   </div>
                   <p className="text-gray-600 mb-2">
-                    <span className="font-medium">Purpose:</span> {drsr.purpose}
+                    <span className="font-medium">Supervisory Context for Record Creation:</span> {drsr.purpose}
                   </p>
                   <div className="flex flex-wrap gap-4 text-sm text-gray-500">
                     <div className="flex items-center gap-1">

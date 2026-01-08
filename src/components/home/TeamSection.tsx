@@ -69,17 +69,13 @@ export default function TeamSection() {
 
         {/* Product Proof - Scorecard Preview */}
         <div id="scorecard-preview" className="mb-6 md:mb-8 scroll-mt-20">
-          <p className="text-[14px] md:text-[15px] text-gray-500 mb-4 text-left">
-            Example Compliance Scorecard Output
-          </p>
-          
-          <div className="max-w-4xl">
+          <div className="max-w-4xl mx-auto">
             <Image
-              src="/images/home/scorecard.png"
+              src="/images/home/scorecard.jpg"
               alt="Example Compliance Scorecard Output"
               width={800}
               height={600}
-              className="w-full h-auto rounded-lg"
+              className="w-full h-auto rounded-lg mx-auto"
               priority
             />
           </div>
