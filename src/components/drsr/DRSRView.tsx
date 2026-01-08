@@ -123,8 +123,11 @@ export default function DRSRView({ drsrId: propDrsrId }: DRSRViewProps) {
         <h1 className="text-3xl font-bold text-gray-900 mb-2">
           Digital Regulatory Supervision Record
         </h1>
-        <p className="text-gray-600">
-          Created on {formatDate(drsr.created_at)}
+        <p className="text-gray-600 mb-2">
+          Created on {formatDate(drsr.created_at)} by DigitalRegIntel
+        </p>
+        <p className="text-gray-600 italic">
+          This record reflects supervisory awareness and operating representations as of the stated date, based on information reasonably available at that time.
         </p>
       </div>
 
@@ -134,7 +137,7 @@ export default function DRSRView({ drsrId: propDrsrId }: DRSRViewProps) {
         <section>
           <h2 className="text-xl font-semibold text-gray-900 mb-4 flex items-center gap-2">
             <Building2 className="w-5 h-5" />
-            Section 1: Company & Purpose
+            Company & Purpose
           </h2>
           <div className="space-y-3 text-gray-700">
             <div>
@@ -154,7 +157,7 @@ export default function DRSRView({ drsrId: propDrsrId }: DRSRViewProps) {
               </div>
             )}
             <div>
-              <span className="font-medium">Purpose:</span> {drsr.purpose}
+              <span className="font-medium">Supervisory Context for Record Creation:</span> {drsr.purpose}
             </div>
             <div>
               <span className="font-medium">Record Date:</span> {formatDate(drsr.record_date)}
@@ -165,7 +168,7 @@ export default function DRSRView({ drsrId: propDrsrId }: DRSRViewProps) {
         {/* Section 2: Operating Profile */}
         <section>
           <h2 className="text-xl font-semibold text-gray-900 mb-4">
-            Section 2: Operating Profile
+            Operating Profile
           </h2>
           <div className="space-y-3 text-gray-700">
             <div>
@@ -186,7 +189,7 @@ export default function DRSRView({ drsrId: propDrsrId }: DRSRViewProps) {
         {drsr.uses_ai && (
           <section>
             <h2 className="text-xl font-semibold text-gray-900 mb-4">
-              Section 3: AI & Automated Systems
+              AI & Automated Systems
             </h2>
             <div className="space-y-3 text-gray-700">
               <div>
@@ -212,7 +215,7 @@ export default function DRSRView({ drsrId: propDrsrId }: DRSRViewProps) {
         {drsr.collects_personal_data && (
           <section>
             <h2 className="text-xl font-semibold text-gray-900 mb-4">
-              Section 4: Data Handling
+              Data Handling
             </h2>
             <div className="space-y-3 text-gray-700">
               <div>
@@ -238,7 +241,7 @@ export default function DRSRView({ drsrId: propDrsrId }: DRSRViewProps) {
         {drsr.issues_digital_assets && (
           <section>
             <h2 className="text-xl font-semibold text-gray-900 mb-4">
-              Section 5: Digital Assets & Financial Services
+              Digital Assets & Financial Services
             </h2>
             <div className="space-y-3 text-gray-700">
               <div>
@@ -269,13 +272,15 @@ export default function DRSRView({ drsrId: propDrsrId }: DRSRViewProps) {
         {/* Section 6: Governance Context */}
         <section>
           <h2 className="text-xl font-semibold text-gray-900 mb-4">
-            Section 6: Governance Context
+            Governance Context
           </h2>
           <div className="space-y-3 text-gray-700">
             <div>
               <span className="font-medium">Regulatory Oversight Role:</span>{' '}
-              {drsr.regulatory_oversight_role}
-              {drsr.other_oversight_role && ` (${drsr.other_oversight_role})`}
+              {drsr.regulatory_oversight_role === 'Shared responsibility (multiple functions)'
+                ? 'Oversight responsibilities are distributed across executive, legal, and operational functions.'
+                : drsr.regulatory_oversight_role}
+              {drsr.other_oversight_role && drsr.regulatory_oversight_role !== 'Shared responsibility (multiple functions)' && ` (${drsr.other_oversight_role})`}
             </div>
             <div>
               <span className="font-medium">Raised Institutional Capital:</span>{' '}
@@ -303,6 +308,9 @@ export default function DRSRView({ drsrId: propDrsrId }: DRSRViewProps) {
               <Calendar className="w-4 h-4" />
               <span className="font-medium">Submission Date:</span> {formatDate(drsr.submission_date)}
             </div>
+            <p className="text-gray-600 italic text-sm mt-1">
+              Record attested as accurate to the best of the submitter's knowledge as of the submission date.
+            </p>
             <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
               <p className="text-sm text-gray-700">
                 <strong>Note:</strong> This record documents regulatory awareness, not compliance status.
