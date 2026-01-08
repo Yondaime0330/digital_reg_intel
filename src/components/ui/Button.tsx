@@ -8,12 +8,12 @@ const buttonClasses = cva(
   {
     variants: {
       variant: {
-        primary: 'bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-lg hover:shadow-xl hover:from-blue-700 hover:to-blue-800 focus:ring-4 focus:ring-blue-500/30 active:scale-95',
-        secondary: 'bg-gradient-to-r from-gray-100 to-gray-200 text-gray-800 shadow-md hover:shadow-lg hover:from-gray-200 hover:to-gray-300 focus:ring-4 focus:ring-gray-500/30 active:scale-95',
-        outline: 'border-2 border-blue-600 bg-transparent text-blue-600 hover:bg-blue-600 hover:text-white focus:ring-4 focus:ring-blue-500/30 active:scale-95',
-        danger: 'bg-gradient-to-r from-red-600 to-red-700 text-white shadow-lg hover:shadow-xl hover:from-red-700 hover:to-red-800 focus:ring-4 focus:ring-red-500/30 active:scale-95',
-        ghost: 'bg-transparent text-gray-700 hover:bg-gray-100 focus:ring-4 focus:ring-gray-500/30 active:scale-95',
-        gradient: 'bg-gradient-to-r from-purple-600 via-blue-600 to-cyan-600 text-white shadow-lg hover:shadow-xl focus:ring-4 focus:ring-purple-500/30 active:scale-95',
+        primary: 'bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-lg hover:shadow-xl hover:from-blue-700 hover:to-blue-800 active:scale-95',
+        secondary: 'bg-gradient-to-r from-gray-100 to-gray-200 text-gray-800 shadow-md hover:shadow-lg hover:from-gray-200 hover:to-gray-300  active:scale-95',
+        outline: 'border-2 border-blue-600 bg-transparent text-blue-600 hover:bg-blue-600 hover:text-white active:scale-95',
+        danger: 'bg-gradient-to-r from-red-600 to-red-700 text-white shadow-lg hover:shadow-xl hover:from-red-700 hover:to-red-800 active:scale-95',
+        ghost: 'bg-transparent text-gray-700 hover:bg-gray-100 active:scale-95',
+        gradient: 'bg-gradient-to-r from-purple-600 via-blue-600 to-cyan-600 text-white shadow-lg hover:shadow-xl active:scale-95',
       },
       size: {
         small: 'px-4 py-2 text-sm rounded-lg',
