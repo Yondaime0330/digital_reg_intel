@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ArrowLeft, Calendar, Building2, User, FileText, Download, Loader2 } from 'lucide-react';
+import { ArrowLeft, Calendar, Building2, User, FileText, Download, Loader2, Eye, X } from 'lucide-react';
 import Loader from '../ui/Loader';
 import toast from 'react-hot-toast';
 
@@ -49,6 +49,9 @@ export default function DRSRView({ drsrId: propDrsrId }: DRSRViewProps) {
   const searchParams = useSearchParams();
   const [loading, setLoading] = useState(true);
   const [downloading, setDownloading] = useState(false);
+  const [previewing, setPreviewing] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [drsr, setDrsr] = useState<DRSRData | null>(null);
   
   // Use prop if provided, otherwise fall back to search params (for backward compatibility)
@@ -140,6 +143,41 @@ export default function DRSRView({ drsrId: propDrsrId }: DRSRViewProps) {
     }
   };
 
+  const handlePreviewPDF = async () => {
+    if (!drsrId) return;
+    
+    setPreviewing(true);
+    try {
+      const response = await fetch(`/api/drsr/${drsrId}/download-pdf`);
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to generate PDF');
+      }
+      
+      // Get PDF blob
+      const blob = await response.blob();
+      
+      // Create object URL for preview
+      const url = window.URL.createObjectURL(blob);
+      setPreviewUrl(url);
+      setShowPreview(true);
+    } catch (error: any) {
+      console.error('Preview error:', error);
+      toast.error(error.message || 'Failed to generate PDF preview');
+    } finally {
+      setPreviewing(false);
+    }
+  };
+
+  const closePreview = () => {
+    setShowPreview(false);
+    if (previewUrl) {
+      window.URL.revokeObjectURL(previewUrl);
+      setPreviewUrl(null);
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
@@ -164,23 +202,42 @@ export default function DRSRView({ drsrId: propDrsrId }: DRSRViewProps) {
             <ArrowLeft className="w-5 h-5 mr-2" />
             Back
           </button>
-          <button
-            onClick={handleDownloadPDF}
-            disabled={downloading}
-            className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-[#FFFFFF] font-medium px-4 py-2 rounded-lg transition-colors duration-200"
-          >
-            {downloading ? (
-              <>
-                <Loader2 className="w-5 h-5 animate-spin" />
-                Generating PDF...
-              </>
-            ) : (
-              <>
-                <Download className="w-5 h-5" />
-                Download PDF
-              </>
-            )}
-          </button>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={handlePreviewPDF}
+              disabled={previewing}
+              className="flex items-center gap-2 bg-white border border-blue-600 text-blue-600 hover:bg-blue-50 disabled:bg-gray-100 disabled:border-gray-300 disabled:text-gray-400 font-medium px-4 py-2 rounded-lg transition-colors duration-200"
+            >
+              {previewing ? (
+                <>
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                  Loading...
+                </>
+              ) : (
+                <>
+                  <Eye className="w-5 h-5" />
+                  Preview PDF
+                </>
+              )}
+            </button>
+            <button
+              onClick={handleDownloadPDF}
+              disabled={downloading}
+              className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-[#FFFFFF] font-medium px-4 py-2 rounded-lg transition-colors duration-200"
+            >
+              {downloading ? (
+                <>
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                  Generating PDF...
+                </>
+              ) : (
+                <>
+                  <Download className="w-5 h-5" />
+                  Download PDF
+                </>
+              )}
+            </button>
+          </div>
         </div>
         <div className="flex items-center gap-3 mb-2">
           <h1 className="text-3xl font-bold text-gray-900">
@@ -387,6 +444,36 @@ export default function DRSRView({ drsrId: propDrsrId }: DRSRViewProps) {
           </div>
         </section>
       </div>
+
+      {/* PDF Preview Modal */}
+      {showPreview && previewUrl && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-75">
+          <div className="relative w-full h-full max-w-6xl max-h-[95vh] m-4 bg-white rounded-lg shadow-2xl flex flex-col">
+            {/* Modal Header */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
+              <h3 className="text-lg font-semibold text-gray-900">
+                PDF Preview - {generateRecordId()}
+              </h3>
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={closePreview}
+                  className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors duration-200"
+                >
+                  <X className="w-6 h-6" />
+                </button>
+              </div>
+            </div>
+            {/* PDF Viewer */}
+            <div className="flex-1 p-4 overflow-hidden">
+              <iframe
+                src={previewUrl}
+                className="w-full h-full rounded border border-gray-200"
+                title="PDF Preview"
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
