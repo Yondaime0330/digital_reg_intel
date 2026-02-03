@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Plus, Eye, Calendar, Building2, ClipboardList } from 'lucide-react';
+import { Plus, Eye, Calendar, Building2, ClipboardList, Download, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Loader from '../ui/Loader';
 import Button from '../ui/Button';
@@ -26,6 +26,7 @@ export default function DRSRList() {
   const [search, setSearch] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [userId, setUserId] = useState<string | null>(null);
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
 
   useEffect(() => {
     const storedUser = localStorage.getItem('user');
@@ -111,6 +112,47 @@ export default function DRSRList() {
 
   const handleCreateClick = () => {
     router.push('/drsr/create');
+  };
+
+  // Generate record ID display
+  const generateRecordId = (drsr: DRSRItem) => {
+    const year = new Date(drsr.created_at).getFullYear();
+    const shortId = drsr._id.slice(-5).toUpperCase();
+    return `DRSR-${year}-${shortId}`;
+  };
+
+  const handleDownloadPDF = async (drsr: DRSRItem, e: React.MouseEvent) => {
+    e.stopPropagation(); // Prevent row click
+    
+    setDownloadingId(drsr._id);
+    try {
+      const response = await fetch(`/api/drsr/${drsr._id}/download-pdf`);
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to generate PDF');
+      }
+      
+      // Get PDF blob
+      const blob = await response.blob();
+      
+      // Create download link
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${generateRecordId(drsr)}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(url);
+      
+      toast.success('PDF downloaded successfully');
+    } catch (error: any) {
+      console.error('Download error:', error);
+      toast.error(error.message || 'Failed to download PDF');
+    } finally {
+      setDownloadingId(null);
+    }
   };
 
   const goToPage = (page: number) => {
@@ -221,6 +263,23 @@ export default function DRSRList() {
                     <Eye className="w-4 h-4" />
                     View
                   </Button>
+                  <button
+                    onClick={(e) => handleDownloadPDF(drsr, e)}
+                    disabled={downloadingId === drsr._id}
+                    className="bg-gray-100 text-gray-700 hover:bg-gray-200 disabled:bg-gray-50 disabled:text-gray-400 py-2 px-4 rounded-lg flex items-center gap-2 transition-colors duration-200"
+                  >
+                    {downloadingId === drsr._id ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span className="hidden sm:inline">PDF...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Download className="w-4 h-4" />
+                        <span className="hidden sm:inline">PDF</span>
+                      </>
+                    )}
+                  </button>
                 </div>
               </div>
             </div>
