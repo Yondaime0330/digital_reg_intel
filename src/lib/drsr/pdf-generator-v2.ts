@@ -622,11 +622,11 @@ class DRSRV2PDF {
 
       const sw = [1.5, CFG.cw - 1.5];
       this.tableRow(['Status:', ds.status], sw, { bold: [true, true] });
-      this.y += 0.05;
+      this.y += 0.2;
       this.pdf.setFontSize(CFG.fs.body);
       this.pdf.setFont('helvetica', 'bold');
       this.pdf.text('Supervisory Rationale:', CFG.margin, this.y);
-      this.y += 0.18;
+      this.y += 0.2;
       for (const r of ds.rationale) this.bullet(r);
 
       // Impacted Services
@@ -657,20 +657,18 @@ class DRSRV2PDF {
         }
       }
 
-      // Actions Taken
-      this.y += 0.25;
-      this.pdf.setFontSize(CFG.fs.body);
-      this.pdf.setFont('helvetica', 'bold');
-      this.pdf.text('Actions Taken', CFG.margin, this.y);
-      this.y += 0.2;
-      const atw = [0.9, 1.0, 4.0, 1.1];
-      this.tableRow(['Date', 'Action Type', 'Description', 'Evidence Ref'], atw, { headerRow: true, bold: [true, true, true, true] });
+      // Actions Taken (hidden if empty)
       if (ds.actions.length > 0) {
+        this.y += 0.25;
+        this.pdf.setFontSize(CFG.fs.body);
+        this.pdf.setFont('helvetica', 'bold');
+        this.pdf.text('Actions Taken', CFG.margin, this.y);
+        this.y += 0.2;
+        const atw = [0.9, 1.0, 4.0, 1.1];
+        this.tableRow(['Date', 'Action Type', 'Description', 'Evidence Ref'], atw, { headerRow: true, bold: [true, true, true, true] });
         for (const a of ds.actions) {
           this.tableRow([a.date, a.actionType, a.description, a.evidenceRef], atw);
         }
-      } else {
-        this.tableRow(['', '', '', ''], atw);
       }
 
       // Reasonableness Statement
@@ -683,7 +681,7 @@ class DRSRV2PDF {
     }
 
     // Evidence Index
-    this.y += 0.15;
+    this.y += 0.25;
     const eiNum = s3.domainSections.length + 2;
     this.subHeading(`3.${eiNum} EVIDENCE INDEX`);
     this.para('Central index of supporting documentation. Enables rapid retrieval if an examiner requests drill-down evidence.');
@@ -693,14 +691,17 @@ class DRSRV2PDF {
     this.italicPara('Nothing in this record requires centralization of privileged or confidential materials.');
     this.y += 0.1;
 
-    const eiw = [0.8, 2.5, 0.9, 2.8];
-    this.tableRow(['Ref', 'Document Description', 'Date', 'Location / Custodian'], eiw, { headerRow: true, bold: [true, true, true, true] });
-    for (const ev of s3.evidenceIndex) {
-      this.tableRow([ev.ref, ev.description, ev.date, ev.locationCustodian], eiw);
+    const filledEvidence = s3.evidenceIndex.filter((ev: any) => ev.description);
+    if (filledEvidence.length > 0) {
+      const eiw = [0.8, 2.5, 0.9, 2.8];
+      this.tableRow(['Ref', 'Document Description', 'Date', 'Location / Custodian'], eiw, { headerRow: true, bold: [true, true, true, true] });
+      for (const ev of filledEvidence) {
+        this.tableRow([ev.ref, ev.description, ev.date, ev.locationCustodian], eiw);
+      }
     }
 
     // Register Integrity
-    this.y += 0.15;
+    this.y += 0.25;
     const riNum = eiNum + 1;
     this.subHeading(`3.${riNum} REGISTER INTEGRITY`);
     const ri = s3.registerIntegrity;
@@ -708,13 +709,13 @@ class DRSRV2PDF {
     this.tableRow(['Register Created:', fmtDate(ri.registerCreated)], riw, { bold: [true, false] });
     this.tableRow(['Last Entry Added:', fmtDate(ri.lastEntryAdded)], riw, { bold: [true, false] });
     this.tableRow(['Register Owner:', ri.registerOwner], riw, { bold: [true, false] });
-    this.y += 0.1;
+    this.y += 0.2;
     this.italicPara('This section is append-only. New entries may be added as supervisory actions are taken, but existing entries should not be modified or deleted.');
-    this.y += 0.05;
+    this.y += 0.1;
     this.italicPara('Entries are recorded contemporaneously or as soon as practicable following the supervisory action.');
 
     // Acknowledgment
-    this.y += 0.15;
+    this.y += 0.25;
     const akNum = riNum + 1;
     this.subHeading(`3.${akNum} ACKNOWLEDGMENT`);
     this.para('I acknowledge that the actions documented in this section reflect supervisory decisions made in response to ESCALATED domains. This provides evidence of judgment exercised, not certification of compliance or control effectiveness.');
@@ -750,7 +751,7 @@ class DRSRV2PDF {
     this.tableRow(['Methodology:', 'Supervisory signal analysis based on publicly observable regulatory and enforcement sources; point-in-time record'], riw, { bold: [true, false] });
     this.tableRow(['Format:', 'Section 1 (RAR): Immutable | Section 2 (SAA): Attested | Section 3 (SAR): Append-only'], riw, { bold: [true, false] });
 
-    this.y += 0.15;
+    this.y += 0.25;
     this.pdf.setFontSize(CFG.fs.body);
     this.pdf.setFont('helvetica', 'bold');
     this.pdf.text('Limitations', CFG.margin, this.y);
