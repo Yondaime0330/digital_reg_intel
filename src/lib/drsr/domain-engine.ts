@@ -110,8 +110,9 @@ interface RationaleFragment {
 
 const RATIONALE_LIBRARY: RationaleFragment[] = [
   // AI Governance
-  { domain: 'ai_governance', status: 'ESCALATED', jurisdiction: 'EU', fragment: 'EU AI Act effective August 2024 with phased compliance deadlines; High-risk AI system classification likely applies; Conformity assessment and registration requirements' },
-  { domain: 'ai_governance', status: 'MONITORED', jurisdiction: 'US', fragment: 'NIST AI RMF voluntary framework; State-level AI legislation emerging; Federal AI executive orders establish soft requirements' },
+  { domain: 'ai_governance', status: 'ESCALATED', jurisdiction: 'EU', fragment: 'EU AI Act (Regulation 2024/1689) with phased compliance: prohibited practices Feb 2025, GPAI obligations Aug 2025, high-risk Aug 2026; Penalty regime up to 7% global turnover' },
+  { domain: 'ai_governance', status: 'ESCALATED', jurisdiction: 'US', fragment: 'FTC Operation AI Comply enforcement sweep (Sept 2024); Model deletion remedies established (Everalbum, Rite Aid); AI capability claims substantiation required (DoNotPay)' },
+  { domain: 'ai_governance', status: 'MONITORED', jurisdiction: 'US', fragment: 'NIST AI RMF voluntary framework gaining enterprise adoption; State-level AI legislation emerging (Colorado AI Act, Illinois); Federal AI executive orders establish soft requirements' },
   { domain: 'ai_governance', status: 'MONITORED', jurisdiction: 'ANY', fragment: 'AI governance frameworks evolving across jurisdictions; Voluntary standards predominate outside EU' },
   
   // Algorithmic Nondiscrimination
@@ -134,10 +135,10 @@ const RATIONALE_LIBRARY: RationaleFragment[] = [
   { domain: 'payments_money_movement', status: 'ESCALATED', jurisdiction: 'US', fragment: 'Wallet/transfer functionality triggers money transmission analysis; State-by-state licensing assessment required; Recent enforcement actions (Earnin, Dave) establish regulatory expectations' },
   { domain: 'payments_money_movement', status: 'MONITORED', jurisdiction: 'US', fragment: 'Exemption analysis dependent on funds flow structure; Agent-of-payee and bank exemption reliance under scrutiny; State-by-state variation in interpretation' },
   
-  // AML
+  // AML — BaaS specific
   { domain: 'anti_money_laundering', status: 'ESCALATED', jurisdiction: 'US', fragment: 'AML responsibility allocation between fintech and sponsor bank under regulatory scrutiny; FinCEN expectations for non-bank program managers; Sanctions screening obligations for cross-border flows' },
   { domain: 'anti_money_laundering', status: 'DEFERRED', jurisdiction: 'ANY', fragment: 'Cross-border operations trigger AML jurisdictional analysis; FATF standards apply' },
-  
+
   // Sanctions
   { domain: 'sanctions_export_controls', status: 'ESCALATED', jurisdiction: 'US', fragment: 'OFAC sanctions screening required for cross-border transactions; SDN list monitoring obligations; Secondary sanctions exposure' },
   { domain: 'sanctions_export_controls', status: 'DEFERRED', jurisdiction: 'ANY', fragment: 'Cross-border operations trigger sanctions jurisdictional analysis; Multi-regime compliance assessment deferred' },
@@ -318,18 +319,12 @@ const MAPPING_RULES: MappingRule[] = [
     trigger: 'Q5: Sector = E-commerce/Retail',
   },
   
-  // Financial Regulation
+  // Financial Regulation (BaaS/Fintech only — not triggered by pure crypto/AI)
   {
-    condition: (i) => i.sectors?.some(s => s.toLowerCase().includes('banking') || s.toLowerCase().includes('lending') || s.toLowerCase().includes('fintech')),
+    condition: (i) => i.sectors?.some(s => s.toLowerCase().includes('banking') || s.toLowerCase().includes('lending') || s.toLowerCase().includes('fintech') || s.toLowerCase().includes('baas') || s.toLowerCase().includes('embedded finance')),
     domain: 'financial_regulation',
     getStatus: () => 'ESCALATED',
-    trigger: 'Q5: Sector = Banking/Lending/Fintech',
-  },
-  {
-    condition: (i) => i.issuesDigitalAssets === 'Yes',
-    domain: 'financial_regulation',
-    getStatus: () => 'ESCALATED',
-    trigger: 'Q14: Digital Assets = Yes',
+    trigger: 'Q5: Sector = Banking/Lending/Fintech/BaaS',
   },
   
   // Securities & Markets
@@ -346,32 +341,27 @@ const MAPPING_RULES: MappingRule[] = [
     trigger: 'Q14: Tokens w/ investment characteristics',
   },
   
-  // Payments & Money Movement
+  // Payments & Money Movement (BaaS/Fintech context)
   {
-    condition: (i) => i.sectors?.some(s => s.toLowerCase().includes('payment') || s.toLowerCase().includes('wallet')),
+    condition: (i) => i.sectors?.some(s => s.toLowerCase().includes('payment') || s.toLowerCase().includes('wallet') || s.toLowerCase().includes('fintech') || s.toLowerCase().includes('baas')),
     domain: 'payments_money_movement',
     getStatus: () => 'MONITORED',
-    trigger: 'Q5: Sector = Payments/Wallets',
-  },
-  {
-    condition: (i) => i.providesCustodialServices === 'Yes' || i.issuesDigitalAssets === 'Yes',
-    domain: 'payments_money_movement',
-    getStatus: () => 'ESCALATED',
-    trigger: 'Q14: Wallets/Transfers',
+    trigger: 'Q5: Sector = Payments/Wallets/Fintech',
   },
   
-  // AML
+  // AML — BaaS/Fintech
   {
-    condition: (i) => i.sectors?.some(s => s.toLowerCase().includes('fintech') || s.toLowerCase().includes('money service')),
+    condition: (i) => i.sectors?.some(s => s.toLowerCase().includes('fintech') || s.toLowerCase().includes('money service') || s.toLowerCase().includes('baas')),
     domain: 'anti_money_laundering',
     getStatus: () => 'ESCALATED',
-    trigger: 'Q5: Sector = Fintech/Money Services',
+    trigger: 'Q5: Sector = Fintech/Money Services/BaaS',
   },
+  // AML — Crypto/Digital Assets
   {
-    condition: (i) => i.issuesDigitalAssets === 'Yes',
+    condition: (i) => i.issuesDigitalAssets === 'Yes' || i.sectors?.some(s => s.toLowerCase().includes('crypto') || s.toLowerCase().includes('defi') || s.toLowerCase().includes('blockchain') || s.toLowerCase().includes('digital asset')),
     domain: 'anti_money_laundering',
     getStatus: () => 'ESCALATED',
-    trigger: 'Q14: Digital Assets = Yes',
+    trigger: 'Q14/Q5: Digital Assets/Crypto sector',
   },
   {
     condition: (i) => i.transfersDataAcrossBorders === 'Yes',
@@ -388,10 +378,10 @@ const MAPPING_RULES: MappingRule[] = [
     trigger: 'Q5: Sector = Defense/Dual-use',
   },
   {
-    condition: (i) => i.issuesDigitalAssets === 'Yes' && i.transfersDataAcrossBorders === 'Yes',
+    condition: (i) => i.issuesDigitalAssets === 'Yes' || i.sectors?.some(s => s.toLowerCase().includes('crypto') || s.toLowerCase().includes('defi') || s.toLowerCase().includes('blockchain') || s.toLowerCase().includes('digital asset')),
     domain: 'sanctions_export_controls',
     getStatus: () => 'ESCALATED',
-    trigger: 'Q14: Digital Assets (cross-border)',
+    trigger: 'Q14/Q5: Digital Assets/Crypto — OFAC exposure',
   },
   {
     condition: (i) => i.transfersDataAcrossBorders === 'Yes',

@@ -19,3 +19,4 @@ export { ScrappedDocument, type IScrappedDocument } from './ScrappedDocument';
 export { ScrappedDate, type IScrappedDate } from './ScrappedDate';
 export { AssessmentPreference, type IAssessmentPreference } from './AssessmentPreference';
 export { DRSR, type IDRSR } from './DRSR';
+export { DRSRProfile, type IDRSRProfile } from './DRSRProfile';

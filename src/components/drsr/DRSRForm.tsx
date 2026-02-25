@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { ArrowLeft, Plus, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import Loader from '../ui/Loader';
@@ -137,6 +137,7 @@ function isCryptoSelected(sectors: string[]): boolean {
 export default function DRSRForm() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [profileLoaded, setProfileLoaded] = useState(false);
   const [currentSection, setCurrentSection] = useState(1);
   const [formData, setFormData] = useState<DRSRFormData>({
     companyName: '', companyWebsite: '', companyDescription: '',
@@ -153,6 +154,55 @@ export default function DRSRForm() {
     informationAccurate: false, understandsAwarenessNotCompliance: false, acknowledgesNotLegalAdvice: false,
     submittedBy: '', submittedByTitle: '',
   });
+
+  // Load saved company profile on mount
+  useEffect(() => {
+    const loadProfile = async () => {
+      try {
+        const storedUser = localStorage.getItem('user');
+        if (!storedUser) return;
+        const user = JSON.parse(storedUser);
+        const token = localStorage.getItem('access_token');
+        const res = await fetch(`/api/drsr/profile?userId=${user.id}`, { headers: { Authorization: `Bearer ${token}` } });
+        if (!res.ok) return;
+        const { data: p } = await res.json();
+        if (!p) return;
+        setFormData(prev => ({
+          ...prev,
+          companyName: p.company_name || prev.companyName,
+          companyWebsite: p.company_website || prev.companyWebsite,
+          companyDescription: p.company_description || prev.companyDescription,
+          supervisoryOwnerName: p.supervisory_owner_name || prev.supervisoryOwnerName,
+          supervisoryOwnerRole: p.supervisory_owner_role || prev.supervisoryOwnerRole,
+          supervisoryOwnerRoleOther: p.supervisory_owner_role_other || prev.supervisoryOwnerRoleOther,
+          sectors: p.sectors?.length ? p.sectors : prev.sectors,
+          jurisdictions: p.jurisdictions?.length ? p.jurisdictions : prev.jurisdictions,
+          primaryCustomers: p.primary_customers || prev.primaryCustomers,
+          hasSponsorBank: p.has_sponsor_bank ? 'Yes' : (p.has_sponsor_bank === false ? 'No' : prev.hasSponsorBank),
+          sponsorBanks: p.sponsor_banks?.length ? p.sponsor_banks.map((b: any) => ({ bankName: b.bank_name || '', relationshipType: b.relationship_type || 'BaaS Sponsor', effectiveDate: b.effective_date || '' })) : prev.sponsorBanks,
+          servicesPerformed: p.services_performed?.length ? p.services_performed : prev.servicesPerformed,
+          usesAI: p.uses_ai || prev.usesAI,
+          aiCapabilities: p.ai_capabilities?.length ? p.ai_capabilities : prev.aiCapabilities,
+          euAIExposure: p.eu_ai_exposure || prev.euAIExposure,
+          aiTrainedOnPublicData: p.ai_trained_on_public_data || prev.aiTrainedOnPublicData,
+          makesDecisionsAboutIndividuals: p.makes_decisions_about_individuals || prev.makesDecisionsAboutIndividuals,
+          issuesDigitalAssets: p.issues_digital_assets || prev.issuesDigitalAssets,
+          digitalAssetActivities: p.digital_asset_activities?.length ? p.digital_asset_activities : prev.digitalAssetActivities,
+          custodyDeclaration: p.custody_declaration || prev.custodyDeclaration,
+          collectsPersonalData: p.collects_personal_data || prev.collectsPersonalData,
+          sensitiveDataTypes: p.sensitive_data_types?.length ? p.sensitive_data_types : prev.sensitiveDataTypes,
+          transfersDataAcrossBorders: p.transfers_data_across_borders || prev.transfersDataAcrossBorders,
+          monthlyTransactionVolume: p.monthly_transaction_volume || prev.monthlyTransactionVolume,
+          endUserAccountCount: p.end_user_account_count || prev.endUserAccountCount,
+          platformClientCount: p.platform_client_count || prev.platformClientCount,
+          raisedInstitutionalCapital: p.raised_institutional_capital || prev.raisedInstitutionalCapital,
+        }));
+        setProfileLoaded(true);
+        toast.success('Company profile loaded');
+      } catch { /* no profile yet */ }
+    };
+    loadProfile();
+  }, []);
 
   const update = (field: keyof DRSRFormData, value: any) => setFormData(prev => ({ ...prev, [field]: value }));
 
@@ -256,6 +306,13 @@ export default function DRSRForm() {
         const err = await response.json();
         throw new Error(err.error || 'Submission failed');
       }
+
+      // Save company profile for future DRSRs
+      fetch('/api/drsr/profile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ ...formData, userId: user.id }),
+      }).catch(() => {});
 
       const result = await response.json();
       toast.success('DRSR generated successfully!');
@@ -561,7 +618,12 @@ export default function DRSRForm() {
             <ArrowLeft className="w-5 h-5 mr-2" /> Back
           </button>
           <h1 className="text-3xl font-bold text-gray-900 mb-2">DRSR — Supervisory Intake</h1>
-          <p className="text-gray-600">Estimated completion time: 10\u201315 minutes</p>
+          <p className="text-gray-600">Estimated completion time: {profileLoaded ? '5\u201310 minutes (profile loaded)' : '10\u201315 minutes'}</p>
+          {profileLoaded && (
+            <div className="mt-2 bg-green-50 border border-green-200 rounded-lg px-4 py-2 text-sm text-green-800">
+              Your company profile has been pre-populated from your last DRSR. Review and update any changes before submitting.
+            </div>
+          )}
         </div>
 
         <div className="mb-8">
