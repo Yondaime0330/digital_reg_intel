@@ -37,6 +37,11 @@ export default function DRSRView({ drsrId: propId }: DRSRViewProps) {
   // Section 3 append state
   const [showAddAction, setShowAddAction] = useState<number | null>(null);
   const [newAction, setNewAction] = useState({ date: '', actionType: 'Review', description: '', evidenceRef: '' });
+  const [editingReasonableness, setEditingReasonableness] = useState<number | null>(null);
+  const [reasonablenessText, setReasonablenessText] = useState('');
+  const [savingReasonableness, setSavingReasonableness] = useState(false);
+  const [showAddEvidence, setShowAddEvidence] = useState(false);
+  const [newEvidence, setNewEvidence] = useState({ ref: '', description: '', date: '', locationCustodian: '' });
 
   const drsrId = propId;
 
@@ -101,6 +106,42 @@ export default function DRSRView({ drsrId: propId }: DRSRViewProps) {
       toast.success('Action entry added');
       setNewAction({ date: '', actionType: 'Review', description: '', evidenceRef: '' });
       setShowAddAction(null);
+      fetchDRSR();
+    } catch (e: any) { toast.error(e.message); }
+  };
+
+  const handleSaveReasonableness = async (domainIdx: number) => {
+    if (!reasonablenessText.trim()) { toast.error('Statement text is required'); return; }
+    setSavingReasonableness(true);
+    try {
+      const token = localStorage.getItem('access_token');
+      const res = await fetch(`/api/drsr/${drsrId}/section3`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ action: 'update_reasonableness', domainIndex: domainIdx, entry: { text: reasonablenessText } }),
+      });
+      if (!res.ok) { const err = await res.json(); throw new Error(err.error); }
+      toast.success('Reasonableness statement saved');
+      setEditingReasonableness(null);
+      setReasonablenessText('');
+      fetchDRSR();
+    } catch (e: any) { toast.error(e.message); }
+    finally { setSavingReasonableness(false); }
+  };
+
+  const handleAddEvidence = async () => {
+    if (!newEvidence.ref || !newEvidence.description) { toast.error('Ref and description are required'); return; }
+    try {
+      const token = localStorage.getItem('access_token');
+      const res = await fetch(`/api/drsr/${drsrId}/section3`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ action: 'add_evidence', entry: newEvidence }),
+      });
+      if (!res.ok) { const err = await res.json(); throw new Error(err.error); }
+      toast.success('Evidence entry added');
+      setNewEvidence({ ref: '', description: '', date: '', locationCustodian: '' });
+      setShowAddEvidence(false);
       fetchDRSR();
     } catch (e: any) { toast.error(e.message); }
   };
@@ -384,8 +425,32 @@ export default function DRSRView({ drsrId: propId }: DRSRViewProps) {
 
                       {/* Reasonableness Statement */}
                       <div>
-                        <p className="text-sm font-medium text-gray-700 mb-1">Reasonableness Statement:</p>
-                        <p className="text-sm text-gray-600 italic">{ds.reasonablenessStatement}</p>
+                        <div className="flex items-center justify-between mb-2">
+                          <p className="text-sm font-medium text-gray-700">Reasonableness Statement:</p>
+                          {editingReasonableness !== idx && (
+                            <button onClick={() => { setEditingReasonableness(idx); setReasonablenessText(ds.reasonablenessStatement || ''); }} className="text-blue-600 hover:text-blue-700 text-sm font-medium">
+                              {ds.reasonablenessStatement && !ds.reasonablenessStatement.includes('[To be completed') ? 'Edit' : 'Write Statement'}
+                            </button>
+                          )}
+                        </div>
+                        {editingReasonableness === idx ? (
+                          <div className="border border-blue-200 rounded-lg p-4 bg-blue-50 space-y-3">
+                            <textarea value={reasonablenessText} onChange={e => setReasonablenessText(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm min-h-[120px]" placeholder="Document the supervisory judgment and rationale for actions taken (or not taken) in this domain. 200-500 words recommended." maxLength={3000} />
+                            <div className="flex items-center justify-between">
+                              <span className="text-xs text-gray-500">{reasonablenessText.length} / 3000 characters</span>
+                              <div className="flex gap-2">
+                                <button onClick={() => handleSaveReasonableness(idx)} disabled={savingReasonableness} className="px-4 py-1.5 bg-blue-600 text-[#FFFFFF] rounded text-sm hover:bg-blue-700 disabled:opacity-50">
+                                  {savingReasonableness ? 'Saving...' : 'Save'}
+                                </button>
+                                <button onClick={() => { setEditingReasonableness(null); setReasonablenessText(''); }} className="px-4 py-1.5 bg-gray-200 text-gray-700 rounded text-sm hover:bg-gray-300">Cancel</button>
+                              </div>
+                            </div>
+                          </div>
+                        ) : (
+                          <p className={`text-sm ${ds.reasonablenessStatement?.includes('[To be completed') ? 'text-gray-400 italic' : 'text-gray-700'}`}>
+                            {ds.reasonablenessStatement || '[To be completed by Supervisory Owner]'}
+                          </p>
+                        )}
                       </div>
                     </div>
                   )}
@@ -394,15 +459,39 @@ export default function DRSRView({ drsrId: propId }: DRSRViewProps) {
 
               {/* Evidence Index */}
               <div>
-                <h3 className="font-semibold text-gray-900 mb-3">Evidence Index</h3>
-                <table className="w-full text-sm border-collapse">
-                  <thead><tr className="bg-gray-50"><th className="text-left p-2 border">Ref</th><th className="text-left p-2 border">Description</th><th className="text-left p-2 border">Date</th><th className="text-left p-2 border">Custodian</th></tr></thead>
-                  <tbody>
-                    {s3.evidenceIndex?.map((ev: any, i: number) => (
-                      <tr key={i} className="border-b"><td className="p-2 border font-mono text-xs">{ev.ref}</td><td className="p-2 border">{ev.description || <span className="text-gray-300">-</span>}</td><td className="p-2 border">{ev.date}</td><td className="p-2 border">{ev.locationCustodian}</td></tr>
-                    ))}
-                  </tbody>
-                </table>
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="font-semibold text-gray-900">Evidence Index</h3>
+                  <button onClick={() => setShowAddEvidence(!showAddEvidence)} className="flex items-center gap-1 text-blue-600 hover:text-blue-700 text-sm font-medium">
+                    <Plus className="w-4 h-4" /> Add Evidence
+                  </button>
+                </div>
+                {s3.evidenceIndex?.filter((ev: any) => ev.description).length > 0 ? (
+                  <table className="w-full text-sm border-collapse">
+                    <thead><tr className="bg-gray-50"><th className="text-left p-2 border">Ref</th><th className="text-left p-2 border">Description</th><th className="text-left p-2 border">Date</th><th className="text-left p-2 border">Custodian</th></tr></thead>
+                    <tbody>
+                      {s3.evidenceIndex.filter((ev: any) => ev.description).map((ev: any, i: number) => (
+                        <tr key={i} className="border-b"><td className="p-2 border font-mono text-xs">{ev.ref}</td><td className="p-2 border">{ev.description}</td><td className="p-2 border">{ev.date}</td><td className="p-2 border">{ev.locationCustodian}</td></tr>
+                      ))}
+                    </tbody>
+                  </table>
+                ) : (
+                  <p className="text-sm text-gray-400 italic">No evidence entries recorded yet</p>
+                )}
+                {showAddEvidence && (
+                  <div className="mt-3 border border-blue-200 rounded-lg p-4 bg-blue-50 space-y-3">
+                    <p className="text-sm font-medium text-blue-900">New Evidence Entry</p>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div><label className="text-xs text-gray-600">Reference ID</label><Input value={newEvidence.ref} onChange={e => setNewEvidence(p => ({ ...p, ref: e.target.value }))} placeholder="EV-001" className="w-full" /></div>
+                      <div><label className="text-xs text-gray-600">Date</label><Input type="date" value={newEvidence.date} onChange={e => setNewEvidence(p => ({ ...p, date: e.target.value }))} className="w-full" /></div>
+                    </div>
+                    <div><label className="text-xs text-gray-600">Document Description</label><Input value={newEvidence.description} onChange={e => setNewEvidence(p => ({ ...p, description: e.target.value }))} placeholder="e.g., Board Risk Committee Minutes" className="w-full" /></div>
+                    <div><label className="text-xs text-gray-600">Location / Custodian</label><Input value={newEvidence.locationCustodian} onChange={e => setNewEvidence(p => ({ ...p, locationCustodian: e.target.value }))} placeholder="e.g., Board portal / Corporate Secretary" className="w-full" /></div>
+                    <div className="flex gap-2">
+                      <button onClick={handleAddEvidence} className="px-4 py-1.5 bg-blue-600 text-[#FFFFFF] rounded text-sm hover:bg-blue-700">Add Entry</button>
+                      <button onClick={() => setShowAddEvidence(false)} className="px-4 py-1.5 bg-gray-200 text-gray-700 rounded text-sm hover:bg-gray-300">Cancel</button>
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Register Integrity */}
