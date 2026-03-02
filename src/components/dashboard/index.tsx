@@ -7,6 +7,145 @@ import { useRouter } from 'next/navigation';
 import { formatDate } from 'date-fns';
 import { useAuth } from '@/lib/context/User.context';
 
+interface DRSRSummary {
+  _id: string;
+  company_name: string;
+  record_id?: string;
+  purpose: string;
+  record_date: string;
+  created_at: string;
+  sector_variant?: string;
+  section1_content?: any;
+}
+
+const STATUS_DOT: Record<string, string> = {
+  Compliant: 'bg-green-500',
+  'In Review': 'bg-yellow-500',
+  'Action Required': 'bg-red-500',
+  Pending: 'bg-yellow-500',
+};
+
+function DRSRDashboardCard({ userId, router }: { userId: string | null; router: any }) {
+  const [drsrs, setDrsrs] = useState<DRSRSummary[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [totalCount, setTotalCount] = useState(0);
+
+  useEffect(() => {
+    if (!userId) return;
+    const fetchDRSRs = async () => {
+      setLoading(true);
+      try {
+        const token = localStorage.getItem('access_token');
+        const res = await fetch(`/api/drsr?userId=${userId}&limit=4`, { headers: { Authorization: `Bearer ${token}` } });
+        if (res.ok) {
+          const result = await res.json();
+          setDrsrs(result.data || []);
+          setTotalCount(result.pagination?.totalCount || 0);
+        }
+      } catch { /* ignore */ }
+      finally { setLoading(false); }
+    };
+    fetchDRSRs();
+  }, [userId]);
+
+  const getRecordId = (d: DRSRSummary) => d.record_id || `DRSR-${new Date(d.created_at).getFullYear()}-${d._id.slice(-5).toUpperCase()}`;
+
+  const getStatus = (d: DRSRSummary): string => {
+    if (!d.section1_content) return 'Pending';
+    const escalated = d.section1_content?.postureAtAGlance?.find((p: any) => p.status === 'ESCALATED');
+    if (escalated) return 'Action Required';
+    return 'Compliant';
+  };
+
+  const fmtDate = (d: string) => {
+    try { return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); }
+    catch { return d; }
+  };
+
+  const pendingCount = drsrs.filter(d => getStatus(d) === 'Pending' || getStatus(d) === 'In Review').length;
+  const actionCount = drsrs.filter(d => getStatus(d) === 'Action Required').length;
+  const activeCount = totalCount;
+
+  return (
+    <div className="bg-white rounded-[16px] p-6 shadow-sm border border-gray-100 flex flex-col justify-between">
+      <div className='flex flex-col'>
+        <div className="flex items-center gap-2 mb-1">
+          <h2 className="text-[18px] font-bold text-gray-900">Digital Regulatory Supervision Record</h2>
+          <span className="bg-blue-600 text-[#FFFFFF] text-[11px] font-bold px-2 py-0.5 rounded">DRSR</span>
+        </div>
+        <p className="text-[13px] text-gray-500 mb-4">Active supervision records and compliance status across monitored entities.</p>
+
+        {/* Stats row */}
+        <div className="grid grid-cols-3 gap-3 mb-5">
+          <div className="bg-gray-50 rounded-xl p-3 text-center">
+            <p className="text-[22px] font-bold text-blue-600">{loading ? '-' : activeCount}</p>
+            <p className="text-[11px] text-gray-500 font-medium">Active Records</p>
+          </div>
+          <div className="bg-gray-50 rounded-xl p-3 text-center">
+            <p className="text-[22px] font-bold text-yellow-600">{loading ? '-' : pendingCount}</p>
+            <p className="text-[11px] text-gray-500 font-medium">Pending Review</p>
+          </div>
+          <div className="bg-gray-50 rounded-xl p-3 text-center">
+            <p className="text-[22px] font-bold text-red-600">{loading ? '-' : actionCount}</p>
+            <p className="text-[11px] text-gray-500 font-medium">Action Required</p>
+          </div>
+        </div>
+
+        {/* Records table */}
+        {loading ? (
+          <div className="text-center py-6"><p className="text-gray-400 text-sm">Loading records...</p></div>
+        ) : drsrs.length === 0 ? (
+          <div className="text-center py-6">
+            <p className="text-gray-400 text-sm mb-3">No DRSR records yet</p>
+            <Button onClick={() => router.push('/drsr/create')} className="text-sm">Create your first DRSR</Button>
+          </div>
+        ) : (
+          <>
+            <table className="w-full text-left mb-3">
+              <thead>
+                <tr className="border-b border-gray-200">
+                  <th className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider pb-2">Entity / Matter</th>
+                  <th className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider pb-2">Regulator</th>
+                  <th className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider pb-2">Status</th>
+                  <th className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider pb-2">Updated</th>
+                </tr>
+              </thead>
+              <tbody>
+                {drsrs.map((d) => {
+                  const status = getStatus(d);
+                  const dotColor = STATUS_DOT[status] || 'bg-gray-400';
+                  return (
+                    <tr key={d._id} className="border-b border-gray-100 hover:bg-gray-50 cursor-pointer transition-colors" onClick={() => router.push(`/drsr/${d._id}`)}>
+                      <td className="py-2.5 pr-2">
+                        <p className="text-[13px] font-medium text-gray-900 truncate max-w-[200px]">{d.company_name}</p>
+                      </td>
+                      <td className="py-2.5 pr-2">
+                        <p className="text-[13px] text-gray-600">{d.sector_variant === 'ai' ? 'FTC / EU' : d.sector_variant === 'crypto' ? 'SEC / FinCEN' : d.sector_variant === 'baas' ? 'FDIC / FRB' : 'Multi'}</p>
+                      </td>
+                      <td className="py-2.5 pr-2">
+                        <span className="flex items-center gap-1.5">
+                          <span className={`w-2 h-2 rounded-full ${dotColor}`} />
+                          <span className={`text-[13px] font-medium ${status === 'Compliant' ? 'text-green-700' : status === 'Action Required' ? 'text-red-700' : 'text-yellow-700'}`}>{status}</span>
+                        </span>
+                      </td>
+                      <td className="py-2.5"><p className="text-[13px] text-gray-500">{fmtDate(d.record_date)}</p></td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            <p className="text-[12px] text-gray-400 mb-3">{Math.min(drsrs.length, 4)} of {totalCount} records shown</p>
+          </>
+        )}
+      </div>
+
+      <Button onClick={() => router.push('/drsr')} className="w-full">
+        View all DRSR records →
+      </Button>
+    </div>
+  );
+}
+
 export default function Dashboard() {
   const router = useRouter();
   const [userName, setUserName] = useState<string>('');
@@ -664,9 +803,9 @@ export default function Dashboard() {
                   </div>
                   <p className="text-[16px] text-gray-300 mb-4">Last updated: {lastScorecardDate}</p>
                 </div>
-                  <Button onClick={() => router.push('/scorecard')} className="w-full rounded-[8px]">
-                    {complianceScore === 0 && highRiskAreas === 0 ? 'Create your first Scorecard' : 'View full Scorecard'}
-                  </Button>
+                <Button onClick={() => router.push('/scorecard')} className="w-full rounded-[8px]">
+                  {complianceScore === 0 && highRiskAreas === 0 ? 'Create your first Scorecard' : 'View full Scorecard'}
+                </Button>
               </>
             )}
           </div>
@@ -676,136 +815,8 @@ export default function Dashboard() {
       {/* Middle Row - Interactive Modules */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
 
-
-        {/* DigitalReg Monitor Preview */}
-        <div className="bg-secondary dark:bg-gray-800 rounded-[16px] p-6">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2">
-              <div>
-                <h2 className="text-[20px] font-bold text-white">DigitalReg Monitor Preview</h2>
-                <p className="text-[14px] text-gray-400 mt-1">Latest regulatory updates across AI, Crypto, Blockchain, and DeFi.</p>
-              </div>
-            </div>
-            {/* <Button
-              size="small"
-              className="text-[12px] py-2 px-3"
-              onClick={() => userId && fetchMiniFeed(userId, activeFilters)}
-              disabled={loadingMiniFeed}
-            >
-              {loadingMiniFeed ? 'Refreshing...' : 'Refresh'}
-            </Button> */}
-          </div>
-
-          {/* Filter chips */}
-          <div className="flex flex-wrap gap-2 mb-4">
-            {['U.S.', 'EU', 'AI', 'Crypto', 'DeFi'].map((filter) => (
-              <button
-                key={filter}
-                onClick={() => handleFilterToggle(filter)}
-                className={`px-3 py-1 text-sm rounded-full transition-colors ${
-                  activeFilters.includes(filter)
-                    ? 'bg-blue-500 text-[#FFFFFF]'
-                    : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600'
-                }`}
-              >
-                {filter}
-              </button>
-            ))}
-          </div>
-
-          {/* Error message */}
-          {miniFeedError && (
-            <div className="bg-yellow-100 dark:bg-yellow-900 border border-yellow-300 dark:border-yellow-700 rounded-lg p-3 mb-4">
-              <p className="text-yellow-800 dark:text-yellow-200 text-sm">{miniFeedError}</p>
-            </div>
-          )}
-
-          {/* Mini feed */}
-          <div className="space-y-3 mb-4">
-            {loadingMiniFeed ? (
-              <div className="text-center py-4">
-                <p className="text-gray-300">Loading updates...</p>
-              </div>
-            ) : miniFeedUpdates.length === 0 ? (
-              <div className="text-center py-4">
-                <p className="text-gray-300">No updates found for the selected filters.</p>
-              </div>
-            ) : (
-              miniFeedUpdates.map((update, index) => {
-                const severityColor = getSeverityColor(update.severity);
-                
-                const updateDate = update.updated_at 
-                  ? formatDate(new Date(update.updated_at), 'MMM d, yyyy')
-                  : update.effectiveDate
-                  ? formatDate(new Date(update.effectiveDate), 'MMM d, yyyy')
-                  : 'N/A';
-                
-                const agencyName = update.agencies && Array.isArray(update.agencies) && update.agencies.length > 0
-                  ? update.agencies[0]
-                  : update.source || 'N/A';
-
-                return (
-                  <div
-                    key={index}
-                    onClick={() => router.push(`/regmonitor/details?id=${update.id}`)}
-                    className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700/50 border border-gray-200 dark:border-gray-600 rounded-xl cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-                  >
-                    <div className="flex-1">
-                      {/* Severity badge and date */}
-                      <div className="flex items-center gap-2 mb-2">
-                        <span className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${severityColor}`}>
-                          {update.severity || 'Low'}
-                        </span>
-                        <span className="text-gray-400 dark:text-gray-400">•</span>
-                        <span className="text-[12px] text-gray-500 dark:text-gray-400">{updateDate}</span>
-                      </div>
-                      
-                      {/* Headline */}
-                      <p className="text-[16px] font-bold text-gray-900 dark:text-white mb-2" title={update.title}>
-                        {formatString(update.title)}
-                      </p>
-                      
-                      {/* Agency and tags */}
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-[13px] text-gray-600 dark:text-gray-300">{agencyName}</span>
-                        <span className="text-gray-400 dark:text-gray-400">•</span>
-                        <div className="flex items-center gap-1 flex-wrap">
-                          {update?.keywords && update.keywords.length > 0 ? (
-                            update.keywords.slice(0, 2).map((keyword: string, idx: number) => (
-                              <span
-                                key={idx}
-                                className="px-2 py-0.5 text-center rounded-full bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-300 text-[11px] whitespace-nowrap"
-                              >
-                                {keyword}
-                              </span>
-                            ))
-                          ) : update.region ? (
-                            <span className="px-2 py-0.5 text-center rounded-full bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-300 text-[11px] whitespace-nowrap">
-                              {update.region}
-                            </span>
-                          ) : null}
-                        </div>
-                      </div>
-                    </div>
-                    
-                    {/* Right arrow icon */}
-                    <div className="ml-4 flex-shrink-0">
-                      <svg className="w-5 h-5 text-gray-400 dark:text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                      </svg>
-                    </div>
-                  </div>
-                );
-              })
-            )}
-          </div>
-
-          <div className="flex justify-end">
-            <Button onClick={() => router.push('/regmonitor')} className="rounded-[8px]">
-              View Full Feed →
-            </Button>
-          </div>
-        </div>
+        {/* Digital Regulatory Supervision Record */}
+        <DRSRDashboardCard userId={userId} router={router} />
 
         {/* Recent Activity */}
         <div className="bg-secondary dark:bg-gray-800 rounded-[16px] p-6">
@@ -864,53 +875,133 @@ export default function Dashboard() {
 
       {/* Bottom Row - Personalization & Continuity */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Your Alerts */}
+        {/* DigitalReg Monitor Preview */}
         <div className="bg-secondary dark:bg-gray-800 rounded-[16px] p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-[20px] font-bold text-white">Your Alerts</h2>
+            <div className="flex items-center gap-2">
+              <div>
+                <h2 className="text-[20px] font-bold text-white">DigitalReg Monitor Preview</h2>
+                <p className="text-[14px] text-gray-400 mt-1">Latest regulatory updates across AI, Crypto, Blockchain, and DeFi.</p>
+              </div>
+            </div>
             {/* <Button
               size="small"
               className="text-[12px] py-2 px-3"
-              onClick={() => userId && fetchUserAlerts(userId)}
-              disabled={loadingAlerts}
+              onClick={() => userId && fetchMiniFeed(userId, activeFilters)}
+              disabled={loadingMiniFeed}
             >
-              {loadingAlerts ? 'Refreshing...' : 'Refresh'}
+              {loadingMiniFeed ? 'Refreshing...' : 'Refresh'}
             </Button> */}
           </div>
 
-          {alertsError && (
+          {/* Filter chips */}
+          <div className="flex flex-wrap gap-2 mb-4">
+            {['U.S.', 'EU', 'AI', 'Crypto', 'DeFi'].map((filter) => (
+              <button
+                key={filter}
+                onClick={() => handleFilterToggle(filter)}
+                className={`px-3 py-1 text-sm rounded-full transition-colors ${activeFilters.includes(filter)
+                  ? 'bg-blue-500 text-[#FFFFFF]'
+                  : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600'
+                  }`}
+              >
+                {filter}
+              </button>
+            ))}
+          </div>
+
+          {/* Error message */}
+          {miniFeedError && (
             <div className="bg-yellow-100 dark:bg-yellow-900 border border-yellow-300 dark:border-yellow-700 rounded-lg p-3 mb-4">
-              <p className="text-yellow-800 dark:text-yellow-200 text-sm">{alertsError}</p>
+              <p className="text-yellow-800 dark:text-yellow-200 text-sm">{miniFeedError}</p>
             </div>
           )}
 
+          {/* Mini feed */}
           <div className="space-y-3 mb-4">
-            {loadingAlerts ? (
+            {loadingMiniFeed ? (
               <div className="text-center py-4">
-                <p className="text-gray-300">Loading alerts...</p>
+                <p className="text-gray-300">Loading updates...</p>
               </div>
-            ) : userAlerts.length === 0 ? (
+            ) : miniFeedUpdates.length === 0 ? (
               <div className="text-center py-4">
-                <p className="text-gray-300">No alerts configured. Set up your preferences to get started.</p>
+                <p className="text-gray-300">No updates found for the selected filters.</p>
               </div>
             ) : (
-              userAlerts.map((alert, index) => (
-                <div key={index} className={`flex items-center justify-between p-3 border rounded-xl ${alert.isNew ? 'border-green-400 bg-green-50 dark:bg-green-900/20' : 'border-gray-200'
-                  }`}>
-                  <div>
-                    <p className="text-[16px] text-white font-medium">{alert.topic}</p>
-                    <p className="text-[13px] text-gray-300">{alert.frequency} • {alert.nextAlert}</p>
-                    {alert.isNew && (
-                      <span className="text-[13px] text-green-400 font-medium">NEW</span>
-                    )}
+              miniFeedUpdates.map((update, index) => {
+                const severityColor = getSeverityColor(update.severity);
+
+                const updateDate = update.updated_at
+                  ? formatDate(new Date(update.updated_at), 'MMM d, yyyy')
+                  : update.effectiveDate
+                    ? formatDate(new Date(update.effectiveDate), 'MMM d, yyyy')
+                    : 'N/A';
+
+                const agencyName = update.agencies && Array.isArray(update.agencies) && update.agencies.length > 0
+                  ? update.agencies[0]
+                  : update.source || 'N/A';
+
+                return (
+                  <div
+                    key={index}
+                    onClick={() => router.push(`/regmonitor/details?id=${update.id}`)}
+                    className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700/50 border border-gray-200 dark:border-gray-600 rounded-xl cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                  >
+                    <div className="flex-1">
+                      {/* Severity badge and date */}
+                      <div className="flex items-center gap-2 mb-2">
+                        <span className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${severityColor}`}>
+                          {update.severity || 'Low'}
+                        </span>
+                        <span className="text-gray-400 dark:text-gray-400">•</span>
+                        <span className="text-[12px] text-gray-500 dark:text-gray-400">{updateDate}</span>
+                      </div>
+
+                      {/* Headline */}
+                      <p className="text-[16px] font-bold text-gray-900 dark:text-white mb-2" title={update.title}>
+                        {formatString(update.title)}
+                      </p>
+
+                      {/* Agency and tags */}
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-[13px] text-gray-600 dark:text-gray-300">{agencyName}</span>
+                        <span className="text-gray-400 dark:text-gray-400">•</span>
+                        <div className="flex items-center gap-1 flex-wrap">
+                          {update?.keywords && update.keywords.length > 0 ? (
+                            update.keywords.slice(0, 2).map((keyword: string, idx: number) => (
+                              <span
+                                key={idx}
+                                className="px-2 py-0.5 text-center rounded-full bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-300 text-[11px] whitespace-nowrap"
+                              >
+                                {keyword}
+                              </span>
+                            ))
+                          ) : update.region ? (
+                            <span className="px-2 py-0.5 text-center rounded-full bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-300 text-[11px] whitespace-nowrap">
+                              {update.region}
+                            </span>
+                          ) : null}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Right arrow icon */}
+                    <div className="ml-4 flex-shrink-0">
+                      <svg className="w-5 h-5 text-gray-400 dark:text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                      </svg>
+                    </div>
                   </div>
-                </div>
-              ))
+                );
+              })
             )}
           </div>
-          <Button onClick={() => router.push('/profile-settings')} className="w-full">
-            Edit Preferences
-          </Button>
+
+          <div className="flex justify-end">
+            <Button onClick={() => router.push('/regmonitor')} className="rounded-[8px]">
+              View Full Feed →
+            </Button>
+          </div>
         </div>
 
 

@@ -349,25 +349,19 @@ const MAPPING_RULES: MappingRule[] = [
     trigger: 'Q5: Sector = Payments/Wallets/Fintech',
   },
   
-  // AML — BaaS/Fintech
+  // AML — BaaS/Fintech only
   {
-    condition: (i) => i.sectors?.some(s => s.toLowerCase().includes('fintech') || s.toLowerCase().includes('money service') || s.toLowerCase().includes('baas')),
+    condition: (i) => i.sectors?.some(s => s.toLowerCase().includes('fintech') || s.toLowerCase().includes('money service') || s.toLowerCase().includes('baas') || s.toLowerCase().includes('embedded finance')),
     domain: 'anti_money_laundering',
     getStatus: () => 'ESCALATED',
     trigger: 'Q5: Sector = Fintech/Money Services/BaaS',
   },
-  // AML — Crypto/Digital Assets
+  // AML — Crypto/Digital Assets only
   {
-    condition: (i) => i.issuesDigitalAssets === 'Yes' || i.sectors?.some(s => s.toLowerCase().includes('crypto') || s.toLowerCase().includes('defi') || s.toLowerCase().includes('blockchain') || s.toLowerCase().includes('digital asset')),
+    condition: (i) => i.issuesDigitalAssets === 'Yes' || i.sectors?.some(s => s.toLowerCase().includes('crypto') || s.toLowerCase().includes('defi') || s.toLowerCase().includes('blockchain') || s.toLowerCase().includes('digital asset') || s.toLowerCase().includes('web3')),
     domain: 'anti_money_laundering',
     getStatus: () => 'ESCALATED',
     trigger: 'Q14/Q5: Digital Assets/Crypto sector',
-  },
-  {
-    condition: (i) => i.transfersDataAcrossBorders === 'Yes',
-    domain: 'anti_money_laundering',
-    getStatus: () => 'DEFERRED',
-    trigger: 'Q13: Cross-border (fan-out)',
   },
   
   // Sanctions
@@ -377,17 +371,12 @@ const MAPPING_RULES: MappingRule[] = [
     getStatus: () => 'ESCALATED',
     trigger: 'Q5: Sector = Defense/Dual-use',
   },
+  // Sanctions — Crypto/Digital Assets only (OFAC Tornado Cash exposure)
   {
-    condition: (i) => i.issuesDigitalAssets === 'Yes' || i.sectors?.some(s => s.toLowerCase().includes('crypto') || s.toLowerCase().includes('defi') || s.toLowerCase().includes('blockchain') || s.toLowerCase().includes('digital asset')),
+    condition: (i) => i.issuesDigitalAssets === 'Yes' || i.sectors?.some(s => s.toLowerCase().includes('crypto') || s.toLowerCase().includes('defi') || s.toLowerCase().includes('blockchain') || s.toLowerCase().includes('digital asset') || s.toLowerCase().includes('web3')),
     domain: 'sanctions_export_controls',
     getStatus: () => 'ESCALATED',
     trigger: 'Q14/Q5: Digital Assets/Crypto — OFAC exposure',
-  },
-  {
-    condition: (i) => i.transfersDataAcrossBorders === 'Yes',
-    domain: 'sanctions_export_controls',
-    getStatus: () => 'DEFERRED',
-    trigger: 'Q13: Cross-border (fan-out)',
   },
   
   // Cybersecurity
