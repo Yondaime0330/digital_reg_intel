@@ -87,6 +87,7 @@ export async function POST(
     }
 
     drsr.section3_content = s3;
+    drsr.markModified('section3_content');
     drsr.updated_at = new Date();
     await drsr.save();
 

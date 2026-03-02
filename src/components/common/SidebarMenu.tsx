@@ -83,7 +83,7 @@ const SidebarMenu = () => {
     // },
     {
       id: 'drsr',
-      label: 'DRSR',
+      label: 'Digital Regulatory &nbsp;&nbsp; Supervision Record',
       iconName: 'clipboard',
       href: '/drsr',
       active: pathname?.startsWith('/drsr')
@@ -185,9 +185,7 @@ const SidebarMenu = () => {
               )}
             >
               {IconComponent && IconComponent(iconClassName)}
-              <span className="text-[13px] font-medium leading-sm text-left text-white ml-2 cursor-pointer">
-                {item.label}
-              </span>
+              <span className="text-[13px] font-medium leading-sm text-left text-white ml-2 cursor-pointer" dangerouslySetInnerHTML={{ __html: item.label }}></span>
             </Link>
           );
         })}
